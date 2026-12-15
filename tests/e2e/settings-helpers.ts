@@ -26,9 +26,16 @@ export async function addProvider(
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByLabel('Name', { exact: true }).fill(name);
   await page.getByLabel('API base URL').fill(baseUrl);
+  // baseUrl is a controlled React field: wait for its live endpoint preview to be
+  // rendered from state before submitting the form. Without this wait, a loaded CI
+  // runner can submit while state still holds the previous empty value and the
+  // validation error leaves the dialog open.
+  await expect(page.locator('.provider-endpoint-preview code')).toContainText(
+    baseUrl.replace(/^https?:\/\//u, '').split('/')[0] ?? '',
+  );
   await page.getByLabel('Model', { exact: true }).fill('fixture-model');
   await page.getByLabel('API key', { exact: true }).fill(apiKey);
   await page.getByRole('button', { name: 'Save Provider' }).click();
-  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByRole('dialog')).toBeHidden({ timeout: 15_000 });
   await expect(page.getByRole('listitem', { name })).toBeVisible();
 }

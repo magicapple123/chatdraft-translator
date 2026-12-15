@@ -49,7 +49,7 @@ export async function buildAgentContext(root = process.cwd()): Promise<string> {
   const lines = [
     '# ChatDraft Translator agent context',
     '',
-    `Checkout: branch \`${git.branch}\` · HEAD \`${git.head}\` · working tree ${git.dirtyFiles === 0 ? 'clean' : `${git.dirtyFiles} changed path(s)`}.`,
+    `Checkout: branch \`${git.branch}\` · HEAD \`${git.head}\` · working tree ${git.dirtyFiles === 0 ? 'clean' : 'dirty'}.`,
     `Package version \`${packageJson.version}\` · GitHub Release ${release.githubRelease}.`,
     `Edge Add-ons: **${release.edgeAddOns}** · Chrome Web Store: **${release.chromeWebStore}**.`,
     `Dedicated sites (source registry): ${siteLine}. Universal Mode is a separate opt-in path.`,

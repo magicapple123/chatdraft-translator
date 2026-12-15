@@ -17,7 +17,7 @@ Status: Accepted · 2026-12-16 · branch `feature/cloud-acceptance-agent-audit`.
 
 ## Consequences
 
-- The always-loaded context is 3,773 bytes for AGENTS plus 2,403 bytes generated (1,370 `cl100k_base` tokens), a 97.9% token cut from the prior start set and 98.8% from its literal secondary reading route. Full history stays linkable without being in the default context.
+- The always-loaded context is 3,773 bytes for AGENTS plus 2,390 bytes generated (1,365 `cl100k_base` tokens), a 97.9% token cut from the prior start set and 98.8% from its literal secondary reading route. Full history stays linkable without being in the default context.
 - Adding a rule or a doc now requires an explicit route/classification and, when checkable, a gate; a new E2E test without a scenario entry fails unit tests.
 - Some guidance remains prose by design: user-control outcomes, evidence honesty, owner approval for scope/privacy/permissions/dependencies, and judgment on ambiguous behavior. No deterministic check can prove those.
 - This is structural and enforcement evidence, not a controlled multi-model task-accuracy trial. Token counts use `tiktoken` on the source text; they are not a claim about every model's tokenizer or about downstream translation quality.

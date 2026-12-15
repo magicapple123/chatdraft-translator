@@ -8,11 +8,11 @@ The audit replaced the old mandatory-reading instruction model with a generated 
 
 | Context measure | Before | After | Change |
 | --- | ---: | ---: | ---: |
-| Always-required start set (7 docs) | 303,856 B · 65,654 `cl100k_base` tokens | 6,176 B · 1,370 tokens (`AGENTS.md` 3,773 B + `pnpm agent:context` 2,403 B) | **−97.97% bytes · −97.91% tokens** |
-| Literal step 1-2 reading route (24 docs) | 542,797 B · 113,267 tokens | same 6,176 B · 1,370 tokens | **−98.86% bytes · −98.79% tokens** |
-| Whole Markdown corpus | 78 files · 1,081,071 B · 227,236 tokens | 82 files · 1,099,754 B · 231,832 tokens | +4 audit records; not preloaded |
+| Always-required start set (7 docs) | 303,856 B · 65,654 `cl100k_base` tokens | 6,163 B · 1,365 tokens (`AGENTS.md` 3,773 B + `pnpm agent:context` 2,390 B) | **−97.97% bytes · −97.92% tokens** |
+| Literal step 1-2 reading route (24 docs) | 542,797 B · 113,267 tokens | same 6,163 B · 1,365 tokens | **−98.86% bytes · −98.79% tokens** |
+| Whole Markdown corpus | 78 files · 1,081,071 B · 227,236 tokens | 82 files · 1,114,597 B · 235,456 tokens | +4 audit records; not preloaded |
 
-Tokens are measured with `tiktoken` (`cl100k_base`; `o200k_base` gives the same conclusion: 65,685 → 1,377 tokens for the start set). Bytes count UTF-8. Baseline was `git ls-tree` at `5ab82aa`; after is this working tree. The 7-doc start set was `AGENTS.md`, PRD, TDD, CURRENT_STATE, HANDOFF, TASK_BOARD and CHANGELOG. The 24-doc route was that set plus API_CONTRACTS, ADR README, all 11 ADRs, TESTING, PRIVACY, UI_GUIDELINES and INTERACTION_SPEC.
+Tokens are measured with `tiktoken` (`cl100k_base`; `o200k_base` gives the same conclusion: 65,685 → 1,372 tokens for the start set). Bytes count UTF-8. Baseline was `git ls-tree` at `5ab82aa`; after is this working tree. The 7-doc start set was `AGENTS.md`, PRD, TDD, CURRENT_STATE, HANDOFF, TASK_BOARD and CHANGELOG. The 24-doc route was that set plus API_CONTRACTS, ADR README, all 11 ADRs, TESTING, PRIVACY, UI_GUIDELINES and INTERACTION_SPEC.
 
 `AGENTS.md` shrank from 11,727 B to 3,773 B. The generated brief — not another prose file — carries live git and release facts, the dedicated-site registry, gate commands and reading routes. All 81 other agent-facing Markdown files are classified by `docs/agent/context-map.json`; no file is unclassified.
 
@@ -44,10 +44,10 @@ Everything in the four append-only state ledgers (CURRENT_STATE, HANDOFF, TASK_B
 
 | Gate | Observation |
 | --- | --- |
-| `node scripts/check-agent-contract.ts` | PASS — all Markdown classified, preload 6,176/11,000 B, 15 gates, 25 scenarios/155 selectors. |
+| `node scripts/check-agent-contract.ts` | PASS — all Markdown classified, preload 6,163/11,000 B, 15 gates, 25 scenarios/155 selectors. |
 | `node scripts/check-import-boundaries.ts` | PASS — 100 source files, no unresolved import, cycle or boundary finding. |
 | `node scripts/check-doc-links.ts` | PASS — 82 Markdown files, 911 relative links and 283 heading anchors. |
-| `pnpm check:sizes` | PASS — 191 files, 26,016 lines, 0 files >300, 0 entrypoints >100; scripts included. |
+| `pnpm check:sizes` | PASS — 191 files, 26,023 lines, 0 files >300, 0 entrypoints >100; scripts included. |
 | `pnpm test` | PASS — 234 unit tests / 24 files, including contract, closure, docs, import, scenario and size proofs. |
 | Negative fixtures | Doc links (9 tests), import boundaries (8), scenario results (4), scenario manifest (2), source-size thresholds (3) all fail on deliberate violations. |
 | Scenario evidence | Chromium harness 310/310 executions; installed Chrome + Edge from ZIP-extracted packages 310/310; `verify:scenarios` emits 25/25 scenario rows for both projects. |
