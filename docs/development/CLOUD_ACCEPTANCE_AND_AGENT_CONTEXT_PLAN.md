@@ -71,3 +71,5 @@ The owner asked that future AI-led updates keep the acceptance automation in ste
 | `AGENTS.md`, `docs/agent/CONTEXT.md`, `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md` | Add the standing rule and a concrete change-to-automation map; require same-change updates and explicit gap reporting. | Contract budget/link gates; review of the rule. |
 | `scripts/check-agent-contract.ts`, `tests/unit/agent-contract.test.ts` | Check each gate in its declared CI job, require `check:*` scripts in the gate registry, and require scenario verification in both E2E jobs; add negative fixtures. | `pnpm check:agent`, `pnpm test`, deliberate-drift tests. |
 | Audit, testing, changelog and state records | Measure the post-rule context size and record the new evidence and limits. | `pnpm check:docs`, `pnpm check:agent`. |
+
+Outcome (2026-12-16): implemented on commit 1d71f77; local `pnpm verify:agent` and `pnpm test:e2e:branded` passed, and hosted run [49643492409](https://github.com/magicapple123/chatdraft-translator/actions/runs/49643492409) passed both jobs with 25/25 scenarios and 310/310 executions per artifact. 0.1.0 and `main` remain untouched.

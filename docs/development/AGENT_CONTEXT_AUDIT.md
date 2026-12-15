@@ -53,7 +53,7 @@ Everything in the four append-only state ledgers (CURRENT_STATE, HANDOFF, TASK_B
 | `pnpm test` | PASS — 237 unit tests / 24 files, including contract, closure, docs, import, scenario, drift and size proofs. |
 | Negative fixtures | Doc links (9 tests), import boundaries (8), scenario results (4), scenario manifest (2), source-size thresholds (3), agent-contract drift (3) all fail on deliberate violations. |
 | Scenario evidence | Chromium harness 310/310 executions; installed Chrome + Edge from ZIP-extracted packages 310/310; `verify:scenarios` emits 25/25 scenario rows for both projects. |
-| Hosted CI | PASS — runs [49639473361](https://github.com/magicapple123/chatdraft-translator/actions/runs/49639473361) (final audit docs) and [49637480086](https://github.com/magicapple123/chatdraft-translator/actions/runs/49637480086) (commit f27bb47): both jobs green, 25/25 scenarios and 310/310 executions per artifact. An earlier attempt on 4385470 had one transient Chromium dialog timeout; same-commit rerun passed and f27bb47 hardened the provider-form wait. |
+| Hosted CI | PASS — follow-up run [49643492409](https://github.com/magicapple123/chatdraft-translator/actions/runs/49643492409) on commit 1d71f77: both jobs green, 25/25 scenarios and 310/310 executions per artifact (Chromium harness Chrome 160.0.8195.19; installed Chrome 159.0.8154.58 / Edge 159.0.4402.55). Earlier runs [49639473361](https://github.com/magicapple123/chatdraft-translator/actions/runs/49639473361) and [49637480086](https://github.com/magicapple123/chatdraft-translator/actions/runs/49637480086) also passed; the initial attempt on 4385470 had one transient Chromium dialog timeout, same-commit rerun passed and f27bb47 hardened the provider-form wait. |
 
 ## Limits and what is not claimed
 
@@ -94,3 +94,5 @@ New structural drift checks in [check-agent-contract.ts](../../scripts/check-age
 - both E2E CI jobs must invoke `node scripts/verify-scenario-results.ts`.
 
 Three deliberate-drift unit fixtures prove each new check fails (unregistered check script; gate moved to the other job; scenario verification removed). Together with the existing scenario-manifest exact-title/PRD tests and gate registry check, structural lag now fails `pnpm check:agent` or `pnpm test`. Whether new behavior has a meaningful assertion remains review judgment; a green build cannot prove untested behavior.
+
+Hosted follow-up evidence: [run 49643492409](https://github.com/magicapple123/chatdraft-translator/actions/runs/49643492409) on commit 1d71f77 passed both jobs (Verify extension 3m11s; Installed Chrome and Edge acceptance 4m07s), with 25/25 scenarios and 310/310 executions per artifact — Chromium harness Chrome 160.0.8195.19 for both targets, installed Chrome 159.0.8154.58 and Edge 159.0.4402.55 from extracted ZIPs.
