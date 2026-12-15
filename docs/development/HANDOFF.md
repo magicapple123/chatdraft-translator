@@ -372,3 +372,7 @@ Initial public upload is complete: [magicapple123/chatdraft-translator](https://
 ### Prototype cleanup · 2026-12-16
 
 Owner review: eight `settings-*.html` design prototypes must stay local-only. Moved them to `local-reference/settings-prototypes/`, added `local-reference/` to `.gitignore`, removed them from tracked `main`, and updated docs to local-only wording. Other GitHub tree audit: no build output, dependencies, installers, logs or test artifacts uploaded; stale duplicate public/icon files were moved to local-reference/legacy-public-icons/ (the WXT publicDir is assets/brand/extension/icon). Prior commits in history still contain prototype blobs; purging history would require an authorized force-push rewrite.
+
+### README site icons and About refresh · 2026-12-16
+
+Added local Discord and Instagram SVGs under assets/sites/ and an icon-labelled Supported sites table in both READMEs. GitHub About description rewritten to a generic, search-friendly AI translation browser extension blurb; 20 broader topics now exclude discord, instagram and any site name. No release. See GITHUB_PUBLICATION.md.

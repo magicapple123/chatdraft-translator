@@ -24,13 +24,16 @@ ChatDraft Translator translates an unsent draft inside the chat composer you alr
 - Optionally enable Universal Mode to translate an eligible focused field on another website.
 - Keep control: the extension never sends a message for you, and it does not keep chat or translation history.
 
-## Supported surfaces
+## Supported sites
 
-| Surface                   | Scope in this preview                                                                                                                                                                                 |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Discord server channels   | Dedicated adapter. Whole-draft or selected-text translation with optional experimental conversation context.                                                                                          |
-| Instagram direct messages | Dedicated adapter (v1). Exact `/direct/t/<numeric-id>/` thread routes only. Whole single-paragraph plain-text drafts only; no transcript reads, no conversation context and no selection translation. |
-| Other websites            | Opt-in Universal Mode for eligible focused fields. Draft-only; sensitive fields stay excluded.                                                                                                        |
+Dedicated site adapters in this preview:
+
+| Site                                                                                                               | Scope in this preview                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="assets/sites/discord.svg" width="24" height="24" alt="Discord logo" /> **Discord server channels**       | Dedicated adapter. Whole-draft or selected-text translation with optional experimental conversation context.                                                                                          |
+| <img src="assets/sites/instagram.svg" width="24" height="24" alt="Instagram logo" /> **Instagram direct messages** | Dedicated adapter (v1). Exact `/direct/t/<numeric-id>/` thread routes only. Whole single-paragraph plain-text drafts only; no transcript reads, no conversation context and no selection translation. |
+
+Universal Mode is a separate opt-in path for eligible focused fields on other websites; it is draft-only and excludes sensitive fields.
 
 Discord direct messages and threads, Instagram inbox/feed/comments, and dedicated Telegram Web, Reddit, X or WhatsApp Web integrations are not part of this preview.
 
