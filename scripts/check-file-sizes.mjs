@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Repository size governance: handwritten TypeScript, JavaScript and CSS source.
-// Keep the currently healthy tree within the 300-line preference; entrypoints
-// must stay at or below 100 lines. See AGENTS.md.
+// Repository size governance: handwritten TypeScript, JavaScript and CSS source
+// under src, tests, entrypoints and executable contract scripts. Keep the
+// current tree within the 300-line limit; entrypoints must stay at or below 100.
 import { readdir, readFile } from 'node:fs/promises';
 import { extname, join, relative } from 'node:path';
 
-const roots = ['src', 'tests', 'entrypoints'];
+const roots = ['src', 'tests', 'entrypoints', 'scripts'];
 const extensions = new Set(['.ts', '.tsx', '.js', '.css']);
 const softLimit = 300;
 const entryLimit = 100;

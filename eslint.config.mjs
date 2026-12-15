@@ -26,4 +26,39 @@ export default defineConfig(
       },
     },
   },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'no-console': 'error',
+    },
+  },
+  {
+    files: ['**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/ban-ts-comment': [
+        'error',
+        {
+          'ts-expect-error': 'allow-with-description',
+          'ts-ignore': true,
+          'ts-nocheck': true,
+          'ts-check': false,
+        },
+      ],
+    },
+  },
+  {
+    files: ['tests/**/*.ts'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        ...['test', 'it', 'describe'].flatMap((name) =>
+          ['skip', 'only', 'fixme'].map((property) => ({
+            object: name,
+            property,
+            message: 'Do not skip or focus tests; fix the cause or use owner-approved scope.',
+          })),
+        ),
+      ],
+    },
+  },
 );

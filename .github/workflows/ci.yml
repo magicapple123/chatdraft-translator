@@ -38,7 +38,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check dependency advisories
-        run: pnpm audit --audit-level=high
+        run: pnpm check:audit
 
       - name: Generate WXT types
         run: pnpm prepare:extension
@@ -49,6 +49,12 @@ jobs:
           pnpm lint
           pnpm typecheck
           pnpm check:sizes
+
+      - name: Check executable agent contract
+        run: |
+          pnpm check:imports
+          pnpm check:docs
+          pnpm check:agent
 
       - name: Run unit tests
         run: pnpm test
@@ -65,7 +71,34 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Run packaged Chrome and Edge tests
-        run: pnpm exec playwright test --workers=2
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/playwright-results.json
+        run: pnpm exec playwright test --workers=2 --reporter=line,json
+
+      - name: Verify scenario coverage
+        if: always()
+        run: |
+          set +e
+          if [ -f test-results/playwright-results.json ]; then
+            node scripts/verify-scenario-results.ts --results test-results/playwright-results.json --label "Chromium harness (both MV3 build targets)" --out test-results/scenario-report.md
+            code=$?
+            cat test-results/scenario-report.md >> "$GITHUB_STEP_SUMMARY"
+            exit $code
+          else
+            echo "No Chromium Playwright JSON; scenario verification unavailable." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - name: Upload scenario acceptance report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chromium-scenario-report
+          path: |
+            test-results/scenario-report.md
+            test-results/playwright-results.json
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload Playwright diagnostics
         if: failure()
@@ -75,5 +108,88 @@ jobs:
           path: |
             test-results/
             playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  branded-installed:
+    name: Installed Chrome and Edge acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate WXT types
+        run: pnpm prepare:extension
+
+      - name: Build and package release archives
+        run: |
+          pnpm package:chrome
+          pnpm package:edge
+
+      - name: Extract archives for installation
+        run: |
+          mkdir -p .output/install-root/chrome-mv3 .output/install-root/edge-mv3
+          unzip -q .output/chatdraft-translator-*-chrome.zip -d .output/install-root/chrome-mv3
+          unzip -q .output/chatdraft-translator-*-edge.zip -d .output/install-root/edge-mv3
+          test -f .output/install-root/chrome-mv3/manifest.json
+          test -f .output/install-root/edge-mv3/manifest.json
+
+      - name: Install Google Chrome and Microsoft Edge
+        run: pnpm exec playwright install --with-deps chrome msedge
+
+      - name: Run full installed-browser suite
+        env:
+          CHATDRAFT_TEST_BRANDED: '1'
+          CHATDRAFT_TEST_EXTENSION_ROOT: .output/install-root
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/branded-playwright-results.json
+        run: pnpm test:e2e:branded --workers=2 --reporter=line,json
+
+      - name: Verify scenario coverage
+        if: always()
+        run: |
+          set +e
+          if [ -f test-results/branded-playwright-results.json ]; then
+            node scripts/verify-scenario-results.ts --results test-results/branded-playwright-results.json --label "Installed Chrome and Edge (ZIP-extracted archives)" --out test-results/branded-scenario-report.md
+            code=$?
+            cat test-results/branded-scenario-report.md >> "$GITHUB_STEP_SUMMARY"
+            exit $code
+          else
+            echo "No branded Playwright JSON; scenario verification unavailable." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - name: Upload scenario acceptance report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: branded-scenario-report
+          path: |
+            test-results/branded-scenario-report.md
+            test-results/branded-playwright-results.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload Playwright diagnostics
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: branded-playwright-diagnostics
+          path: test-results/
           if-no-files-found: ignore
           retention-days: 7

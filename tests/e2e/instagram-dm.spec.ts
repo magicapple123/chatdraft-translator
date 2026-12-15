@@ -178,3 +178,39 @@ test('requires an enabled, granted Instagram site before dispatching', async ({ 
   await packaged.command();
   await expect.poll(() => packaged.requests.length).toBe(1);
 });
+
+test('fails closed when a non-collapsed Instagram selection cannot be mapped', async ({
+  packaged,
+}) => {
+  await packaged.configure({
+    enabled: false,
+    instagramEnabled: true,
+    selectionTranslation: true,
+  });
+  await packaged.setInstagramGrant(true);
+  const page = await openInstagram(packaged.context);
+  const session = await packaged.context.newCDPSession(page);
+  await packaged.grant(page);
+  expect(
+    await page.evaluate(() => {
+      const text = document.querySelector('[data-lexical-text="true"]')?.firstChild;
+      if (!text) throw new Error('Missing Instagram draft text node.');
+      window.getSelection()?.setBaseAndExtent(text, 0, text, 4);
+      return window.getSelection()?.toString();
+    }),
+  ).not.toBe('');
+  await packaged.command();
+  await status(
+    session,
+    'The selected text could not be read reliably. Select text inside this field and try again.',
+  );
+  expect(packaged.requestCount()).toBe(0);
+  expect(await hostState(page)).toMatchObject({
+    host: draft,
+    visible: draft,
+    beforeinput: 0,
+    sendClicks: 0,
+    enter: 0,
+    submit: 0,
+  });
+});

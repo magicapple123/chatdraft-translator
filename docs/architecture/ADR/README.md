@@ -15,6 +15,7 @@ Each record gives its decision status and validation scope. The product behavior
 | [ADR-009](0009-application-localization.md) | English-default application localization | P1-05 |
 | [ADR-010](0010-universal-input-translation.md) | Opt-in Universal Mode for focused webpage editors | FR-015 approved. The top-level Commands route is implemented and has scoped installation evidence. |
 | [ADR-011](0011-instagram-direct-message-adapter.md) | Instagram Direct Message adapter and per-site settings | Owner-directed 2026-12-15. Implemented with packaged Chrome/Edge tests and one installed Edge live check. |
+| [ADR-012](0012-executable-agent-contract.md) | Executable agent context and permission to replace prose with gates | Owner-directed 2026-12-16. Implemented as context budgets, typed registries, checkers, scenario ledger and tests. |
 
 ## Phase 1 checkpoint - 2026-12-14
 

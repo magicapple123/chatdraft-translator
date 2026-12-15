@@ -101,6 +101,11 @@ test('blocks observed composition and refuses dispatch until disclosure', async 
   await status(session, 'Enter some text before translating.');
   expect(packaged.requestCount()).toBe(0);
 
+  await page.locator('#first').fill('a'.repeat(15_000));
+  await packaged.command();
+  await status(session, 'This draft is too long. Shorten it and try again.');
+  expect(packaged.requestCount()).toBe(0);
+
   await page.locator('#first').fill('Draft A 🙂');
   await session.send('Input.imeSetComposition', {
     text: '测试',

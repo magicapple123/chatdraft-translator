@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-16",
+  "version": "0.1.0",
+  "releaseTag": "v0.1.0",
+  "githubRelease": "https://github.com/magicapple123/chatdraft-translator/releases/tag/v0.1.0",
+  "edgeAddOns": "in_review",
+  "chromeWebStore": "not_submitted",
+  "note": "The 0.1.0 package, tag, GitHub Release and live privacy policy stay frozen while Microsoft Edge reviews the submission. Later feature work is not in that package; do not publish or resubmit until the owner decides based on the review outcome."
+}

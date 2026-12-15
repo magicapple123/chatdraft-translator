@@ -1,6 +1,6 @@
 # Changelog
 
-This project plans to use semantic versioning once it can identify a released behavior and package. Entries under Unreleased represent project history without assigning a version to unbuilt software.
+This is an append-only chronological log: it includes both pre-release history and changes after 0.1.0. Current release facts are in [RELEASE_STATUS.json](RELEASE_STATUS.json) and `pnpm agent:context`; the dated headings below name the delivered state.
 
 ## Unreleased
 
@@ -326,3 +326,13 @@ The pinned toolchain passed 193 unit, 83 integration and 222 Playwright E2E case
 | Added Instagram conversation context through existing ConversationResolver/captureConversation: new `dm-context.ts`, binding `messageLimit`, visible message article extraction, shared reader ancestor cap 32→64. | Owner request to read chat context on Instagram. | PRD v1.5 FR-019; ADR-011 addendum | Owner requested implementation on 2026-12-16. |
 | Generalized context settings status/copy for either enabled+granted site; updated fixture/E2E and context-status unit tests; updated README, privacy policy (branch only), contracts, interaction spec and plan/testing docs. | Make opt-in context consistent for both dedicated sites. | API contracts, UX, privacy | Owner approved feature; 0.1.0 submission unchanged. |
 | Verification | 203 unit / 85 integration / 306 E2E; format, lint, typecheck, source size, both builds, audit pass. Offline saved-live-DOM probe read 8 text bodies from 9 articles; no context egress yet. | On `feature/instagram-context`, not merged. | Release handling waits for 0.1.0 Edge review. |
+
+### Cloud acceptance and executable agent context · 2026-12-16
+
+| Change | Reason and affected areas | Requirements / decisions | Owner approval |
+| --- | --- | --- | --- |
+| Added a `branded-installed` GitHub Actions job that packages and extracts WZIPs, installs Google Chrome and Microsoft Edge, and runs all 310 E2E executions from extracted packages via CDP `Extensions.loadUnpacked`; the `verify` job now emits JSON scenario proof. | Demonstrate installation and all current user-visible flows in real brands in the cloud, not only bundled Chromium. | NFR-003; CI workflow, fixtures, scenario ledger | Owner requested cloud automation. |
+| Added `tests/scenario-manifest.json` (155 titles, 25 scenarios, all 19 FR IDs plus NFR-001–003), `scripts/verify-scenario-results.ts`, install smoke, popup Settings open, auth-failure preservation, too-long draft guidance and Instagram selection fail-closed coverage. | Replace an undifferentiated pass count with traceable per-scenario, per-browser evidence and close the highest-value user-visible evidence gaps. | FR-002, FR-008, FR-014, FR-015, FR-018, NFR-001–003 | Owner requested all supported scenarios. |
+| Replaced AGENTS mandatory reading with `pnpm agent:context`, machine-readable context map and release status; added import boundary, docs-link, agent-contract, source-size and scenario-manifest checks plus tests and lint guards. | Replace unstructured instructions with executable enforcement and reduce always-loaded context from 303,856 B / 65,654 tokens to 6,176 B / 1,370 tokens. | NFR-003, NFR-004; AGENTS, ADR-012, docs/agent, scripts, tests | Owner requested the audit and context proof. |
+| Updated README pair, TESTING, COMPATIBILITY, TDD, PRD status note, SECURITY, issue template and state/handoff records; fixed the stale TASK_BOARD anchor and README link parity. | Keep live documentation aligned with the new gates and remove the highest-value contradictions found by the audit. | NFR-004; docs | Owner-requested audit. |
+| Verification | 234 unit / 24 files, 85 integration / 12 files, 310 Chromium E2E, both builds, 310 real Chrome+Edge E2E from extracted ZIPs, static gates and audit pass; scenario report 25/25 scenarios and 310/310 executions. Hosted CI evidence pending branch push and manual workflow dispatch. | NFR-003 | Local and pending hosted CI evidence; 0.1.0 remains unchanged. |

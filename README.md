@@ -12,7 +12,7 @@
 
 ChatDraft Translator translates an unsent draft inside the chat composer you already use. Review the proposed translation, decide whether to replace your draft, then send it yourself.
 
-> **Version 0.1.0 is in review for Microsoft Edge Add-ons** (submitted December 16, 2026). A matching [GitHub Release v0.1.0](https://github.com/magicapple123/chatdraft-translator/releases/tag/v0.1.0) is available now. Chrome Web Store submission is planned for a later step. Instagram conversation context for the next release is implemented on the `feature/instagram-context` branch and is not part of the 0.1.0 review package.
+> **Version 0.1.0 is in review for Microsoft Edge Add-ons** (submitted December 16, 2026). A matching [GitHub Release v0.1.0](https://github.com/magicapple123/chatdraft-translator/releases/tag/v0.1.0) is available now. Chrome Web Store submission is planned for a later step. Instagram conversation context and later work are not part of the 0.1.0 review package.
 
 ## Features
 
@@ -61,21 +61,19 @@ In the browser extension management page, enable Developer mode and load `.outpu
 ## Development
 
 ```sh
-pnpm format:check
-pnpm lint
-pnpm typecheck
-pnpm check:sizes
-pnpm test
-pnpm test:integration
+pnpm install --frozen-lockfile
+pnpm prepare:extension
 pnpm exec playwright install chromium
-pnpm exec playwright test --workers=2
+pnpm verify:agent
 ```
 
-`pnpm build:chrome` and `pnpm build:edge` produce the loadable extension directories. The GitHub Actions workflow `Verify extension` runs formatting, lint, strict TypeScript, the source-size check, dependency audit, unit and integration tests, both builds, and packaged Chrome/Edge fixture E2E on every push to `main` and every pull request.
+`pnpm verify:agent` runs formatting, ESLint, strict TypeScript, source-size, import-boundary, documentation and agent-contract checks, unit and integration tests, both builds, and the full Chromium-harness E2E suite. `pnpm agent:context` prints the current checkout, release facts, gate commands and reading routes. `pnpm build:chrome` and `pnpm build:edge` produce the loadable extension directories; `pnpm package:chrome` and `pnpm package:edge` create the release archives.
+
+The GitHub Actions workflow `Verify extension` runs those gates and a `branded-installed` job on every push to `main`, every pull request and manual dispatch. That job builds the WZIP archives, extracts them, installs Google Chrome and Microsoft Edge, and runs the complete E2E suite against the installed packages (`CHATDRAFT_TEST_BRANDED=1`, `CHATDRAFT_TEST_EXTENSION_ROOT`). `pnpm verify:scenarios` proves that every user-visible scenario in `tests/scenario-manifest.json` passed in both browser projects. Fixture pages and a loopback Provider stand in for live sites and real accounts; native permission prompts and live Provider calls remain manual gates.
 
 ## Project documents
 
-[Product requirements](docs/product/PRD.md) · [Technical design](docs/architecture/TDD.md) · [API contracts](docs/architecture/API_CONTRACTS.md) · [Compatibility](docs/quality/COMPATIBILITY.md) · [Testing](docs/quality/TESTING.md) · [Privacy](docs/security/PRIVACY.md) · [Task board](docs/development/TASK_BOARD.md) · [Changelog](docs/development/CHANGELOG.md) · [Agent guide](AGENTS.md)
+[Product requirements](docs/product/PRD.md) · [Technical design](docs/architecture/TDD.md) · [API contracts](docs/architecture/API_CONTRACTS.md) · [Compatibility](docs/quality/COMPATIBILITY.md) · [Testing](docs/quality/TESTING.md) · [Privacy](docs/security/PRIVACY.md) · [Task board](docs/development/TASK_BOARD.md) · [Changelog](docs/development/CHANGELOG.md) · [Agent guide](AGENTS.md) · [Agent context](docs/agent/CONTEXT.md) · [Agent context audit](docs/development/AGENT_CONTEXT_AUDIT.md)
 
 ## Contributing and security
 

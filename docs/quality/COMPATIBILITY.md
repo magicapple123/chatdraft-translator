@@ -1,6 +1,6 @@
 # Compatibility Matrix
 
-The current candidate covers Discord server channels and opt-in Universal Mode. Plain single-line draft translation passed in signed-in Chrome 158 and Edge 159 sessions. Direct messages, threads and the dedicated Telegram Web, Reddit, X and WhatsApp Web integrations are deferred.
+This is an append-only compatibility record. The current candidate covers Discord server channels and Instagram direct messages (including opt-in conversation context), plus opt-in Universal Mode. Plain single-line draft translation passed in signed-in Chrome 158 and Edge 159 sessions; the latest synthetic installed-browser acceptance is recorded at the end. Discord direct messages/threads and the dedicated Telegram Web, Reddit, X and WhatsApp Web integrations are deferred.
 
 ## Recommended browser floor · 2026-12-15
 
@@ -220,3 +220,16 @@ Branded/real-site coverage for the changed selection flows, switch, site icon, b
 ## Instagram direct-message adapter · 2026-12-15
 
 Installed Microsoft Edge 159.0.4402.55, owner-authorized signed-in Instagram 1:1 direct thread: after reloading the final unpacked `.output/edge-mv3` build, enabling Instagram requested and received only `https://www.instagram.com/*`. Ctrl+Shift+9 translated the focused unsent Lexical draft to English and showed the shared success status; Ctrl+Shift+8 restored the original text with the shared Undo status. The message list was unchanged and no message was sent. The page had one Lexical composer in `data-pagelet=IGDComposerForCannes`; context was always omitted. Chrome and Edge also pass the packaged Instagram fixture tests (instant replace, preview, undo, grant gating). Not covered live: Chrome, group threads, reply-active composer, same-tab thread changes, selection translation, or context capture. [ADR-011](../architecture/ADR/0011-instagram-direct-message-adapter.md)
+
+## Cloud installed Chrome and Edge acceptance · 2026-12-16
+
+The branch adds a GitHub-hosted installed-browser suite. It builds the WZIP archives, extracts them, installs current Google Chrome and Microsoft Edge stable on the runner, and runs the full 310-execution E2E suite through CDP `Extensions.loadUnpacked` with `CHATDRAFT_TEST_BRANDED=1` and `CHATDRAFT_TEST_EXTENSION_ROOT=.output/install-root`. The `verify` job also runs the 310-execution bundled-Chromium harness and both jobs produce scenario reports from `tests/scenario-manifest.json`.
+
+| Evidence | Result |
+| --- | --- |
+| Local installed-browser run · 2026-12-16 | Chrome 159.0.8154.59 and Edge 159.0.4402.55; 310/310 executions, 25/25 scenarios; browser annotations in the report distinguish chrome-mv3 (Chrome/159.0.8154.59) from edge-mv3 (Edg/159.0.4402.55). |
+| Local bundled-Chromium run · 2026-12-16 | 310/310 executions, 25/25 scenarios; both build targets reported Chrome/160.0.8195.19. |
+| Hosted CI | Hosted CI evidence pending branch push and manual workflow dispatch. |
+| Coverage boundary | Real branded binaries and extracted release packages, but synthetic fixture pages, a loopback Provider and fixture grant/command hooks. Native permission prompts, real Commands keystrokes, live signed-in sites, external Providers and store installation are not covered by the cloud suite. |
+
+These are installed-package and visible-flow results, not new live-site acceptance. Earlier branded/live observations remain dated evidence in this record.

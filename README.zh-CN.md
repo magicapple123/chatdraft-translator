@@ -12,7 +12,7 @@
 
 ChatDraft Translator 可以直接翻译你正在使用的聊天输入框里的草稿。你先检查译文，再决定是否替换，最后由你自己发送。
 
-> **0.1.0 版已提交 Microsoft Edge 加载项审核**（2026 年 12 月 16 日）；对应的 [GitHub Release v0.1.0](https://github.com/magicapple123/chatdraft-translator/releases/tag/v0.1.0) 已经可用。Chrome Web Store 将在后续步骤提交。下一个版本的 Instagram 对话上下文支持已在 `feature/instagram-context` 分支实现，不属于当前送审的 0.1.0 包。
+> **0.1.0 版已提交 Microsoft Edge 加载项审核**（2026 年 12 月 16 日）；对应的 [GitHub Release v0.1.0](https://github.com/magicapple123/chatdraft-translator/releases/tag/v0.1.0) 已经可用。Chrome Web Store 将在后续步骤提交。Instagram 对话上下文及后续工作不属于当前送审的 0.1.0 包。
 
 ## 功能
 
@@ -61,21 +61,19 @@ pnpm build:edge
 ## 开发
 
 ```sh
-pnpm format:check
-pnpm lint
-pnpm typecheck
-pnpm check:sizes
-pnpm test
-pnpm test:integration
+pnpm install --frozen-lockfile
+pnpm prepare:extension
 pnpm exec playwright install chromium
-pnpm exec playwright test --workers=2
+pnpm verify:agent
 ```
 
-`pnpm build:chrome` 和 `pnpm build:edge` 生成可加载的扩展目录。GitHub Actions 中的 `Verify extension` 工作流会在每次推送到 `main` 和每个 Pull Request 上执行格式检查、lint、严格类型检查、源码大小检查、依赖审计、单元测试、集成测试、两个浏览器构建，以及打包扩展的 Chrome/Edge 夹具 E2E。
+`pnpm verify:agent` 会运行格式检查、ESLint、严格 TypeScript、源码大小、导入边界、文档和 Agent 契约检查、单元与集成测试、两个浏览器构建，以及完整的 Chromium 夹具 E2E。`pnpm agent:context` 会输出当前检出状态、发布事实、校验命令和阅读路径。`pnpm build:chrome` 和 `pnpm build:edge` 生成可加载的扩展目录；`pnpm package:chrome` 和 `pnpm package:edge` 生成发布压缩包。
+
+GitHub Actions 的 `Verify extension` 工作流会在每次推送到 `main`、每个 Pull Request 和手动触发时运行上述校验，并额外运行 `branded-installed` 任务：构建 WZIP 压缩包并解压，安装 Google Chrome 与 Microsoft Edge，然后在已安装的包上运行完整 E2E 套件（`CHATDRAFT_TEST_BRANDED=1`、`CHATDRAFT_TEST_EXTENSION_ROOT`）。`pnpm verify:scenarios` 会证明 `tests/scenario-manifest.json` 中每个用户可见场景在两个浏览器项目中都通过。夹具页面和回环翻译服务代替真实站点与账号；浏览器原生权限弹窗和真实翻译服务调用仍属于人工验收。
 
 ## 项目文档
 
-[产品需求](docs/product/PRD.md) · [技术设计](docs/architecture/TDD.md) · [接口契约](docs/architecture/API_CONTRACTS.md) · [兼容性](docs/quality/COMPATIBILITY.md) · [测试](docs/quality/TESTING.md) · [隐私](docs/security/PRIVACY.md) · [任务板](docs/development/TASK_BOARD.md) · [变更记录](docs/development/CHANGELOG.md) · [Agent 指南](AGENTS.md)
+[产品需求](docs/product/PRD.md) · [技术设计](docs/architecture/TDD.md) · [接口契约](docs/architecture/API_CONTRACTS.md) · [兼容性](docs/quality/COMPATIBILITY.md) · [测试](docs/quality/TESTING.md) · [隐私](docs/security/PRIVACY.md) · [任务板](docs/development/TASK_BOARD.md) · [变更记录](docs/development/CHANGELOG.md) · [Agent 指南](AGENTS.md) · [Agent 上下文](docs/agent/CONTEXT.md) · [Agent 上下文审计](docs/development/AGENT_CONTEXT_AUDIT.md)
 
 ## 参与贡献与安全
 

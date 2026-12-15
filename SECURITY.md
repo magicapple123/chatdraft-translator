@@ -4,7 +4,7 @@ Private vulnerability reporting is enabled for the public GitHub repository, [ma
 
 ## Supported versions
 
-ChatDraft Translator has not been released. There are no supported public release versions yet. This section will list supported versions after the first release.
+The current public source release is **0.1.0** ([GitHub Release v0.1.0](https://github.com/magicapple123/chatdraft-translator/releases/tag/v0.1.0)). Microsoft Edge Add-ons 0.1.0 is in review; the Chrome Web Store has not been submitted. Report vulnerabilities against the latest release or the current `main` branch. Older versions do not receive security fixes.
 
 ## Reporting a vulnerability
 

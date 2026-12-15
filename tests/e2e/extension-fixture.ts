@@ -5,6 +5,8 @@ import { join, resolve } from 'node:path';
 import { chromium, test as base, type BrowserContext, type Worker } from '@playwright/test';
 import { z } from 'zod';
 
+import { extensionSourceRoot } from '../fixtures/extension-source';
+
 export interface ExtensionSession {
   origin: string;
   context: BrowserContext;
@@ -16,9 +18,14 @@ export const test = base.extend<{
   loopbackExtension: ExtensionSession;
 }>({
   extension: async ({ launchOptions }, use, testInfo) => {
-    const extensionPath = resolve('.output', testInfo.project.name);
+    const extensionPath = resolve(extensionSourceRoot(), testInfo.project.name);
     const profilePath = testInfo.outputPath('profile');
-    const session = await openExtensionSession(extensionPath, profilePath, launchOptions);
+    const session = await openExtensionSession(
+      extensionPath,
+      profilePath,
+      launchOptions,
+      testInfo.project.name,
+    );
     try {
       await use(session.extension);
     } finally {
@@ -26,10 +33,15 @@ export const test = base.extend<{
     }
   },
   loopbackExtension: async ({ launchOptions }, use, testInfo) => {
-    const sourcePath = resolve('.output', testInfo.project.name);
+    const sourcePath = resolve(extensionSourceRoot(), testInfo.project.name);
     const extensionPath = await makeLoopbackTestPackage(sourcePath);
     const profilePath = testInfo.outputPath('loopback-profile');
-    const session = await openExtensionSession(extensionPath, profilePath, launchOptions);
+    const session = await openExtensionSession(
+      extensionPath,
+      profilePath,
+      launchOptions,
+      testInfo.project.name,
+    );
     try {
       await use(session.extension);
     } finally {
@@ -82,20 +94,48 @@ async function openExtensionSession(
   extensionPath: string,
   profilePath: string,
   launchOptions: Record<string, unknown>,
+  projectName: string,
 ) {
+  const branded = process.env.CHATDRAFT_TEST_BRANDED === '1';
+  const channel = branded ? (projectName === 'edge-mv3' ? 'msedge' : 'chrome') : 'chromium';
   const launch = () =>
     chromium.launchPersistentContext(profilePath, {
       ...launchOptions,
-      channel: 'chromium',
-      args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`],
+      channel,
+      ...(branded
+        ? {
+            ignoreDefaultArgs: ['--disable-extensions'],
+            args: ['--enable-unsafe-extension-debugging'],
+          }
+        : {
+            args: [
+              `--disable-extensions-except=${extensionPath}`,
+              `--load-extension=${extensionPath}`,
+            ],
+          }),
       locale: 'zh-CN',
       reducedMotion: 'reduce',
       viewport: { width: 480, height: 600 },
     });
   let context = await launch();
-  const worker =
-    context.serviceWorkers().find(isExtensionWorker) ??
-    (await context.waitForEvent('serviceworker', isExtensionWorker));
+  let loadedId: string | undefined;
+  if (branded) {
+    const browser = context.browser();
+    if (!browser) throw new Error('The branded fixture requires a Chromium session.');
+    const cdp = await browser.newBrowserCDPSession();
+    try {
+      ({ id: loadedId } = await cdp.send('Extensions.loadUnpacked', { path: extensionPath }));
+    } finally {
+      await cdp.detach();
+    }
+  }
+  const matchesWorker = (worker: Worker) =>
+    isExtensionWorker(worker) &&
+    (loadedId === undefined || worker.url().startsWith(`chrome-extension://${loadedId}/`));
+  const waitForWorker = async () =>
+    context.serviceWorkers().find(matchesWorker) ??
+    (await context.waitForEvent('serviceworker', matchesWorker));
+  const worker = await waitForWorker();
   const { protocol, host } = new URL(worker.url());
   const extension: ExtensionSession = {
     origin: `${protocol}//${host}`,
@@ -103,6 +143,20 @@ async function openExtensionSession(
     async restart() {
       await context.close();
       context = await launch();
+      if (branded) {
+        const browser = context.browser();
+        if (!browser) throw new Error('The branded fixture requires a Chromium session.');
+        const cdp = await browser.newBrowserCDPSession();
+        try {
+          const installed = await cdp.send('Extensions.loadUnpacked', { path: extensionPath });
+          if (loadedId !== undefined && installed.id !== loadedId) {
+            throw new Error('The restarted branded extension changed identity.');
+          }
+        } finally {
+          await cdp.detach();
+        }
+        await waitForWorker();
+      }
       extension.context = context;
       return context;
     },

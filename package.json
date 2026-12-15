@@ -11,6 +11,7 @@
     "pnpm": "12.29.0"
   },
   "scripts": {
+    "agent:context": "node scripts/agent-context.ts",
     "dev": "wxt -b chrome --mv3",
     "dev:edge": "wxt -b edge --mv3",
     "prepare:extension": "wxt prepare",
@@ -22,7 +23,16 @@
     "test": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:e2e": "playwright test",
-    "check:sizes": "node scripts/check-file-sizes.mjs"
+    "test:e2e:branded": "node scripts/run-branded-e2e.ts",
+    "verify:scenarios": "node scripts/verify-scenario-results.ts",
+    "verify:agent": "node scripts/verify-agent.ts",
+    "package:chrome": "wxt zip -b chrome --mv3",
+    "package:edge": "wxt zip -b edge --mv3",
+    "check:sizes": "node scripts/check-file-sizes.mjs",
+    "check:imports": "node scripts/check-import-boundaries.ts",
+    "check:docs": "node scripts/check-doc-links.ts",
+    "check:agent": "node scripts/check-agent-contract.ts",
+    "check:audit": "pnpm audit --audit-level=high"
   },
   "dependencies": {
     "react": "19.3.1",

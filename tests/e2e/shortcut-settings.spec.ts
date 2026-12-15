@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, type CDPSession } from '@playwright/test';
 import type { Browser, browser } from 'wxt/browser';
 
 import { test } from './provider-server-fixture';
@@ -6,6 +6,11 @@ import { addProvider, openSettingsCategory, selectDisplayLanguage } from './sett
 
 declare const chrome: Pick<typeof browser, 'tabs'>;
 declare const fixtureCommand: (name: string, tab: Browser.tabs.Tab) => void;
+
+async function accessible(session: CDPSession, name: string) {
+  const { nodes } = await session.send('Accessibility.getFullAXTree');
+  return nodes.find(({ name: value }) => value?.value === name);
+}
 
 test('sets and tests page shortcuts by keyboard in English and Simplified Chinese', async ({
   extension,
@@ -130,6 +135,7 @@ test('routes page shortcuts on an explicitly armed synthetic editor without subm
   const editorPage = await loopbackExtension.context.newPage();
   await editorPage.goto(providerServer.editorUrl);
   const editor = editorPage.getByLabel('Message draft');
+  const session = await editorPage.context().newCDPSession(editorPage);
   await editor.focus();
   await editor.fill('');
 
@@ -153,8 +159,23 @@ test('routes page shortcuts on an explicitly armed synthetic editor without subm
 
   await editorPage.keyboard.press('Control+Alt+Shift+g');
   await expect(editor).toHaveValue('Original synthetic draft');
+  providerServer.setMode('unauthorized');
   await editorPage.keyboard.press('Control+Alt+Shift+y');
   await expect.poll(() => providerServer.bodies.length).toBe(2);
+  await expect
+    .poll(
+      async () =>
+        !!(await accessible(
+          session,
+          'The Provider rejected the API key. Check settings and try again.',
+        )),
+    )
+    .toBe(true);
+  await expect(editor).toHaveValue('Original synthetic draft');
+  await expect(editorPage.locator('body')).toHaveAttribute('data-submissions', '0');
+  providerServer.setMode('success');
+  await editorPage.keyboard.press('Control+Alt+Shift+y');
+  await expect.poll(() => providerServer.bodies.length).toBe(3);
   await expect(editor).toHaveValue('Connection confirmed.');
   await expect(editorPage.locator('body')).toHaveAttribute('data-submissions', '0');
   expect(JSON.parse(providerServer.bodies[0] ?? '{}')).toMatchObject({ stream: true });

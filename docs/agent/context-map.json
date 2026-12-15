@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "alwaysLoad": [
+    "AGENTS.md"
+  ],
+  "generated": [
+    "pnpm agent:context"
+  ],
+  "budgets": {
+    "agentsBytes": 5000,
+    "generatedBytes": 6000,
+    "preloadBytes": 11000
+  },
+  "routes": [
+    {
+      "topic": "Product scope, requirements, user scenarios",
+      "paths": [
+        "docs/product/PRD.md",
+        "docs/product/USER_SCENARIOS.md",
+        "docs/product/COMPETITIVE_ANALYSIS.md"
+      ]
+    },
+    {
+      "topic": "Architecture, contracts, accepted decisions",
+      "paths": [
+        "docs/architecture/TDD.md",
+        "docs/architecture/API_CONTRACTS.md",
+        "docs/architecture/ADR/*.md"
+      ]
+    },
+    {
+      "topic": "UI, interaction, accessibility, copy",
+      "paths": [
+        "docs/design/UI_GUIDELINES.md",
+        "docs/design/INTERACTION_SPEC.md"
+      ]
+    },
+    {
+      "topic": "Privacy, permissions, data boundary",
+      "paths": [
+        "docs/security/PRIVACY.md"
+      ]
+    },
+    {
+      "topic": "Testing, evidence, browser compatibility, benchmarks",
+      "paths": [
+        "docs/quality/TESTING.md",
+        "docs/quality/COMPATIBILITY.md",
+        "docs/quality/BENCHMARK.md"
+      ]
+    },
+    {
+      "topic": "Agent context model and audit",
+      "paths": [
+        "docs/agent/CONTEXT.md",
+        "docs/development/AGENT_CONTEXT_AUDIT.md"
+      ]
+    },
+    {
+      "topic": "Current branch plan (cloud acceptance and agent audit)",
+      "paths": [
+        "docs/development/CLOUD_ACCEPTANCE_AND_AGENT_CONTEXT_PLAN.md"
+      ]
+    }
+  ],
+  "state": [
+    "docs/development/RELEASE_STATUS.json",
+    "docs/development/CURRENT_STATE.md",
+    "docs/development/HANDOFF.md",
+    "docs/development/TASK_BOARD.md",
+    "docs/development/CHANGELOG.md",
+    "docs/development/RELEASE_CHECKLIST.md"
+  ],
+  "historyPatterns": [
+    "docs/development/**/*.md",
+    "docs/release/**/*.md",
+    "docs/development/*PLAN.md",
+    "docs/development/*VERIFICATION*.md"
+  ],
+  "publicPatterns": [
+    "README.md",
+    "README.zh-CN.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    ".github/**/*.md",
+    "docs/index.md",
+    "docs/privacy-policy.md",
+    "assets/**/*.md"
+  ]
+}

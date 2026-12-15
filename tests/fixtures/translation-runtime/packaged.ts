@@ -13,6 +13,7 @@ import {
 import type { Browser } from 'wxt/browser';
 import { z } from 'zod';
 
+import { extensionSourceRoot } from '../extension-source';
 import { openFixture } from './harness';
 
 declare const chrome: Pick<typeof Browser, 'storage' | 'tabs'>;
@@ -50,7 +51,7 @@ const captureCommand = [
 ].join('\n');
 
 async function makePackage(target: string): Promise<string> {
-  const source = resolve('.output', target);
+  const source = resolve(extensionSourceRoot(), target);
   const destination = join(await mkdtemp(join(tmpdir(), 'cdu-ext-')), 'extension');
   const manifest = z
     .looseObject({ manifest_version: z.literal(3) })
@@ -126,11 +127,17 @@ export const test = base.extend<
     },
     { scope: 'worker' },
   ],
-  packaged: async ({ packagePath }, use) => {
+  packaged: async ({ packagePath }, use, testInfo) => {
     const fixture = await openFixture();
     const profile = await mkdtemp(join(tmpdir(), 'cdu-profile-'));
+    const branded = process.env.CHATDRAFT_TEST_BRANDED === '1';
+    const channel = branded
+      ? testInfo.project.name === 'edge-mv3'
+        ? 'msedge'
+        : 'chrome'
+      : 'chromium';
     const context = await chromium.launchPersistentContext(profile, {
-      channel: 'chromium',
+      channel,
       ignoreDefaultArgs: ['--disable-extensions'],
       args: ['--enable-unsafe-extension-debugging'],
       viewport: { width: 800, height: 600 },

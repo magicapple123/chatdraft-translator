@@ -4,6 +4,8 @@
 
 The project owner supplied the frozen product and i18n baseline in the initial handoff. The referenced prior PRD v1.0 draft was absent from the inspected local and GitHub locations. This document reconstructs it with new stable trace IDs. Proposed technical designs and pending product choices are tracked separately in the [ADRs](../architecture/ADR/README.md) and [risk audit](../development/PROJECT_RISK_AUDIT.md).
 
+> Evidence status (2026-12-16): the requirement text below, including its owner-approved addenda, remains the product authority. Implementation and verified evidence live in [TESTING](../quality/TESTING.md), the [scenario manifest](../../tests/scenario-manifest.json) and `pnpm agent:context`; early baseline statements about pending implementation describe the original reconstruction, not the current checkout.
+
 ## Product and audience
 
 **Write naturally. Chat globally.**
