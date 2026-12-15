@@ -432,3 +432,5 @@ Next gate: update the Discord-only release listing/checklist/candidate statement
 | P7-20 | DONE | Public repo initial commit 271334e; both READMEs; CI workflow upgraded with caching, source-size gate and diagnostics; repo metadata/topics/secret scanning/CODEOWNERS/issue templates; first main run 49586589618 green in 3m30s. No release. Dependabot restricted to Actions after closing incompatible Node 26 PR. |
 
 | P7-21 | DONE | Owner review removed eight local Settings prototype HTML files from the GitHub tree; moved to local-reference/settings-prototypes/ and ignored. Docs updated to local-only references; audit found no other local-only artifacts in the GitHub tree. Prior history not rewritten. |
+
+| P7-22 | DONE | Follow-up audit removed four stale unused `public/icon/` duplicates; WXT uses `assets/brand/extension/icon/` via `publicDir`. Move is saved under `local-reference/legacy-public-icons/`. |

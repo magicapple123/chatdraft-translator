@@ -302,3 +302,5 @@ The pinned toolchain passed 193 unit, 83 integration and 222 Playwright E2E case
 | Change | Reason and affected areas | Requirements / decisions | Owner approval |
 | --- | --- | --- | --- |
 | Moved the eight root `settings-*.html` Settings prototypes to `local-reference/settings-prototypes/`, ignored the folder and removed them from tracked `main`; replaced repository links with local-reference wording. | Owner review: reference prototypes must not be on GitHub. | Public repository hygiene | Owner request. No other unnecessary files found in the GitHub tree; prior git history not rewritten. |
+
+| Cleanup follow-up | Removed four stale unused `public/icon/` duplicates superseded by `assets/brand/extension/icon/`; moved to `local-reference/legacy-public-icons/`. | Owner-requested repository audit | No functional change; build still uses `assets/brand/extension`. | Owner review cleanup. |
