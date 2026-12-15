@@ -288,3 +288,11 @@ The pinned toolchain passed 193 unit, 83 integration and 222 Playwright E2E case
 | --- | --- | --- | --- |
 | Rewrote six built-in style instructions, strengthened custom-guidance instruction, added style label and mandatory-style framing in the translation system prompt; `stylePromptVersion` 1→2 and prompt tests updated. | Live style matrix showed built-in labels produced identical/weakly different outputs while custom worked. | FR-005; Translation Core prompt composition | Owner asked to optimize so every built-in and custom style reliably takes effect. |
 | Verification | Live Edge 159 Instagram retest on two drafts: all six built-ins now visibly distinct; custom pirate guidance still clearly works; no send; original draft/Natural restored. `pnpm test` 199, typecheck, both builds; full gates re-run after this change. | NFR-003; P7-19 | One live sample per style/draft; no guarantee across all models/drafts. |
+
+### GitHub publication and CI · 2026-12-16
+
+| Change | Reason and affected areas | Requirements / decisions | Owner approval |
+| --- | --- | --- | --- |
+| Rewrote README pair with badges, current site scope, privacy, setup and CI instructions; published public repo initial commit 271334e. | Prepare the repository for public GitHub review. | Repository documentation | Owner requested GitHub upload, CI and README update. |
+| CI: pnpm cache, source-size gate, failure artifacts, pinned actions, 30-minute timeout; plus CODEOWNERS, Dependabot, templates, description/topics, secret scanning. | Stronger, consistent verification and repository hygiene. | CI / non-release publication only | Owner requested; no release, tag or store submission. |
+| Verification | First main Verify extension run 49586589618 success (3m30s); local 199 unit / 85 integration / 302 E2E. | — | Dependabot's incompatible @types/node major PR closed; actions-only automation remains. |

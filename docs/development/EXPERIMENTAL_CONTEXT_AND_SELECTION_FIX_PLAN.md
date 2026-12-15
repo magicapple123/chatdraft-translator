@@ -115,4 +115,3 @@ The owner directed the follow-up in the 2026-12-15 session: continue the recomme
 - Selection-safety regression cases were added to the existing `selection-translation.spec.ts` and `discord-selection.spec.ts` rather than to a separate test file. The v7-to-v8 migration and missing/wrong-field rejection were added to `settings-v6-migration.test.ts`.
 - A full-suite run exposed a delayed shortcut focus restoration that could steal focus from another shortcut group. `PageShortcutCapture` now restores focus only when the active element is still in its own group (or body); the affected test passed five isolated repetitions and the final 276-case run.
 - Final verification: 194 unit, 84 integration and 276 E2E cases; format, lint, strict typecheck, both builds and high-severity dependency audit passed. No new branded Chrome/Edge, live Discord or accessibility acceptance was performed for this follow-up.
-

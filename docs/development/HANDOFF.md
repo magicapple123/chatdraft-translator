@@ -1,6 +1,6 @@
 # Agent Handoff
 
-Resume with the [strengthened translation styles handoff](#strengthened-translation-styles--2026-12-15) and [current state](CURRENT_STATE.md#strengthened-translation-styles--2026-12-15). The [Instagram direct messages handoff](#instagram-direct-messages-and-settings-v9--2026-12-15), [provider test latency](#provider-test-latency--2026-12-15), [repeated IME readiness](#repeated-ime-translation-readiness--2026-12-15) and [Settings prototype refactor](#settings-prototype-refactor--2026-12-15) precede it; the [selection hardening handoff](#selection-hardening-and-experimental-context--2026-12-15) remains the broader behavior baseline.
+Resume with the [GitHub publication handoff](#github-publication-and-ci--2026-12-16) and [current state](CURRENT_STATE.md#github-publication-and-ci--2026-12-16). The [strengthened translation styles handoff](#strengthened-translation-styles--2026-12-15) precedes it; The [Instagram direct messages handoff](#instagram-direct-messages-and-settings-v9--2026-12-15), [provider test latency](#provider-test-latency--2026-12-15), [repeated IME readiness](#repeated-ime-translation-readiness--2026-12-15) and [Settings prototype refactor](#settings-prototype-refactor--2026-12-15) precede it; the [selection hardening handoff](#selection-hardening-and-experimental-context--2026-12-15) remains the broader behavior baseline.
 
 2026-12-14 · Phase 0 · Codex
 
@@ -364,3 +364,7 @@ Live Edge Instagram check of all six built-ins plus custom style (two synthetic 
 ## Strengthened translation styles · 2026-12-15
 
 Optimized built-in style prompts after the owner's live finding: six instructions rewritten to give clearer register/word-choice requirements, custom guidance instruction strengthened, prompt now labels `Requested style — <name>:` and requires style to be unmistakably visible; `stylePromptVersion` 2 and prompt-composer unit tests updated. Live Edge Instagram retest (two drafts, no sends) now gives distinct outputs for all six built-ins; pirate custom style still works. Original draft and Natural restored; test custom guidance retained inactive. See [TESTING](../quality/TESTING.md#strengthened-translation-styles--2026-12-15) and results-v2 JSON. P7-19 DONE. Single live sample per style/draft, Edge 159 1:1 DM only; no general model guarantee.
+
+## GitHub publication and CI · 2026-12-16
+
+Initial public upload is complete: [magicapple123/chatdraft-translator](https://github.com/magicapple123/chatdraft-translator), `main` at `271334e`, 286 files. README/README.zh-CN were rewritten for the public preview; CI adds pnpm cache, source-size gate, failure diagnostics, pinned actions and 30-minute timeout; GitHub metadata adds description/topics, CODEOWNERS, issue-template security links and GitHub-Actions-only Dependabot. First main `Verify extension` run 49586589618 passed in 3m30s. Dependabot's incompatible @types/node 26 PR was closed and npm Dependabot removed. No release/tag/store publish. Details: [GITHUB_PUBLICATION.md](GITHUB_PUBLICATION.md).

@@ -1,0 +1,29 @@
+# GitHub Publication and CI
+
+**Published: 2026-12-16 (Asia/Shanghai).** Repository: [magicapple123/chatdraft-translator](https://github.com/magicapple123/chatdraft-translator), public, default branch `main`.
+
+## Initial upload
+
+- Initial commit: `271334e9dcdd9975e0af87cd8e3eb0d5423c3932` — `chore: establish public repository and verification pipeline`.
+- 286 files, 36,104 insertions. Tracked content is source, tests, documentation, assets, design prototypes, and repository configuration. Excluded via `.gitignore`: `node_modules/`, `.wxt/`, `.output/`, `test-results/`, `playwright-report/`, `coverage/`, `node_modules`, and the local installers `MSEDGE.PACKED.7Z` and `SETUP.EX_`.
+- Commit identity uses the GitHub noreply address (`78581469+magicapple123@users.noreply.github.com`), not the local email. The real Instagram thread ID was replaced with synthetic numeric test IDs and the owner’s actual draft text was removed from public docs before commit. No secrets, credentials, profile data, or live chat transcript are tracked.
+- Repository metadata: description "Translate unsent Discord and Instagram draft messages with your own OpenAI-compatible provider. Chrome/Edge Manifest V3, privacy-first, no auto-send."; topics chrome-extension, edge-extension, manifest-v3, browser-extension, translation, openai-compatible, discord, instagram, privacy, typescript, react, wxt. Secret scanning and push protection are enabled. Issues use the existing templates; security reports use GitHub private vulnerability reporting.
+- Added `.github/CODEOWNERS` (`@magicapple123`), GitHub Actions Dependabot, and a security/help link in the issue-template chooser. Issue templates now include Instagram direct message as a surface and `CONTRIBUTING.md` reflects the current site scope and source-size check.
+
+## README and public surface
+
+Both `README.md` and `README.zh-CN.md` now carry a Verify extension CI badge and license badge, the development-preview disclaimer (not on any store, no release), the currently supported Discord and Instagram surfaces with explicit limits, privacy/control, developer setup and test commands, project-document links, contributing/security links, and the Apache-2.0 license link.
+
+## CI
+
+Workflow `.github/workflows/ci.yml` (`Verify extension`) runs on pushes to `main`, pull requests and manual dispatch. It uses Node 24.24.0 (`.node-version`) and pnpm 12.29.0, pnpm caching, read-only `contents` permission, a 30-minute timeout and cancel-in-progress concurrency. Steps: frozen-lockfile install; `pnpm audit --audit-level=high`; `pnpm prepare:extension`; `pnpm format:check`; `pnpm lint`; `pnpm typecheck`; `pnpm check:sizes`; unit tests; Chrome and Edge builds; integration tests; Chromium install; 302 packaged Chrome/Edge E2E tests with `--workers=2`. A failure-only artifact upload keeps `test-results/` and `playwright-report/` for 7 days. All action references are full-SHA pinned and the pnpm setup now runs before Node caching.
+
+The first main-branch run for commit `271334e` was [49586589618](https://github.com/magicapple123/chatdraft-translator/actions/runs/49586589618): **success in 3m30s**, with all verification steps passing; the failure-only artifact step was skipped. No tag, GitHub Release, npm package publish, store submission, or deployed website was created.
+
+## Source-size gate
+
+`scripts/check-file-sizes.mjs` (`pnpm check:sizes`) scans handwritten `.ts`, `.tsx`, `.js` and `.css` under `src`, `tests` and `entrypoints`. It reports 171 files / 23,060 lines and fails the workflow if any file exceeds 300 lines or an `entrypoints` file exceeds 100 lines. Current scan: 0 over 300, 0 over 500, no entrypoint over 100; two files sit exactly at 300.
+
+## Dependabot note
+
+Dependabot initially proposed a grouped npm update that jumped `@types/node` 24.19.5 → 26.6.12. Its update run reported `dependency_file_not_resolvable` for TypeScript peer configuration and its PR CI failed. PR #1 was closed as out of scope for the Node 24 pin, and `.github/dependabot.yml` was narrowed to GitHub Actions updates only. A dependency update must remain a reviewed, deliberate change; no dependency was upgraded in this publication. The main `Verify extension` workflow is the required green signal.

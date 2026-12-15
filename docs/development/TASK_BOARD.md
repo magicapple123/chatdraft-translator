@@ -1,6 +1,6 @@
 # Task Board
 
-Use the [strengthened translation styles checkpoint](#strengthened-translation-styles--2026-12-15) for the latest fix, the [Instagram direct messages checkpoint](#instagram-direct-messages--2026-12-15) for the latest feature, the [provider test latency checkpoint](#provider-test-latency--2026-12-15), the [repeated IME readiness checkpoint](#repeated-ime-translation-readiness--2026-12-15), and the [Settings prototype refactor checkpoint](#settings-prototype-refactor--2026-12-15) for recent status. The [selection hardening checkpoint](#selection-hardening-and-experimental-context--2026-12-15) remains the broader behavior baseline.
+Use the [GitHub publication and CI checkpoint](#github-publication-and-ci--2026-12-16) for the latest publication status, the [strengthened translation styles checkpoint](#strengthened-translation-styles--2026-12-15) for the latest fix, the [Instagram direct messages checkpoint](#instagram-direct-messages--2026-12-15) for the latest feature, the [provider test latency checkpoint](#provider-test-latency--2026-12-15), the [repeated IME readiness checkpoint](#repeated-ime-translation-readiness--2026-12-15), and the [Settings prototype refactor checkpoint](#settings-prototype-refactor--2026-12-15) for recent status. The [selection hardening checkpoint](#selection-hardening-and-experimental-context--2026-12-15) remains the broader behavior baseline.
 
 This is the sole task status table. `TODO` is queued, `IN_PROGRESS` is actively worked, `BLOCKED` has an unmet prerequisite, `REVIEW` awaits an explicitly named review, `DONE` meets the task's actual deliverable and verification, and `DEFERRED` is owner-approved postponement. Audit recommendations to postpone unapproved capabilities remain in the risk audit. Product implementation tasks were assigned no completed status during takeover.
 
@@ -424,3 +424,9 @@ Next gate: update the Discord-only release listing/checklist/candidate statement
 | Task | Status | Evidence and next gate |
 | --- | --- | --- |
 | P7-19 | DONE | Owner approved strengthening built-in style wording. `stylePromptVersion` 2, stronger instructions and mandatory style framing; live Edge matrix (two drafts, six built-ins + custom) now yields distinct outputs for all built-ins and a clearly working custom pirate style. Original draft/Natural restored; no send; one live sample per style/draft. |
+
+## GitHub publication and CI · 2026-12-16
+
+| Task | Status | Evidence and next gate |
+| --- | --- | --- |
+| P7-20 | DONE | Public repo initial commit 271334e; both READMEs; CI workflow upgraded with caching, source-size gate and diagnostics; repo metadata/topics/secret scanning/CODEOWNERS/issue templates; first main run 49586589618 green in 3m30s. No release. Dependabot restricted to Actions after closing incompatible Node 26 PR. |

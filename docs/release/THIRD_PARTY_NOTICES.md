@@ -39,4 +39,3 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ## Brand marks
 
 The Discord name and mark are used only to identify the supported site in Settings. Discord is a trademark of Discord Inc. The mark path used by the Supported sites component is based on the Simple Icons Discord glyph (Simple Icons is published under CC0 1.0).
-
