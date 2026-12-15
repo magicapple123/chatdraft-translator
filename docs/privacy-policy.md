@@ -28,7 +28,7 @@ When you explicitly invoke Translate, the extension reads the focused eligible d
 
 ### Optional conversation context
 
-Conversation context is an experimental setting that is off by default and applies to Discord server-channel translation only. If you turn it on, the extension may read a limited set of recent messages from the current Discord server-channel conversation, and a relevant quoted message when it can be identified safely. The default limits are 10 messages and 2,000 tokens; both are configurable. With the setting off, either limit at zero, or context unavailable, the extension translates the draft alone. Selection translation never sends conversation context. Instagram direct-message translation never reads the message list or sends conversation context.
+Conversation context is an experimental setting that is off by default and applies to whole-draft translation in Discord server channels and Instagram direct messages. If you turn it on, the extension may read a limited set of recent messages from the current conversation. For Discord server channels, it may also read a relevant quoted message when it can be identified safely. For Instagram direct messages, it reads only the message text currently shown in the thread’s mounted message list; it does not scroll to load older messages and does not resolve quoted replies. The default limits are 10 messages and 2,000 tokens; both are configurable. With the setting off, either limit at zero, or context unavailable, the extension translates the draft alone. Selection translation never sends conversation context.
 
 ### Universal Mode
 
@@ -90,7 +90,7 @@ ChatDraft Translator 是一款开源的 Chrome 和 Microsoft Edge 浏览器扩�
 
 **你主动翻译的草稿、选区和指令：** 当你主动触发翻译时，本扩展会读取当前聚焦且符合条件的草稿，或划词翻译中选中的文字，并将其连同目标语言、风格等必要指令发送到你配置的服务提供方。译文只用于预览，并在你确认或选择立即替换后写入草稿。消息始终由你手动发送。
 
-**可选的对话上下文：** 对话上下文是默认关闭的实验性设置，只适用于 Discord 服务器频道翻译。开启后，本扩展可能在主动翻译时读取当前 Discord 服务器频道中数量有限的消息，并在能安全识别时读取相关引用消息；默认上限为 10 条消息和 2,000 tokens，两项均可调整。设置关闭、任一上限为 0 或无法读取上下文时，本扩展只翻译草稿。划词翻译始终不发送对话上下文；Instagram 私信翻译不读取消息列表，也不发送对话上下文。
+**可选的对话上下文：** 对话上下文是默认关闭的实验性设置，适用于 Discord 服务器频道与 Instagram 私信的整段草稿翻译。开启后，本扩展可能在主动翻译时读取当前对话中数量有限的消息。在 Discord 服务器频道中，还能在安全识别时读取相关引用消息；在 Instagram 私信中，只读取当前线程已加载消息列表中显示的文字，不滚动加载更早的消息，也不解析回复引用。默认上限为 10 条消息和 2,000 tokens，两项均可调整。设置关闭、任一上限为 0 或无法读取上下文时，本扩展只翻译草稿。划词翻译始终不发送对话上下文。
 
 **通用模式：** 通用模式默认关闭。开启并主动触发翻译时，本扩展只读取当前聚焦且符合条件的输入框，不读取附近输入框或对话上下文；可识别的敏感输入框和不支持的页面会被排除。
 

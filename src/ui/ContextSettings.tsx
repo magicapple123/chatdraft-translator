@@ -11,6 +11,7 @@ import { SettingGroup, SettingRow, SettingsSwitch } from './settings/settings-co
 interface ContextSettingsProps {
   readonly preferences: TranslationSettingsView['preferences'];
   readonly discordGranted: boolean;
+  readonly instagramGranted: boolean;
   readonly disabled: boolean;
   text(key: MessageKey): string;
   save(patch: PreferencesPatch, confirmation?: MessageKey): Promise<boolean>;
@@ -25,6 +26,7 @@ function asNumber(value: string): number {
 export function ContextSettings({
   preferences,
   discordGranted,
+  instagramGranted,
   disabled,
   text,
   save,
@@ -43,7 +45,7 @@ export function ContextSettings({
   const dirty =
     messageCount !== String(saved.messageCount) ||
     estimatedTokens !== String(saved.estimatedTokens);
-  const status = contextStatus({ preferences, discordGranted }, text);
+  const status = contextStatus({ preferences, discordGranted, instagramGranted }, text);
   const enabled = preferences.experimentalContextEnabled;
   const saveDisabled = disabled || saving || !enabled || !dirty || !valid;
 
@@ -99,7 +101,7 @@ export function ContextSettings({
         <button
           id="context-site-link"
           type="button"
-          hidden={status.discordActive}
+          hidden={status.siteActive}
           onClick={onOpenSites}
         >
           {text('contextSiteLink')}

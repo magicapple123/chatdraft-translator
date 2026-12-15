@@ -20,3 +20,13 @@ The existing sender-URL limitation for same-tab generated visits applies: switch
 ## Verification
 
 Unit URL/preference tests, settings v1–v9 migration tests, site-grant worker gating, settings view dedupe, and a Lexical/pagelet fixture E2E suite in both Chrome and Edge targets. The live Edge check granted only `https://www.instagram.com/*` through the Settings switch, pressed the browser Translate command on the existing unsent draft, observed the translated text and `草稿已翻译。` status, then pressed browser Undo and observed the original text restored with `已恢复原稿。` and an unchanged message list. No Send click or Enter was issued. See [TESTING](../../quality/TESTING.md#instagram-direct-message-adapter--2026-12-15).
+
+## Addendum: opt-in Instagram conversation context · 2026-12-16
+
+Owner-directed follow-up: Instagram also supports conversation context. This supersedes the draft-only bullet for the next release; the 0.1.0 submission currently in review remains draft-only.
+
+- Reuse the existing default-off experimental context preference, limits, shared budget and Preview. No new permission, storage, dependency or network destination is added.
+- Add `instagramDirectContext(surface)`, a shared `ConversationResolver` confined to the current thread’s `[data-pagelet="IGDMessagesList"]`. It enumerates only currently mounted visible elements matching `[role="article"][aria-roledescription="message" i]`, in their current DOM order, with unknown sender role and no quote. The shared `captureConversation` applies the existing message/token budget and returns omitted when the flag is off or a limit is zero.
+- Use the shared bounded `readMessageBody`; skip media-only/articles without text and exclude hidden, non-message and outside-list content. The shared ancestor bound was raised from 32 to 64 after the live Instagram React tree measured 37 levels; larger/disallowed shapes fail closed.
+- No scrolling or latent history retrieval, no reply-quote resolution, no sender-name inference and no selection context. Instagram selection remains unsupported.
+- Context status in Settings reflects either enabled+granted site; descriptions now state the shared behavior instead of always saying Instagram is draft-only. [Plan](../../development/INSTAGRAM_CONTEXT_PLAN.md) · [Verification](../../quality/TESTING.md#instagram-conversation-context--2026-12-16)

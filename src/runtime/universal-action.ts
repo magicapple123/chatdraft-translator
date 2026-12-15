@@ -178,6 +178,7 @@ export async function runUniversalTask(action: UniversalAction): Promise<Univers
             scope,
             leases: action.leases,
             channelSignal: channel.signal,
+            messageLimit: action.contextMessageLimit,
             isCurrent: action.owned,
             idle: action.idle,
           })

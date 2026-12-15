@@ -1,5 +1,7 @@
 # Task Board
 
+> **Branch snapshot (2026-12-16):** `feature/instagram-context` adds opt-in Instagram conversation context for the next release; the 0.1.0 review submission and release remain untouched.
+
 Use the [Release 0.1.0 and Edge submission checkpoint](#release-010-and-edge-submission--2026-12-16) for the latest release status, the [GitHub publication and CI checkpoint](#github-publication-and-ci--2026-12-16) for the publication setup, the [strengthened translation styles checkpoint](#strengthened-translation-styles--2026-12-15) for the latest fix, the [Instagram direct messages checkpoint](#instagram-direct-messages--2026-12-15) for the latest feature, the [provider test latency checkpoint](#provider-test-latency--2026-12-15), the [repeated IME readiness checkpoint](#repeated-ime-translation-readiness--2026-12-15), and the [Settings prototype refactor checkpoint](#settings-prototype-refactor--2026-12-15) for recent status. The [selection hardening checkpoint](#selection-hardening-and-experimental-context--2026-12-15) remains the broader behavior baseline.
 
 This is the sole task status table. `TODO` is queued, `IN_PROGRESS` is actively worked, `BLOCKED` has an unmet prerequisite, `REVIEW` awaits an explicitly named review, `DONE` meets the task's actual deliverable and verification, and `DEFERRED` is owner-approved postponement. Audit recommendations to postpone unapproved capabilities remain in the risk audit. Product implementation tasks were assigned no completed status during takeover.
@@ -441,3 +443,11 @@ Next gate: update the Discord-only release listing/checklist/candidate statement
 | P7-24 | DONE | Version 0.1.0, descriptive manifest description, final Edge/Chrome ZIPs and checksums, release notes, README release state, public privacy policy (GitHub Pages) and store assets prepared. GitHub Release v0.1.0 carries both packages. |
 | P7-25 | DONE | Submitted 0.1.0 to Microsoft Edge Add-ons; Extension status In review. Store ID 0RDCKDT841TD, CRX ID phlakhfebbbpabdefcpgeabmpfnbdeej, Product ID 8ee69f3d-9d4a-4eb3-bcd2-4cf25fedc1a4. All Partner Center sections completed; reviewer notes include temporary test key only. |
 | P7-26 | WAITING | Edge certification outcome (official guidance up to 7 business days). After approval: add store URL to README/About/release notes; if requested changes, address in a new package version. Rotate reviewer key after review. Chrome Web Store not submitted. |
+
+## Instagram conversation context · 2026-12-16
+
+| Task | Status | Evidence and next gate |
+| --- | --- | --- |
+| P7-27 | DONE | Add `instagramDirectContext`; wire shared message limit through Instagram capture; raise reader ancestor bound to 64 after live DOM measured 37; no scroll/quote/selection context; fixture and E2E coverage added. |
+| P7-28 | DONE | Generalize context status/UI copy across Discord and Instagram; update README, public privacy policy (branch), PRD v1.5/FR-019, ADR-011 addendum, API contracts and interaction spec; plan/testing/state records. 203 unit / 85 integration / 306 E2E and gates pass. |
+| P7-29 | WAITING | Release handling blocked on current 0.1.0 Edge review. After outcome: decide merge and new version (likely 0.2.0), deploy policy and refreshed store listing/screens, then submit. Not merged; no version bump/tag/store update; no live context egress. |

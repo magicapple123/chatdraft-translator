@@ -12,7 +12,7 @@
 
 ChatDraft Translator 可以直接翻译你正在使用的聊天输入框里的草稿。你先检查译文，再决定是否替换，最后由你自己发送。
 
-> **0.1.0 版已提交 Microsoft Edge 加载项审核**（2026 年 12 月 16 日）；对应的 [GitHub Release v0.1.0](https://github.com/magicapple123/chatdraft-translator/releases/tag/v0.1.0) 已经可用。Chrome Web Store 将在后续步骤提交。
+> **0.1.0 版已提交 Microsoft Edge 加载项审核**（2026 年 12 月 16 日）；对应的 [GitHub Release v0.1.0](https://github.com/magicapple123/chatdraft-translator/releases/tag/v0.1.0) 已经可用。Chrome Web Store 将在后续步骤提交。下一个版本的 Instagram 对话上下文支持已在 `feature/instagram-context` 分支实现，不属于当前送审的 0.1.0 包。
 
 ## 功能
 
@@ -26,22 +26,22 @@ ChatDraft Translator 可以直接翻译你正在使用的聊天输入框里的�
 
 ## 已适配的站点
 
-当前提供专用适配的站点：
+当前源码中提供专用适配的站点：
 
-| 站点                                                                                                    | 0.1.0 支持范围                                                                                                                           |
-| ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="assets/sites/discord.svg" width="24" height="24" alt="Discord 图标" /> **Discord 服务器频道** | 专用适配。支持整段或划词翻译，并可选择开启实验性的对话上下文。                                                                           |
-| <img src="assets/sites/instagram.svg" width="24" height="24" alt="Instagram 图标" /> **Instagram 私信** | 专用适配（首版）。仅匹配 `/direct/t/<数字 ID>/` 私信线程。仅支持单段纯文本的整段草稿；不读取聊天记录，不附带对话上下文，不支持划词翻译。 |
+| 站点                                                                                                    | 支持范围                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| <img src="assets/sites/discord.svg" width="24" height="24" alt="Discord 图标" /> **Discord 服务器频道** | 专用适配。支持整段或划词翻译，并可选择开启实验性的对话上下文。                                                                                                     |
+| <img src="assets/sites/instagram.svg" width="24" height="24" alt="Instagram 图标" /> **Instagram 私信** | 专用适配（首版）。仅匹配 `/direct/t/<数字 ID>/` 私信线程。仅支持单段纯文本的整段草稿；可选对话上下文只读取当前已加载、可见的消息文字（默认关闭）；不支持划词翻译。 |
 
 通用模式是面向其他网站的独立可选路径，只处理符合条件且聚焦的输入框，并排除敏感输入框。
 
-Discord 私信与线程、Instagram 收件箱/帖子/评论，以及 Telegram Web、Reddit、X、WhatsApp Web 的专用适配不在 0.1.0 范围内。
+Discord 私信与线程、Instagram 收件箱/帖子/评论，以及 Telegram Web、Reddit、X、WhatsApp Web 的专用适配不在支持范围内。
 
 站点与权限均为明确的可选授权：请求访问时只申请对应站点或翻译服务的精确来源权限。数据边界见[公开隐私政策](https://magicapple123.github.io/chatdraft-translator/privacy-policy/) 和[隐私规范](docs/security/PRIVACY.md)。
 
 ## 隐私与控制
 
-只有你主动触发翻译后，扩展才会处理草稿；开启划词翻译时，只有选中的子串会发给服务。对话上下文是默认关闭的实验性功能，开启后只适用于 Discord 服务器频道翻译。Instagram 私信翻译从不读取消息列表，也不发送对话上下文。设置保存在扩展本地；数据如何处理还取决于你选择的翻译服务。详见[公开隐私政策](https://magicapple123.github.io/chatdraft-translator/privacy-policy/) 和[隐私规范](docs/security/PRIVACY.md)。
+只有你主动触发翻译后，扩展才会处理草稿；开启划词翻译时，只有选中的子串会发给服务。对话上下文是默认关闭的实验性功能，开启后适用于 Discord 服务器频道和 Instagram 私信的整段草稿翻译。它只读取数量有限的最近消息；其中 Instagram 只读取当前已加载、可见的消息文字，不滚动加载历史，也不解析回复引用。设置保存在扩展本地；数据如何处理还取决于你选择的翻译服务。详见[公开隐私政策](https://magicapple123.github.io/chatdraft-translator/privacy-policy/) 和[隐私规范](docs/security/PRIVACY.md)。
 
 ## 安装 0.1.0
 

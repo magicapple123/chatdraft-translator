@@ -4,7 +4,7 @@ import { test as packagedTest } from '../fixtures/translation-runtime/packaged';
 import { test } from './extension-fixture';
 import { openSettingsCategory, selectDisplayLanguage } from './settings-helpers';
 
-test('shows Discord site access and keeps experimental context off by default', async ({
+test('shows site access and keeps conversation context off by default', async ({
   extension,
 }, info) => {
   const options = await extension.context.newPage();
@@ -43,7 +43,7 @@ test('shows Discord site access and keeps experimental context off by default', 
   await expect(count).toBeEnabled();
   await expect(tokens).toBeEnabled();
   await expect(options.locator('#context-status')).toHaveText(
-    'Discord access is off. Your context preferences are retained.',
+    'Discord and Instagram access are off. Your context preferences are retained.',
   );
   await options.locator('#context-site-link').click();
   await expect(options.getByRole('heading', { name: 'Sites & permissions' })).toBeVisible();
@@ -114,7 +114,7 @@ packagedTest(
     const discordSwitch = options.getByRole('switch', { name: 'Discord' });
     await expect(discordSwitch).not.toBeChecked();
     await expect(options.locator('#discord-description')).toHaveText(
-      'Discord access is off. Your context preferences are retained.',
+      'Translate drafts in Discord server channels.',
     );
     await expect(options.locator('#site-note')).toHaveText(
       'Enable at least one site option to use translation.',
@@ -184,5 +184,48 @@ packagedTest(
       'Restore browser access to translate in Instagram.',
     );
     await expect(instagramSwitch).toBeChecked();
+  },
+);
+
+packagedTest(
+  'activates conversation context for Instagram access and targets its permission row',
+  async ({ packaged }) => {
+    await packaged.configure({
+      enabled: false,
+      instagramEnabled: true,
+      experimentalContextEnabled: true,
+      contextMessageCount: 4,
+      target: 'ja',
+    });
+    await packaged.setInstagramGrant(true);
+    const worker = packaged.context
+      .serviceWorkers()
+      .find((entry) => entry.url().startsWith('chrome-extension://'));
+    if (!worker) throw new Error('Expected the installed settings worker.');
+    const options = await packaged.context.newPage();
+    await options.goto(new URL('options.html', worker.url()).href);
+    await openSettingsCategory(options, 'sites');
+    await expect(options.locator('#instagram-description')).toHaveText(
+      'Direct messages only. Full drafts include up to 4 messages within about 2000 tokens.',
+    );
+    await expect(options.locator('#discord-description')).toHaveText(
+      'Translate drafts in Discord server channels.',
+    );
+    await openSettingsCategory(options, 'experiments');
+    await expect(options.locator('#context-status')).toHaveText(
+      'Full drafts include up to 4 messages within about 2000 tokens.',
+    );
+    await expect(options.locator('#context-site-link')).toBeHidden();
+    await packaged.setInstagramGrant(false);
+    await expect(options.locator('#context-status')).toHaveText(
+      'Restore browser access to translate in Instagram.',
+    );
+    await expect(options.locator('#context-site-link')).toBeVisible();
+    await options.locator('#context-site-link').click();
+    await expect(options.getByRole('switch', { name: 'Instagram' })).toBeFocused();
+    await expect(options.locator('#instagram-description')).toHaveText(
+      'Restore browser access to translate in Instagram.',
+    );
+    await expect(options.locator('#instagram-restore')).toBeVisible();
   },
 );

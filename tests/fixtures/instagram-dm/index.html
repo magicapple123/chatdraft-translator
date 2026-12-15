@@ -44,14 +44,79 @@
     <main>
       <div data-pagelet="IGDMessagesList" id="messages">
         <div class="thread-scroll" style="display: flex; flex-direction: column-reverse">
+          <div class="date-divider">Today</div>
           <div role="group" tabindex="-1">
-            <div role="article" aria-roledescription="message" aria-labelledby="_r_aa_">
-              <div id="_r_aa_">First visible message</div>
+            <div
+              role="article"
+              aria-roledescription="message"
+              aria-labelledby="_r_aa_"
+              tabindex="0"
+            >
+              <div id="_r_aa_" role="none"><span dir="auto">First visible message</span></div>
             </div>
           </div>
           <div role="group" tabindex="-1">
-            <div role="article" aria-roledescription="message" aria-labelledby="_r_ab_">
-              <div id="_r_ab_">SECRET_CONTEXT_SENTINEL</div>
+            <div
+              role="article"
+              aria-roledescription="message"
+              aria-labelledby="_r_ab_"
+              tabindex="0"
+            >
+              <div id="_r_ab_" role="none"><span dir="auto">Second visible message</span></div>
+            </div>
+          </div>
+          <div role="group" tabindex="-1">
+            <div
+              role="article"
+              aria-roledescription="message"
+              aria-labelledby="_r_ac_"
+              tabindex="0"
+            >
+              <div id="_r_ac_" role="none"><span dir="auto">Third visible message</span></div>
+            </div>
+          </div>
+          <div role="group" tabindex="-1">
+            <div
+              role="article"
+              aria-roledescription="message"
+              aria-labelledby="_r_ad_"
+              tabindex="0"
+            >
+              <div id="_r_ad_" role="none">
+                <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Photo message" />
+              </div>
+            </div>
+          </div>
+          <div role="group" tabindex="-1">
+            <div
+              role="article"
+              aria-roledescription="message"
+              aria-labelledby="_r_ae_"
+              tabindex="0"
+            >
+              <div id="_r_ae_" role="none"><span dir="auto">Newest visible message</span></div>
+            </div>
+          </div>
+          <div role="group" tabindex="-1" hidden>
+            <div
+              role="article"
+              aria-roledescription="message"
+              aria-labelledby="_r_af_"
+              tabindex="0"
+            >
+              <div id="_r_af_" role="none"><span dir="auto">Hidden context sentinel</span></div>
+            </div>
+          </div>
+          <div role="group" tabindex="-1">
+            <div
+              role="article"
+              aria-roledescription="comment"
+              aria-labelledby="_r_ag_"
+              tabindex="0"
+            >
+              <div id="_r_ag_" role="none">
+                <span dir="auto">Non-message article sentinel</span>
+              </div>
             </div>
           </div>
         </div>
@@ -84,6 +149,11 @@
         </div>
       </div>
     </main>
+    <aside aria-label="Thread details">
+      <div role="article" aria-roledescription="message" aria-labelledby="_r_out_">
+        <div id="_r_out_" role="none">Outside context sentinel</div>
+      </div>
+    </aside>
     <textarea id="nearby" aria-label="Unrelated draft">Nearby draft</textarea>
   </body>
 </html>

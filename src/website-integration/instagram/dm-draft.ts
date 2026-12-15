@@ -1,10 +1,12 @@
 import type { ComposerScope } from '../../translation/task-contract';
+import { captureConversation } from '../context/capture-conversation';
 import { DraftTransaction } from '../editor/draft-transaction';
 import { EditorSession } from '../editor/editor-session';
 import type { EditorTaskBinding } from '../editor/editor-task';
 import type { HostEditLeases } from '../editor/host-edit';
 import { DraftUndo } from '../editor/undo';
 import { instagramDirectDraft } from './dm-access';
+import { instagramDirectContext } from './dm-context';
 import { bindInstagramDirect } from './dm-surface';
 
 interface InstagramDraftInvocation {
@@ -12,6 +14,7 @@ interface InstagramDraftInvocation {
   readonly scope: ComposerScope;
   readonly leases: HostEditLeases;
   readonly channelSignal: AbortSignal;
+  readonly messageLimit: number;
   isCurrent(): boolean;
   idle(): boolean;
 }
@@ -19,7 +22,7 @@ interface InstagramDraftInvocation {
 export function bindInstagramDraft(
   invocation: InstagramDraftInvocation,
 ): EditorTaskBinding | undefined {
-  const { editor, scope, leases, channelSignal } = invocation;
+  const { editor, scope, leases, channelSignal, messageLimit } = invocation;
   if (
     scope.frameId !== 0 ||
     channelSignal.aborted ||
@@ -38,6 +41,7 @@ export function bindInstagramDraft(
   const lifetime = new AbortController();
   const { signal } = lifetime;
   const binding = instagramDirectDraft(surface, scope, leases);
+  const context = instagramDirectContext(surface);
   const { access } = binding;
   const canAccess = () =>
     !signal.aborted &&
@@ -80,7 +84,7 @@ export function bindInstagramDraft(
       captured = true;
       const snapshot = session.capture();
       if (!snapshot || snapshot.text.includes('\n')) return undefined;
-      return { snapshot, context: { kind: 'omitted' } };
+      return { snapshot, context: captureConversation(session, snapshot, context, messageLimit) };
     },
     dispose,
   };

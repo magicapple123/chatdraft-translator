@@ -38,6 +38,10 @@ export function Options({
   const readyRevision = view?.state === 'ready' ? view.revision : 0;
   const translation = view?.state === 'ready' ? view.translation : undefined;
   const ready = translation !== undefined;
+  const contextSiteTarget =
+    translation?.preferences.instagramEnabled && !translation.preferences.discordEnabled
+      ? 'instagram-access'
+      : 'discord-access';
   const viewErrorKey = view?.state === 'error' ? settingsErrorKeys[view.code] : undefined;
   const errorKey = localError ?? viewErrorKey;
   const needsReload = viewErrorKey !== undefined || localError === 'settingsWriteUnconfirmed';
@@ -236,12 +240,13 @@ export function Options({
             <ContextSettings
               preferences={translation.preferences}
               discordGranted={translation.siteGrants?.discord === true}
+              instagramGranted={translation.siteGrants?.instagram === true}
               disabled={disabled}
               text={text}
               save={(patch, confirmation) =>
                 save(() => client.updatePreferences(patch, readyRevision), confirmation)
               }
-              onOpenSites={() => navigateAndFocus('sites', 'discord-access')}
+              onOpenSites={() => navigateAndFocus('sites', contextSiteTarget)}
               onPendingChange={markExperimentsPending}
             />
           </section>

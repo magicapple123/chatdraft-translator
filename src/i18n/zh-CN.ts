@@ -97,7 +97,7 @@ export const zhCN = {
   experimentalBadge: '实验性',
   experimentalContextToggle: '参考当前对话上下文',
   experimentalContextDescription:
-    '翻译 Discord 整段草稿时，将当前对话中的最近消息一并发给所选模型服务。',
+    '翻译 Discord 服务器频道或 Instagram 私信的整段草稿时，将当前对话中的最近消息一并发给所选模型服务。',
   universalMode: '通用模式',
   universalDescription: '在其他网站的受支持输入框中，主动调用扩展即可翻译。',
   selectionTranslation: '划词翻译',
@@ -200,8 +200,10 @@ export const zhCN = {
   limitsSaved: '限制已保存。',
   discardChanges: '撤销更改',
   contextIncludeMessages: '参考最近消息',
-  contextDescription: '翻译 Discord 整段草稿时，将当前对话中的最近消息一并发给所选模型服务。',
-  contextStatusDiscordOff: 'Discord 访问已关闭。上下文偏好会保留。',
+  contextDescription:
+    '翻译 Discord 服务器频道或 Instagram 私信的整段草稿时，将当前对话中的最近消息一并发给所选模型服务。',
+  contextStatusSitesOff: 'Discord 和 Instagram 访问均已关闭。上下文偏好会保留。',
+  contextStatusGrantMissing: '请为已启用的站点授予浏览器访问权限，以使用对话上下文。',
   contextStatusDraftOnly: '当前仅发送草稿，不附带最近消息。',
   contextStatusActive: '整段翻译最多附带 {messages} 条消息，约 {tokens} Token。',
   contextSiteLink: '前往站点与权限',

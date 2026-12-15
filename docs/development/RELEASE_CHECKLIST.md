@@ -47,3 +47,7 @@ ZIPs contain the built extension files with `manifest.json` at the ZIP root plus
 - Rotate the temporary reviewer API key after the review finishes. Do not commit it.
 - Chrome Web Store remains a separate future submission; no Chrome store listing exists for this release.
 - Manual GitHub ZIP installs do not auto-update; users can reinstall later releases.
+
+## Next-release branch note · 2026-12-16
+
+`feature/instagram-context` adds opt-in Instagram conversation context. It is **not** part of the 0.1.0 package submitted for Edge review. After the review outcome, a future version must update the public privacy policy, Edge listing description/screenshots, README, version, package hashes and GitHub Release before submission. Do not submit while 0.1.0 is pending.

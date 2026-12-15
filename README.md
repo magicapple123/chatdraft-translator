@@ -12,7 +12,7 @@
 
 ChatDraft Translator translates an unsent draft inside the chat composer you already use. Review the proposed translation, decide whether to replace your draft, then send it yourself.
 
-> **Version 0.1.0 is in review for Microsoft Edge Add-ons** (submitted December 16, 2026). A matching [GitHub Release v0.1.0](https://github.com/magicapple123/chatdraft-translator/releases/tag/v0.1.0) is available now. Chrome Web Store submission is planned for a later step.
+> **Version 0.1.0 is in review for Microsoft Edge Add-ons** (submitted December 16, 2026). A matching [GitHub Release v0.1.0](https://github.com/magicapple123/chatdraft-translator/releases/tag/v0.1.0) is available now. Chrome Web Store submission is planned for a later step. Instagram conversation context for the next release is implemented on the `feature/instagram-context` branch and is not part of the 0.1.0 review package.
 
 ## Features
 
@@ -26,22 +26,22 @@ ChatDraft Translator translates an unsent draft inside the chat composer you alr
 
 ## Supported sites
 
-Dedicated site adapters in version 0.1.0:
+Dedicated site adapters in the current source:
 
-| Site                                                                                                               | Scope in 0.1.0                                                                                                                                                                                        |
-| ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="assets/sites/discord.svg" width="24" height="24" alt="Discord logo" /> **Discord server channels**       | Dedicated adapter. Whole-draft or selected-text translation with optional experimental conversation context.                                                                                          |
-| <img src="assets/sites/instagram.svg" width="24" height="24" alt="Instagram logo" /> **Instagram direct messages** | Dedicated adapter (v1). Exact `/direct/t/<numeric-id>/` thread routes only. Whole single-paragraph plain-text drafts only; no transcript reads, no conversation context and no selection translation. |
+| Site                                                                                                               | Scope                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| <img src="assets/sites/discord.svg" width="24" height="24" alt="Discord logo" /> **Discord server channels**       | Dedicated adapter. Whole-draft or selected-text translation with optional experimental conversation context.                                                                                                                                           |
+| <img src="assets/sites/instagram.svg" width="24" height="24" alt="Instagram logo" /> **Instagram direct messages** | Dedicated adapter (v1). Exact `/direct/t/<numeric-id>/` thread routes only. Whole single-paragraph plain-text drafts only; optional conversation context reads only currently mounted visible message text (off by default); no selection translation. |
 
 Universal Mode is a separate opt-in path for eligible focused fields on other websites; it is draft-only and excludes sensitive fields.
 
-Discord direct messages and threads, Instagram inbox/feed/comments, and dedicated Telegram Web, Reddit, X or WhatsApp Web integrations are not part of 0.1.0.
+Discord direct messages and threads, Instagram inbox/feed/comments, and dedicated Telegram Web, Reddit, X or WhatsApp Web integrations are not included.
 
 [Sites & permissions](docs/design/INTERACTION_SPEC.md) are explicit opt-ins. Requesting access asks only for the exact site origin or Provider host involved. See [Privacy and control](docs/security/PRIVACY.md) for the data boundary.
 
 ## Privacy and control
 
-Translation starts only when you choose Translate. The draft, or your selected substring in Selection translation, and the necessary context go to the Provider you configured. Conversation context is experimental and off by default; when enabled, it applies to Discord server-channel translation only. Instagram DM translation never reads the message list or sends conversation context. Local settings are stored in the extension. The Provider’s data practices apply. Read the [public privacy policy](https://magicapple123.github.io/chatdraft-translator/privacy-policy/) and the [privacy specification](docs/security/PRIVACY.md).
+Translation starts only when you choose Translate. The draft, or your selected substring in Selection translation, and the necessary context go to the Provider you configured. Conversation context is experimental and off by default; when enabled, it applies to whole-draft translation in Discord server channels and Instagram direct messages. It reads a bounded set of recent messages; for Instagram only currently mounted visible message text is read, with no scrolling or quoted-reply resolution. Local settings are stored in the extension. The Provider’s data practices apply. Read the [public privacy policy](https://magicapple123.github.io/chatdraft-translator/privacy-policy/) and the [privacy specification](docs/security/PRIVACY.md).
 
 ## Install 0.1.0
 

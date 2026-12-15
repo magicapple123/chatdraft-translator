@@ -99,7 +99,7 @@ export const en = {
   experimentalBadge: 'Experimental',
   experimentalContextToggle: 'Use conversation context',
   experimentalContextDescription:
-    'When translating a full Discord draft, send recent messages from this conversation to your selected service.',
+    'When translating a whole draft in Discord server channels or Instagram direct messages, send recent messages from this conversation to your selected service.',
   universalMode: 'Universal Mode',
   universalDescription: 'Invoke the extension in supported fields on other websites.',
   selectionTranslation: 'Translate selection',
@@ -207,8 +207,10 @@ export const en = {
   discardChanges: 'Discard changes',
   contextIncludeMessages: 'Include recent messages',
   contextDescription:
-    'When translating a full Discord draft, send recent messages from this conversation to your selected service.',
-  contextStatusDiscordOff: 'Discord access is off. Your context preferences are retained.',
+    'When translating a whole draft in Discord server channels or Instagram direct messages, send recent messages from this conversation to your selected service.',
+  contextStatusSitesOff:
+    'Discord and Instagram access are off. Your context preferences are retained.',
+  contextStatusGrantMissing: 'Grant browser access to an enabled site to use conversation context.',
   contextStatusDraftOnly: 'Only the draft is sent, without recent messages.',
   contextStatusActive:
     'Full drafts include up to {messages} messages within about {tokens} tokens.',

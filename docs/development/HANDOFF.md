@@ -1,5 +1,7 @@
 # Agent Handoff
 
+> **Branch snapshot (2026-12-16):** `feature/instagram-context` adds opt-in Instagram conversation context for the next release. `main` at v0.1.0, the in-review Edge submission and its live privacy policy are untouched.
+
 Resume with the [Release 0.1.0 and Edge submission handoff](#release-010-and-edge-submission--2026-12-16) and [current state](CURRENT_STATE.md#release-010-and-edge-submission--2026-12-16). The [GitHub publication handoff](#github-publication-and-ci--2026-12-16) precedes it; The [strengthened translation styles handoff](#strengthened-translation-styles--2026-12-15) precedes it; The [Instagram direct messages handoff](#instagram-direct-messages-and-settings-v9--2026-12-15), [provider test latency](#provider-test-latency--2026-12-15), [repeated IME readiness](#repeated-ime-translation-readiness--2026-12-15) and [Settings prototype refactor](#settings-prototype-refactor--2026-12-15) precede it; the [selection hardening handoff](#selection-hardening-and-experimental-context--2026-12-15) remains the broader behavior baseline.
 
 2026-12-14 · Phase 0 · Codex
@@ -384,3 +386,9 @@ Added local Discord and Instagram SVGs under assets/sites/ and an icon-labelled 
 - Privacy policy is live at https://magicapple123.github.io/chatdraft-translator/privacy-policy/ (GitHub Pages from main/docs). Support contact is 1540796514@qq.com. Store listing (description 3,005 chars, seven search terms, logo, 3 screenshots, small/large tiles) and submission details are in [STORE_LISTING_0.1.0.md](../release/STORE_LISTING_0.1.0.md) and [EDGE_SUBMISSION_0.1.0.md](../release/EDGE_SUBMISSION_0.1.0.md).
 - The temporary DeepSeek-compatible reviewer API key is only in the private Partner Center certification notes and nowhere in Git. Rotate it after the review.
 - Next: wait up to 7 business days for Edge certification. If approved, add the store listing link to README, GitHub About and release notes. If changes are requested, fix in a new version. Chrome Web Store remains a separate future task. No release/tag or store submission was made before this one.
+
+## Instagram conversation context · 2026-12-16
+
+Implemented on local `feature/instagram-context` (not merged): `instagramDirectContext` reuses `ConversationResolver` and `captureConversation` to read only currently mounted visible Instagram message articles inside IGDMessagesList, bounded by the shared off-by-default context flag/limits. No scroll, quote, sender inference or selection context. `message-text` ancestor walk raised 32→64 after live DOM measured 37. UI/status copy now recognizes either enabled+granted site. README, privacy policy (branch only), PRD v1.5/FR-019, ADR-011 addendum, API contracts, interaction spec, testing and plan docs updated.
+
+Verification: 203 unit / 85 integration / 306 E2E, format, lint, typecheck, source size (173 files, 23,288 lines), both builds, audit pass. Offline live-dom probe yielded 8 text bodies from 9 mounted articles; no real context egress, no message sent. 0.1.0 remains draft-only and in review. Next: after review outcome decide merge/version (likely 0.2.0), update public policy/store listing and submit; do not submit while 0.1.0 is pending. See [CURRENT_STATE](CURRENT_STATE.md#instagram-conversation-context--2026-12-16) and [INSTAGRAM_CONTEXT_PLAN.md](INSTAGRAM_CONTEXT_PLAN.md).

@@ -23,15 +23,15 @@ export function SitesSettings({
   text,
   save,
 }: SitesSettingsProps) {
-  const status = contextStatus({ preferences, discordGranted }, text);
+  const status = contextStatus({ preferences, discordGranted, instagramGranted }, text);
   const discordDescription = preferences.discordEnabled
     ? discordGranted
       ? text('serverChannelsOnly') + ' ' + status.text
       : text('discordGrantMissing')
-    : status.text;
+    : text('discordDescription');
   const instagramDescription = preferences.instagramEnabled
     ? instagramGranted
-      ? text('directMessagesOnly') + ' ' + text('contextStatusDraftOnly')
+      ? text('directMessagesOnly') + ' ' + status.text
       : text('instagramGrantMissing')
     : text('instagramDescription');
   const bothEnabled = preferences.discordEnabled && preferences.instagramEnabled;

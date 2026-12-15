@@ -1,4 +1,5 @@
-const maxAncestors = 32;
+// Instagram's React tree can place a message article more than 32 levels below html.
+const maxAncestors = 64;
 const maxBodyNodes = 96;
 const maxBodyCodeUnits = 2048;
 const excluded =

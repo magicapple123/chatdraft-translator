@@ -1,3 +1,5 @@
+> **2026-12-16 context follow-up:** The draft-only boundary below was the 0.1.0 scope. An owner-requested opt-in Instagram conversation-context implementation now lives on `feature/instagram-context`; see [INSTAGRAM_CONTEXT_PLAN.md](INSTAGRAM_CONTEXT_PLAN.md) and the ADR-011 addendum. The 0.1.0 submission remains draft-only.
+
 # Instagram Direct Messages Adapter Plan
 
 **Status: Owner-directed scope recorded on 2026-12-15. Implemented, packaged-tested in Chrome/Edge and live-checked in installed Edge; remaining limits are recorded in the implementation result below.** The owner asked to add Instagram to adapted sites and authorized observation/testing in the open Microsoft Edge window without sending any message. This plan records the bounded v1 scope that follows that direction; it does not extend to any other Instagram surface.

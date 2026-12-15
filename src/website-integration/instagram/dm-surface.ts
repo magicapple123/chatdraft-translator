@@ -24,7 +24,7 @@ export interface InstagramDirectSurface extends DmLayout, ThreadRoute {
   dispose(): void;
 }
 
-function visibleElement(element: Element): boolean {
+export function visibleInstagramElement(element: Element): boolean {
   const view = element.ownerDocument.defaultView;
   return (
     element.isConnected &&
@@ -44,10 +44,10 @@ function threadRoute(document: Document): ThreadRoute | undefined {
 
 function currentLayout(document: Document): DmLayout | undefined {
   const editors = Array.from(document.querySelectorAll<HTMLElement>(composerSelector)).filter(
-    visibleElement,
+    visibleInstagramElement,
   );
   const lists = Array.from(document.querySelectorAll<HTMLElement>(messageListPagelet)).filter(
-    visibleElement,
+    visibleInstagramElement,
   );
   if (editors.length !== 1 || lists.length !== 1) return undefined;
   const editor = editors[0];

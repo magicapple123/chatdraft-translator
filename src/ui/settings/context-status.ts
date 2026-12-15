@@ -6,42 +6,51 @@ type Preferences = TranslationSettingsView['preferences'];
 export interface ContextStatusInput {
   readonly preferences: Pick<
     Preferences,
-    'discordEnabled' | 'experimentalContextEnabled' | 'contextLimits'
+    'discordEnabled' | 'instagramEnabled' | 'experimentalContextEnabled' | 'contextLimits'
   >;
   readonly discordGranted: boolean;
+  readonly instagramGranted: boolean;
 }
 
 export interface ContextStatus {
   readonly text: string;
   readonly shown: boolean;
-  readonly discordActive: boolean;
+  readonly siteActive: boolean;
   readonly contextActive: boolean;
 }
 
 export function contextStatus(
-  { preferences, discordGranted }: ContextStatusInput,
+  { preferences, discordGranted, instagramGranted }: ContextStatusInput,
   text: (key: MessageKey) => string,
 ): ContextStatus {
   const discordActive = preferences.discordEnabled && discordGranted;
+  const instagramActive = preferences.instagramEnabled && instagramGranted;
+  const siteActive = discordActive || instagramActive;
   const limits = preferences.contextLimits;
   const contextActive =
-    discordActive &&
+    siteActive &&
     preferences.experimentalContextEnabled &&
     limits.messageCount > 0 &&
     limits.estimatedTokens > 0;
-  if (!preferences.discordEnabled) {
+  if (!preferences.discordEnabled && !preferences.instagramEnabled) {
     return {
-      text: text('contextStatusDiscordOff'),
+      text: text('contextStatusSitesOff'),
       shown: true,
-      discordActive,
+      siteActive,
       contextActive,
     };
   }
-  if (!discordGranted) {
+  if (!siteActive) {
     return {
-      text: text('discordGrantMissing'),
+      text: text(
+        preferences.discordEnabled && preferences.instagramEnabled
+          ? 'contextStatusGrantMissing'
+          : preferences.discordEnabled
+            ? 'discordGrantMissing'
+            : 'instagramGrantMissing',
+      ),
       shown: true,
-      discordActive,
+      siteActive,
       contextActive,
     };
   }
@@ -49,7 +58,7 @@ export function contextStatus(
     return {
       text: text('contextStatusDraftOnly'),
       shown: true,
-      discordActive,
+      siteActive,
       contextActive,
     };
   }
@@ -58,7 +67,7 @@ export function contextStatus(
       .replace('{messages}', String(limits.messageCount))
       .replace('{tokens}', String(limits.estimatedTokens)),
     shown: true,
-    discordActive,
+    siteActive,
     contextActive,
   };
 }

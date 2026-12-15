@@ -72,8 +72,6 @@ for (const mode of ['instant-replace', 'preview-before-replace'] as const) {
     await packaged.configure({
       enabled: false,
       instagramEnabled: true,
-      experimentalContextEnabled: true,
-      contextMessageCount: 5,
       mode,
     });
     await packaged.setInstagramGrant(true);
@@ -87,7 +85,7 @@ for (const mode of ['instant-replace', 'preview-before-replace'] as const) {
     expect(request.authorized).toBe(true);
     expect(request.draft).toBe(draft);
     expect(request.context).toEqual([]);
-    expect(JSON.stringify(request.context)).not.toContain('SECRET_CONTEXT_SENTINEL');
+    expect(JSON.stringify(request.context)).not.toContain('Newest visible message');
     request.finish(translated);
     if (mode === 'preview-before-replace') {
       await status(session, 'Review translation');
@@ -119,6 +117,48 @@ for (const mode of ['instant-replace', 'preview-before-replace'] as const) {
     });
   });
 }
+
+test('sends recent visible Instagram messages only after context opt-in', async ({ packaged }) => {
+  await packaged.configure({
+    enabled: false,
+    instagramEnabled: true,
+    experimentalContextEnabled: true,
+    contextMessageCount: 3,
+    mode: 'instant-replace',
+  });
+  await packaged.setInstagramGrant(true);
+  const page = await openInstagram(packaged.context);
+  // Instagram's React tree is deep (>32 levels); keep a regression fixture for that depth.
+  await page.evaluate(() => {
+    let list = document.querySelector('[data-pagelet="IGDMessagesList"]');
+    const parent = list?.parentElement;
+    if (!list || !parent) throw new Error('Missing Instagram message list');
+    for (let index = 0; index < 30; index += 1) {
+      const wrapper = document.createElement('div');
+      parent.insertBefore(wrapper, list);
+      wrapper.append(list);
+      list = wrapper;
+    }
+  });
+  await packaged.grant(page);
+  await packaged.command();
+  await expect.poll(() => packaged.requests.length).toBe(1);
+  const [request] = packaged.requests;
+  if (!request) throw new Error('Expected an Instagram context request.');
+  expect(request.authorized).toBe(true);
+  expect(request.context).toEqual([
+    { role: 'unknown', text: 'Second visible message', quoted: false },
+    { role: 'unknown', text: 'Third visible message', quoted: false },
+    { role: 'unknown', text: 'Newest visible message', quoted: false },
+  ]);
+  const sent = JSON.stringify(request.context);
+  expect(sent).not.toContain('First visible message');
+  expect(sent).not.toContain('Hidden context sentinel');
+  expect(sent).not.toContain('Outside context sentinel');
+  expect(sent).not.toContain('Non-message article sentinel');
+  request.finish('Context translated');
+  await expect.poll(async () => (await hostState(page)).host).toBe('Context translated');
+});
 
 test('requires an enabled, granted Instagram site before dispatching', async ({ packaged }) => {
   await packaged.configure({ enabled: false, instagramEnabled: false });
