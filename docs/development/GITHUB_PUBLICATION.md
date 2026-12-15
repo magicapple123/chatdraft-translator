@@ -5,7 +5,7 @@
 ## Initial upload
 
 - Initial commit: `271334e9dcdd9975e0af87cd8e3eb0d5423c3932` — `chore: establish public repository and verification pipeline`.
-- 286 files, 36,104 insertions. Tracked content is source, tests, documentation, assets, design prototypes, and repository configuration. Excluded via `.gitignore`: `node_modules/`, `.wxt/`, `.output/`, `test-results/`, `playwright-report/`, `coverage/`, `node_modules`, and the local installers `MSEDGE.PACKED.7Z` and `SETUP.EX_`.
+- 286 files, 36,104 insertions. Tracked content is source, tests, documentation, assets, and repository configuration. The initial commit also contained eight design prototypes; they were moved out after owner review (see below). Excluded via `.gitignore`: `node_modules/`, `.wxt/`, `.output/`, `test-results/`, `playwright-report/`, `coverage/`, `node_modules`, and the local installers `MSEDGE.PACKED.7Z` and `SETUP.EX_`.
 - Commit identity uses the GitHub noreply address (`78581469+magicapple123@users.noreply.github.com`), not the local email. The real Instagram thread ID was replaced with synthetic numeric test IDs and the owner’s actual draft text was removed from public docs before commit. No secrets, credentials, profile data, or live chat transcript are tracked.
 - Repository metadata: description "Translate unsent Discord and Instagram draft messages with your own OpenAI-compatible provider. Chrome/Edge Manifest V3, privacy-first, no auto-send."; topics chrome-extension, edge-extension, manifest-v3, browser-extension, translation, openai-compatible, discord, instagram, privacy, typescript, react, wxt. Secret scanning and push protection are enabled. Issues use the existing templates; security reports use GitHub private vulnerability reporting.
 - Added `.github/CODEOWNERS` (`@magicapple123`), GitHub Actions Dependabot, and a security/help link in the issue-template chooser. Issue templates now include Instagram direct message as a surface and `CONTRIBUTING.md` reflects the current site scope and source-size check.
@@ -27,3 +27,9 @@ The first main-branch run for commit `271334e` was [49586589618](https://github.
 ## Dependabot note
 
 Dependabot initially proposed a grouped npm update that jumped `@types/node` 24.19.5 → 26.6.12. Its update run reported `dependency_file_not_resolvable` for TypeScript peer configuration and its PR CI failed. PR #1 was closed as out of scope for the Node 24 pin, and `.github/dependabot.yml` was narrowed to GitHub Actions updates only. A dependency update must remain a reviewed, deliberate change; no dependency was upgraded in this publication. The main `Verify extension` workflow is the required green signal.
+
+## Prototype cleanup · 2026-12-16
+
+Owner review confirmed the eight root `settings-*.html` files are local design references, not shipped source. They were moved to `local-reference/settings-prototypes/` (ignored by Git, with a local README) and removed from tracked `main` in a follow-up commit. Documentation now refers to the Settings prototype as local-only and no longer links to a missing repository file.
+
+An audit of the remaining GitHub tree found no `node_modules`, `.output`, `.wxt`, `test-results`, `playwright-report`, coverage, installers, logs or screenshots. Remaining brand assets are referenced by the README, Settings header, docs or extension icons. No other files were removed. The earlier commits still contain the prototype blobs; purging the Git history would require an owner-authorized force-push rewrite.

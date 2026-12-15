@@ -296,3 +296,9 @@ The pinned toolchain passed 193 unit, 83 integration and 222 Playwright E2E case
 | Rewrote README pair with badges, current site scope, privacy, setup and CI instructions; published public repo initial commit 271334e. | Prepare the repository for public GitHub review. | Repository documentation | Owner requested GitHub upload, CI and README update. |
 | CI: pnpm cache, source-size gate, failure artifacts, pinned actions, 30-minute timeout; plus CODEOWNERS, Dependabot, templates, description/topics, secret scanning. | Stronger, consistent verification and repository hygiene. | CI / non-release publication only | Owner requested; no release, tag or store submission. |
 | Verification | First main Verify extension run 49586589618 success (3m30s); local 199 unit / 85 integration / 302 E2E. | — | Dependabot's incompatible @types/node major PR closed; actions-only automation remains. |
+
+### Local-only prototype cleanup · 2026-12-16
+
+| Change | Reason and affected areas | Requirements / decisions | Owner approval |
+| --- | --- | --- | --- |
+| Moved the eight root `settings-*.html` Settings prototypes to `local-reference/settings-prototypes/`, ignored the folder and removed them from tracked `main`; replaced repository links with local-reference wording. | Owner review: reference prototypes must not be on GitHub. | Public repository hygiene | Owner request. No other unnecessary files found in the GitHub tree; prior git history not rewritten. |

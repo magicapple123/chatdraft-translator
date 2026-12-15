@@ -1,6 +1,6 @@
 # Settings page UI refactor plan
 
-Approved by the owner on 2026-12-15 after read-only review of [settings-polished.html](../../settings-polished.html). The prototype is the visual/interaction source of truth; it is not imported or executed by production code.
+Approved by the owner on 2026-12-15 after read-only review of the local `settings-polished.html` prototype (kept outside Git in `local-reference/settings-prototypes/`). The prototype is the visual/interaction source of truth; it is not imported or executed by production code.
 
 ## Scope
 

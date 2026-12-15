@@ -23,3 +23,7 @@ Thumbs.db
 # Local browser installer / setup downloads (not repository source)
 MSEDGE.PACKED.7Z
 SETUP.EX_
+
+# Local design prototypes and other working references
+local-reference/
+/settings-*.html

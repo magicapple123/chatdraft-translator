@@ -1,6 +1,6 @@
 # UI Guidelines
 
-Phase 0 visual specification. Values below are initial design tokens for screenshot and accessibility review. For the final Settings page, the owner-approved [settings-polished.html](../../settings-polished.html) and the dedicated tokens in [Settings prototype](#settings-prototype--2026-12-15) below supersede the earlier Settings guidance. Keep ChatDraft Translator quiet alongside the host chat, with dense but readable controls, clear hierarchy, and a single primary action in each surface.
+Phase 0 visual specification. Values below are initial design tokens for screenshot and accessibility review. For the final Settings page, the owner-approved local `settings-polished.html` prototype (kept outside Git in `local-reference/settings-prototypes/`) and the dedicated tokens in [Settings prototype](#settings-prototype--2026-12-15) below supersede the earlier Settings guidance. Keep ChatDraft Translator quiet alongside the host chat, with dense but readable controls, clear hierarchy, and a single primary action in each surface.
 
 ## Visual system
 
@@ -37,7 +37,7 @@ Use semantic names and roles, proper dialogs, visible keyboard focus, adequate t
 
 ## Settings prototype · 2026-12-15
 
-The owner-approved [settings-polished.html](../../settings-polished.html) is the source of truth for the Settings page. It is a local reference only and is not loaded by the extension. Popup and in-page surfaces keep the earlier tokens above; Settings deliberately loads its own isolated stylesheet family so those surfaces are not affected.
+The owner-approved local `settings-polished.html` prototype (kept outside Git in `local-reference/settings-prototypes/`) is the visual source of truth for the Settings page. It is a local reference only and is not loaded by the extension. Popup and in-page surfaces keep the earlier tokens above; Settings deliberately loads its own isolated stylesheet family so those surfaces are not affected.
 
 | Element | Final Settings rule |
 | --- | --- |

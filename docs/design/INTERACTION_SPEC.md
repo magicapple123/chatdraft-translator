@@ -72,7 +72,7 @@ Settings has a Supported sites section listing the adapted sites with their mark
 
 ## Settings prototype · 2026-12-15
 
-This owner-approved model is defined by [settings-polished.html](../../settings-polished.html) and supersedes earlier Settings layout, section grouping, tab-order and controlled-site statements in this document. The popup, in-page surfaces and Preview behavior remain as described elsewhere.
+This owner-approved model is defined by the local `settings-polished.html` prototype (kept outside Git in `local-reference/settings-prototypes/`) and supersedes earlier Settings layout, section grouping, tab-order and controlled-site statements in this document. The popup, in-page surfaces and Preview behavior remain as described elsewhere.
 
 - The Settings shell is a header plus five-category navigation. Navigation uses real buttons with `aria-pressed` for the current category and updates the `h1` and the visible panel in place. All five panels stay mounted; inactive panels and their focusable content are `hidden`. Exactly one category panel is visible. Category changes scroll to the top; mobile navigation scrolls the chosen category into view.
 - Language & translation: target language, translation mode and Selection translation save immediately and update their helper text. The translation-style tabs update a local example only; no Provider request is ever made for the preview. Choosing Custom reveals the guidance textarea with a UTF-8-byte counter and 1,024-byte validation. Style and guidance use Save/Discard and a pending dot on the Language nav until saved; the preview hides for Custom and for targets without a sample. Interface is a section in this page.

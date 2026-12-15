@@ -368,3 +368,7 @@ Optimized built-in style prompts after the owner's live finding: six instruction
 ## GitHub publication and CI · 2026-12-16
 
 Initial public upload is complete: [magicapple123/chatdraft-translator](https://github.com/magicapple123/chatdraft-translator), `main` at `271334e`, 286 files. README/README.zh-CN were rewritten for the public preview; CI adds pnpm cache, source-size gate, failure diagnostics, pinned actions and 30-minute timeout; GitHub metadata adds description/topics, CODEOWNERS, issue-template security links and GitHub-Actions-only Dependabot. First main `Verify extension` run 49586589618 passed in 3m30s. Dependabot's incompatible @types/node 26 PR was closed and npm Dependabot removed. No release/tag/store publish. Details: [GITHUB_PUBLICATION.md](GITHUB_PUBLICATION.md).
+
+### Prototype cleanup · 2026-12-16
+
+Owner review: eight `settings-*.html` design prototypes must stay local-only. Moved them to `local-reference/settings-prototypes/`, added `local-reference/` to `.gitignore`, removed them from tracked `main`, and updated docs to local-only wording. Other GitHub tree audit: no build output, dependencies, installers, logs or test artifacts uploaded. Prior commits in history still contain prototype blobs; purging history would require an authorized force-push rewrite.

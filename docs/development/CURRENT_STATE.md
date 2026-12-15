@@ -370,7 +370,7 @@ The owner directed this follow-up on 2026-12-15 and expanded it with a default-o
 
 ## Settings prototype refactor · 2026-12-15
 
-The owner approved and completed a UI-only refactor of Settings against [settings-polished.html](../../settings-polished.html). The implementation record and full file-level plan are in [SETTINGS_UI_REFACTOR_PLAN.md](SETTINGS_UI_REFACTOR_PLAN.md).
+The owner approved and completed a UI-only refactor of Settings against the local `settings-polished.html` prototype (kept outside Git in `local-reference/settings-prototypes/`). The implementation record and full file-level plan are in [SETTINGS_UI_REFACTOR_PLAN.md](SETTINGS_UI_REFACTOR_PLAN.md).
 
 | Area | Current state |
 | --- | --- |
@@ -437,3 +437,7 @@ Live retest on the same Edge Instagram DM after rebuilding/reloading `.output/ed
 ## GitHub publication and CI · 2026-12-16
 
 The public repository [magicapple123/chatdraft-translator](https://github.com/magicapple123/chatdraft-translator) now has `main` with initial commit `271334e9dcdd9975e0af87cd8e3eb0d5423c3932` (286 files, 36,104 insertions). README pair rewritten with CI/license badges, current Discord and Instagram direct-message scope, privacy, setup, development checks and document links. CI (`Verify extension`) now has pnpm caching, pinned Node/pnpm, source-size gate (`scripts/check-file-sizes.mjs`), 30-minute timeout, failure-only Playwright diagnostics, and pinned actions; GitHub content adds CODEOWNERS, issue-template security/config links, Instagram issue options and GitHub-Actions-only Dependabot. Description, 12 topics, secret scanning and push protection are enabled. First main run [49586589618](https://github.com/magicapple123/chatdraft-translator/actions/runs/49586589618) passed in 3m30s. Dependabot's initial @types/node 26 PR was closed (Node 24 pin) and npm Dependabot was narrowed to actions-only. No release, tag, npm package, store submission or website was published. Local installers/build output remain ignored; real thread ID and owner draft text were sanitized from public files. See [GITHUB_PUBLICATION.md](GITHUB_PUBLICATION.md).
+
+### Prototype cleanup · 2026-12-16
+
+Owner review confirmed the eight root-level `settings-*.html` files are local design references, not part of the shipped product. They were moved to `local-reference/settings-prototypes/` (ignored by Git, with a local README) and deleted from tracked `main`; documentation now refers to them as local-only instead of linking to a repository file. Audit of the remaining GitHub tree found no build outputs, dependencies, test artifacts, installers, logs, screenshots or other local-only references. Remaining brand assets are all referenced by the README, Settings header, docs or extension icons. The earlier commits still contain the prototype blobs until a separately authorized history rewrite.
