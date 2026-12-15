@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Instagram direct message fixture</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: sans-serif;
+      }
+      main {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 8px;
+      }
+      [data-pagelet='IGDMessagesList'] {
+        height: 240px;
+        overflow-y: auto;
+        border: 1px solid #bbb;
+      }
+      [data-pagelet='IGDComposerForCannes'] {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      #composer {
+        flex: 1;
+        min-height: 40px;
+        border: 1px solid #777;
+        padding: 6px;
+        white-space: pre-wrap;
+      }
+      [role='button'] {
+        width: 32px;
+        height: 32px;
+        border: 1px solid #777;
+        display: grid;
+        place-items: center;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div data-pagelet="IGDMessagesList" id="messages">
+        <div class="thread-scroll" style="display: flex; flex-direction: column-reverse">
+          <div role="group" tabindex="-1">
+            <div role="article" aria-roledescription="message" aria-labelledby="_r_aa_">
+              <div id="_r_aa_">First visible message</div>
+            </div>
+          </div>
+          <div role="group" tabindex="-1">
+            <div role="article" aria-roledescription="message" aria-labelledby="_r_ab_">
+              <div id="_r_ab_">SECRET_CONTEXT_SENTINEL</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-pagelet="IGDComposerForCannes">
+        <div
+          role="button"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          aria-label="Choose an emoji"
+        >
+          <span aria-hidden="true">☺</span>
+        </div>
+        <div
+          id="composer"
+          contenteditable="true"
+          role="textbox"
+          tabindex="0"
+          spellcheck="false"
+          aria-placeholder="Message..."
+          data-lexical-editor="true"
+          data-interactable="|click||input||keydown|"
+        >
+          <p dir="auto"><span data-lexical-text="true">Draft A 🙂</span></p>
+        </div>
+        <div id="send" role="button" aria-label="Send">
+          <svg role="img" aria-label="Send" viewBox="0 0 24 24" width="16" height="16">
+            <path d="M3 11l18-8-8 18-2-8z" fill="currentColor" />
+          </svg>
+        </div>
+      </div>
+    </main>
+    <textarea id="nearby" aria-label="Unrelated draft">Nearby draft</textarea>
+  </body>
+</html>

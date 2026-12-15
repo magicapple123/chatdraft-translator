@@ -1,0 +1,50 @@
+{
+  "name": "chatdraft-translator",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Write naturally. Chat globally.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24.24.0 <25",
+    "pnpm": "12.29.0"
+  },
+  "scripts": {
+    "dev": "wxt -b chrome --mv3",
+    "dev:edge": "wxt -b edge --mv3",
+    "prepare:extension": "wxt prepare",
+    "build:chrome": "wxt build -b chrome --mv3",
+    "build:edge": "wxt build -b edge --mv3",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format:check": "prettier --check \"{entrypoints,src,tests,scripts}/**/*.{ts,tsx,html,css,mjs}\" \"*.{ts,mjs,json}\" .prettierrc.json pnpm-workspace.yaml .github/workflows/ci.yml .github/dependabot.yml",
+    "test": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "playwright test",
+    "check:sizes": "node scripts/check-file-sizes.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@wxt-dev/module-react": "1.2.2",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "prettier": "3.10.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vite": "8.4.2",
+    "vitest": "5.1.2",
+    "wxt": "0.21.5"
+  }
+}

@@ -1,0 +1,142 @@
+import { editorAllowsEditing, editorHasFocus } from '../editor/editor-contract';
+
+const channelPath = /^\/channels\/(\d{1,22})\/(\d{1,22})\/?$/u;
+const slateComposer =
+  '[data-slate-editor="true"][data-slate-node="value"][role="textbox"][aria-multiline="true"]';
+const messageList = 'ol[role="list"][data-list-id="chat-messages"]';
+const messageRow = /^chat-messages-(\d{1,22})-(\d{1,22})$/u;
+
+interface ChannelRoute {
+  readonly path: string;
+  readonly channelId: string;
+}
+
+interface ChannelLayout {
+  readonly editor: HTMLElement;
+  readonly form: HTMLFormElement;
+  readonly conversation: HTMLElement;
+  readonly transcript: HTMLOListElement;
+}
+
+export interface DiscordChannelSurface extends ChannelLayout, ChannelRoute {
+  readonly visitId: string;
+  isCurrent(): boolean;
+  dispose(): void;
+}
+
+export function discordMessageIdentity(
+  row: Element,
+): { channelId: string; messageId: string } | undefined {
+  const match = row.localName === 'li' ? messageRow.exec(row.id) : undefined;
+  return match?.[1] && match[2] ? { channelId: match[1], messageId: match[2] } : undefined;
+}
+
+function serverChannel(document: Document): ChannelRoute | undefined {
+  const view = document.defaultView;
+  if (view?.top !== view || document.location.origin !== 'https://discord.com') return undefined;
+  const path = document.location.pathname;
+  const channelId = channelPath.exec(path)?.[2];
+  return channelId ? { path, channelId } : undefined;
+}
+
+export function visibleDiscordElement(element: Element): boolean {
+  const view = element.ownerDocument.defaultView;
+  return (
+    element.isConnected &&
+    element.getClientRects().length > 0 &&
+    element.closest('[hidden], [inert], [aria-hidden="true"]') === null &&
+    view?.getComputedStyle(element).visibility === 'visible'
+  );
+}
+
+function scopedRows(transcript: Element, channelId: string): boolean {
+  const rows = transcript.children;
+  let belongsToChannel = false;
+  for (let index = rows.length - 1; index >= Math.max(0, rows.length - 32); index -= 1) {
+    const row = rows[index];
+    const identity = row && discordMessageIdentity(row);
+    if (!identity) continue;
+    if (identity.channelId !== channelId) return false;
+    belongsToChannel = true;
+  }
+  return belongsToChannel;
+}
+
+function currentLayout(document: Document, channelId: string): ChannelLayout | undefined {
+  const [editor, otherEditor] = Array.from(document.querySelectorAll<HTMLElement>(slateComposer))
+    .filter(visibleDiscordElement)
+    .slice(0, 2);
+  const [transcript, otherList] = Array.from(
+    document.querySelectorAll<HTMLOListElement>(messageList),
+  )
+    .filter(visibleDiscordElement)
+    .slice(0, 2);
+  if (
+    !editor ||
+    otherEditor ||
+    !transcript ||
+    otherList ||
+    !editor.isContentEditable ||
+    editor.contentEditable !== 'true' ||
+    editor.parentElement?.isContentEditable ||
+    !editorAllowsEditing(editor)
+  ) {
+    return undefined;
+  }
+  const form = editor.closest('form');
+  const conversation = form?.closest('main');
+  if (
+    !form ||
+    !conversation ||
+    transcript.closest('main') !== conversation ||
+    form.contains(transcript) ||
+    transcript.contains(form) ||
+    !scopedRows(transcript, channelId)
+  ) {
+    return undefined;
+  }
+  return { editor, form, conversation, transcript };
+}
+
+/** Bind one focused channel composer and transcript for this visit. */
+export function bindDiscordChannel(document: Document): DiscordChannelSurface | undefined {
+  const view = document.defaultView;
+  const route = serverChannel(document);
+  if (!view?.navigation || !route) return undefined;
+  const layout = currentLayout(document, route.channelId);
+  if (!layout || !editorHasFocus(layout.editor)) return undefined;
+
+  const lifetime = new AbortController();
+  const { signal } = lifetime;
+  const dispose = () => lifetime.abort();
+  const isSamePath = () => serverChannel(document)?.path === route.path;
+  view.navigation.addEventListener(
+    'currententrychange',
+    () => {
+      if (!isSamePath()) dispose();
+    },
+    { signal },
+  );
+  view.addEventListener('pagehide', dispose, { signal });
+
+  return Object.freeze({
+    ...layout,
+    ...route,
+    visitId: view.crypto.randomUUID(),
+    dispose,
+    isCurrent() {
+      if (signal.aborted || !isSamePath()) {
+        dispose();
+        return false;
+      }
+      const current = currentLayout(document, route.channelId);
+      const same =
+        current?.editor === layout.editor &&
+        current.form === layout.form &&
+        current.conversation === layout.conversation &&
+        current.transcript === layout.transcript;
+      if (!same) dispose();
+      return same;
+    },
+  });
+}

@@ -1,0 +1,231 @@
+/* Settings shell, navigation, grid, typography, and shared design tokens. */
+* {
+  box-sizing: border-box;
+}
+html {
+  color-scheme: light;
+  scroll-padding-top: calc(var(--bar) + 14px);
+  scrollbar-gutter: stable;
+}
+:root {
+  --blue: #245ac2;
+  --line: #e2e6ed;
+  --muted: #606c7e;
+  --gap: clamp(24px, 3vw, 68px);
+  --bar: 60px;
+  --rail: clamp(190px, 20vw, 216px);
+}
+body {
+  margin: 0;
+  color: #1c2839;
+  font:
+    14px/1.55 'Segoe UI',
+    'Microsoft YaHei',
+    sans-serif;
+  background: #fff;
+}
+#root {
+  min-height: 100dvh;
+}
+header,
+.group,
+.row,
+h2,
+button,
+a,
+.note,
+.brand,
+.preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header,
+.row {
+  justify-content: space-between;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: var(--bar);
+  padding: 0 25px 0 18px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+.brand {
+  font-size: 16px;
+  letter-spacing: -0.3px;
+  gap: 6px;
+}
+img {
+  width: 34px;
+  height: 34px;
+}
+.brand span,
+a {
+  font-size: 13px;
+  font-weight: 500;
+  color: #455168;
+  text-decoration: none;
+}
+.brand span {
+  border-left: 1px solid #cfd5de;
+  margin-left: 12px;
+  padding-left: 18px;
+}
+a:hover,
+button:hover {
+  color: var(--blue);
+}
+svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+header a {
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+  border-radius: 6px;
+}
+header a:hover {
+  background: #edf2fa;
+}
+a svg {
+  width: 20px;
+  height: 20px;
+}
+.shell {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  min-height: calc(100dvh - var(--bar));
+}
+aside {
+  position: sticky;
+  top: var(--bar);
+  align-self: start;
+  height: calc(100dvh - var(--bar));
+  padding: 26px 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #f7f8fa;
+  border-right: 1px solid var(--line);
+  z-index: 2;
+}
+nav {
+  display: grid;
+  gap: 4px;
+  flex: none;
+}
+button,
+select,
+input,
+textarea {
+  color: inherit;
+  font: inherit;
+  accent-color: var(--blue);
+  border: 1px solid #cbd2dc;
+  background: #fff;
+  border-radius: 5px;
+  padding: 5px 11px;
+  font-size: 13px;
+  min-height: 32px;
+}
+button,
+select,
+input[type='checkbox'] {
+  cursor: pointer;
+}
+button {
+  justify-content: center;
+}
+button:hover,
+select:hover {
+  border-color: var(--blue);
+}
+nav button {
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: #46536a;
+  font-size: 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+nav button:hover {
+  background: #edf0f5;
+}
+nav button:last-child {
+  margin-top: 16px;
+  position: relative;
+}
+nav button:last-child::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 8px;
+  right: 8px;
+  border-top: 1px solid var(--line);
+}
+nav [aria-pressed='true'] {
+  background: #e5edfb;
+  color: #1b50af;
+  font-weight: 600;
+}
+footer {
+  margin-top: auto;
+  padding: 16px 10px 0;
+  font-size: 13px;
+  flex: none;
+}
+footer .group {
+  align-items: flex-start;
+  gap: 8px;
+}
+footer svg {
+  color: #248065;
+  margin-top: 1px;
+}
+footer p {
+  margin-top: 7px;
+}
+main {
+  width: 100%;
+  max-width: calc(760px + 2 * var(--gap));
+  margin-inline: auto;
+  padding: 26px var(--gap) 44px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  position: relative;
+  container-type: inline-size;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 22px;
+  line-height: 38px;
+  margin-bottom: 24px;
+}
+h2 {
+  font-size: 16px;
+  font-weight: 650;
+  padding: 0 0 11px;
+  border-bottom: 1px solid #ccd4de;
+  gap: 9px;
+}
+h2 svg {
+  color: var(--blue);
+}
+section:not([hidden]) ~ section:not([hidden]) {
+  margin-top: 24px;
+}

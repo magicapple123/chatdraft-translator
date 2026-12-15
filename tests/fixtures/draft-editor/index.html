@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Synthetic draft editors</title>
+    <style>
+      body {
+        font:
+          16px system-ui,
+          sans-serif;
+        margin: 24px;
+      }
+      textarea,
+      [contenteditable] {
+        border: 1px solid #777;
+        display: block;
+        margin-block: 8px;
+        min-height: 2em;
+        width: 30ch;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <form id="native-form">
+        <textarea id="native" aria-label="Native draft">Original draft</textarea>
+        <button type="submit">Send native draft</button>
+      </form>
+      <div id="react-editor"></div>
+      <form id="plain-form">
+        <div id="plaintext" contenteditable="plaintext-only" aria-label="Plaintext draft">
+          Original text
+        </div>
+        <div id="ambiguous" contenteditable="plaintext-only">First<br />Second</div>
+        <div id="rich" contenteditable="true"><strong>Rich draft</strong></div>
+        <button type="submit">Send plaintext draft</button>
+      </form>
+      <textarea id="second" aria-label="Other draft">Other draft</textarea>
+      <button id="outside" type="button">Outside focus</button>
+    </main>
+  </body>
+</html>

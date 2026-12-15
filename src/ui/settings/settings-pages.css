@@ -1,0 +1,138 @@
+/* Page-specific pieces that extend the shared prototype tokens in settings.css. */
+.settings-loading {
+  margin-top: 8px;
+}
+.setting-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+.inline-action {
+  border: 0;
+  background: none;
+  color: var(--blue);
+  padding: 3px 5px;
+  min-height: 0;
+}
+.inline-action:hover {
+  text-decoration: underline;
+}
+
+/* Translation style + local preview */
+.styles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 10px;
+}
+.styles button {
+  border: none;
+  background: none;
+  color: #566378;
+  padding: 4px 2px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+.styles [aria-pressed='true'],
+.styles button:hover {
+  color: var(--blue);
+  border-color: currentColor;
+  font-weight: 600;
+}
+.styles button:disabled,
+.styles button:disabled:hover {
+  background: none;
+  border-color: transparent;
+  color: #7b8798;
+  opacity: 0.62;
+}
+.preview {
+  flex-wrap: wrap;
+  border-left: 2px solid #9db8ec;
+  margin: 16px 0 0;
+  padding: 4px 12px;
+  color: var(--muted);
+  font-size: 13px;
+  min-height: 36px;
+}
+.preview-output {
+  color: #1c355e;
+  font-size: 14px;
+}
+.custom-style {
+  display: block;
+  margin-top: 14px;
+  font-weight: 500;
+}
+textarea {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  resize: vertical;
+}
+.custom-style textarea {
+  min-height: 82px;
+}
+.custom-style small {
+  display: block;
+  margin-top: 5px;
+  font-weight: 400;
+}
+.custom-style:has([aria-invalid='true']) small {
+  color: #a13625;
+}
+.style-footer {
+  flex-wrap: wrap;
+}
+.style-footer > small {
+  flex: 1 1 190px;
+}
+.style-footer > .actions {
+  max-width: 100%;
+  margin-left: auto;
+}
+.row:has(.actions) {
+  flex-wrap: wrap;
+}
+.row:has(.actions) > small {
+  flex: 1 1 190px;
+}
+
+/* Context number pair */
+.pair {
+  display: block;
+  margin: 0;
+}
+.pair-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.pair-field label {
+  flex: none;
+  font-weight: 500;
+}
+.pair-field input[type='number'] {
+  display: block;
+  width: 110px;
+  margin: 0 0 0 auto;
+  text-align: right;
+}
+.pair-field small {
+  min-width: 64px;
+}
+
+/* Sites & permissions */
+.sites-settings > .row + .row,
+.sites-settings .provider-access + .row {
+  border-top: 1px solid #ebedf2;
+}
+.setup-guidance {
+  margin-bottom: 16px;
+}
+.setup-guidance > span {
+  flex: 1 1 240px;
+}
+.note svg {
+  color: #248065;
+}

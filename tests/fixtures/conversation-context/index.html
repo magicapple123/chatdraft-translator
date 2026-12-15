@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Scoped conversation fixture</title>
+  </head>
+  <body>
+    <section id="active">
+      <div id="transcript">
+        <div id="quote">Old reply reference 🌍</div>
+        <div id="first">Same message</div>
+        <div id="second">Same message</div>
+        <div id="current">
+          <p><span>中文</span> and <strong>English 👩🏽‍💻</strong><br />second line</p>
+          <span hidden data-unread>Hidden inline note</span>
+          <span aria-hidden="true" data-unread>Decoration</span>
+          <span style="display: none" data-unread>Hidden via CSS</span>
+          <span contenteditable="true" data-unread>Another editor's text</span>
+          <span role="textbox" data-unread>Custom nested composer</span>
+          <span role="img" data-unread>Nontext payload</span>
+        </div>
+        <div hidden><div id="hidden" data-unread>Hidden message</div></div>
+      </div>
+      <form id="composer">
+        <textarea id="draft" data-quote="quote">Original draft 第二行 🙂</textarea>
+        <button type="submit">User send</button>
+      </form>
+    </section>
+    <section id="adjacent">
+      <div id="other-transcript">
+        <div id="other-message" data-unread>Adjacent conversation</div>
+      </div>
+      <textarea id="other-draft" data-unread>Adjacent draft</textarea>
+    </section>
+  </body>
+</html>

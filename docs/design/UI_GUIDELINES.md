@@ -1,0 +1,50 @@
+# UI Guidelines
+
+Phase 0 visual specification. Values below are initial design tokens for screenshot and accessibility review. For the final Settings page, the owner-approved [settings-polished.html](../../settings-polished.html) and the dedicated tokens in [Settings prototype](#settings-prototype--2026-12-15) below supersede the earlier Settings guidance. Keep ChatDraft Translator quiet alongside the host chat, with dense but readable controls, clear hierarchy, and a single primary action in each surface.
+
+## Visual system
+
+| Token | Proposed value and use |
+| --- | --- |
+| Canvas / surface | `#F7F8FA` / `#FFFFFF`. Use a flat canvas and one elevated surface for a popup, preview, or transient editor tool. |
+| Text | `#171D28` primary and `#4D5869` secondary. Use labels and short assistance only where they improve a decision or recovery. |
+| Accent / on accent | `#2158BA` / `#FFFFFF`. Use for primary action and focus. Reserve the brighter source-icon color for the identity asset. |
+| Borders | `#DBE0E7` for separators and `#6C7685` where a visible control boundary is the only affordance. Check focus visibility on actual backgrounds. |
+| Feedback | `#A13625` for errors and `#235E43` for success. Pair state with a label or icon so meaning is independent of color. |
+| Typography | Use a locally available Inter or system sans stack with system CJK fallbacks. Do not load fonts from third-party services. Use 13–14 px body/controls, 12 px supplementary labels, 16–18 px headings, and compact but readable line height around 1.45. |
+| Space and shape | Use a 4 px base, primarily 8, 12, 16 and 24 px spacing. Use 6 px control and 10 px overlay radius. Use a single soft shadow on floating surfaces and a visible border for separation. |
+| Icons | Use simple consistent stroke icons with labeled controls. The owner-selected PNG is the product mark. Validate its derived small raster sizes in both browsers. |
+| Focus and target | Use a strong visible focus indicator and comfortable hit areas without crowding the composer. Verify WCAG 2.2 AA color contrast, zoom and keyboard use. |
+
+Keep content concise. Retain meaningful status, field labels, and progress. Use clean rows, small headings, borders and spacing. Avoid gradients, heavy shadows, glass effects, decorative badges, unnecessary charts, prominent AI motifs and layered card stacks. Begin with one reviewed light palette. Evaluate a dark counterpart on real dark host pages before adding a product theme setting or calling dark mode supported.
+
+## Surfaces
+
+| Surface | Layout and primary task |
+| --- | --- |
+| Popup | Compact state, Translate where a valid editor can be targeted, concise no-access or setup guidance, and a Settings link. Let advanced controls live in Settings. |
+| Options | The final prototype uses five top-level categories (Language & translation, Sites & permissions, Model service, Shortcuts, Experiments), a fixed sidebar on desktop, and a 760px centred single column. See [Settings prototype](#settings-prototype--2026-12-15). Popup remains on the earlier shared tokens. |
+| Provider management | Simple list with clear default selection; focused form for name, Base URL, model, Key and supported parameters. Use a credential-redacted edit model and confirmation for removing saved configuration. |
+| In-page tool | Small status/action group anchored to the active editor without covering typed text or host actions. Match the site's usable geometry, avoid layout shift, and use isolated styles. |
+| Preview | Keep Original and Translation readable. Show the effective context in an optional read-only region, use Confirm and Cancel, and stack sections when narrow. |
+| Loading, error, Undo | Use compact actionable feedback near the editor. Show Cancel during a task, Retry for retryable issues and Undo only while the write can be safely reverted. Use a text label for meaningful feedback. |
+
+## Locale, responsiveness and accessibility
+
+Support English and Simplified Chinese on all product surfaces with one localized key contract. Use layout-driven widths instead of per-language branching. Allow wrapping in errors, buttons and menus. Avoid uncontrolled ellipses on key instructions. Use minimum and maximum widths and scroll within bounded long content. Start popup checks at 320 and 400 px. Check settings and overlays at mobile-width constraints even though the launch platforms are desktop Chromium browsers. Verify 200% zoom, long Provider names and localized error strings. Use `lang` for the active surface and preserve local text direction and boundaries for chat and mixed-language results. Avoid control widths based on an English string.
+
+Use semantic names and roles, proper dialogs, visible keyboard focus, adequate target sizes and polite status announcements. Tooltips provide supplementary information and stay within viewport bounds. No base controls should depend on color, motion or hover alone. [Interaction specification](INTERACTION_SPEC.md) · [Visual testing](../quality/TESTING.md)
+
+## Settings prototype · 2026-12-15
+
+The owner-approved [settings-polished.html](../../settings-polished.html) is the source of truth for the Settings page. It is a local reference only and is not loaded by the extension. Popup and in-page surfaces keep the earlier tokens above; Settings deliberately loads its own isolated stylesheet family so those surfaces are not affected.
+
+| Element | Final Settings rule |
+| --- | --- |
+| Shell | 60px sticky header (52px below 840px) with the 34px brand mark, product name, separator + localized Settings label, GitHub link; 190–216px sticky sidebar with footer; a 760px main column centred inside the remaining width with `clamp(24px,3vw,68px)` side gap. Below 840px the sidebar becomes a horizontally scrollable top rail and the footer is hidden. |
+| Tokens | Blue #245ac2, text #1c2839, muted #606c7e, dividers #e2e6ed, light blue status surface #f3f7ff. 14px/1.55 Segoe UI/Microsoft YaHei body; 22px h1; 16px section heading with a bottom rule; 13px notes; 32px controls (38px under 520px); 34×20 switches; control radius 5px; light palette only. |
+| Categories | Exactly five, in order: Language & translation (target, mode, selection, style preview/custom guidance, Interface), Sites & permissions (Discord switch, Universal Mode, protection note), Model service, Shortcuts, Experiments. No All/General entry and no duplicated category. |
+| Rows | Reusable group/row/switch primitives; labels on the left, control right-aligned, short muted help beneath the label; compact 50px rows with 1px separators. Long values wrap inside their column. The page title comes from the active category. |
+| Meaningful additions | Setup guidance uses the prototype status strip only while setup is incomplete. Real Provider CRUD, access disclosure, connection testing and page-shortcut management live in native dialogs styled with the same tokens; these add only the minimum controls the prototype entry buttons imply. |
+| Feedback and focus | Success uses the bottom toast; persistent save/recovery errors use the alert block. Keyboard focus uses a visible blue ring; dialog focus returns to its opener after close; pending dots are not the only indicator (nav labels include the localized pending phrase). Body scroll is locked while a modal is open. |
+| Review evidence | Layout checks at 2560×1440, 1920×1080, 1440×900, 1280×720, 1024×768 and 390×844; installed Chrome 158 and Edge 159 screenshot passes; [TESTING](../quality/TESTING.md#settings-prototype-refactor--2026-12-15). |

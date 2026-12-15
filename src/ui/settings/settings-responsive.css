@@ -1,0 +1,134 @@
+@media (prefers-reduced-motion: no-preference) {
+  input[role='switch']::before {
+    transition: transform 0.14s;
+  }
+  button {
+    transition:
+      background-color 0.14s,
+      color 0.14s;
+  }
+}
+@container (max-width: 480px) {
+  .row {
+    gap: 10px;
+  }
+  .row:has(kbd) {
+    flex-wrap: wrap;
+  }
+  .row:has(kbd) > :last-child {
+    max-width: 100%;
+  }
+}
+@media (max-width: 840px) {
+  :root {
+    --bar: 52px;
+  }
+  html {
+    scroll-padding-top: 120px;
+  }
+  .shell {
+    display: block;
+  }
+  aside {
+    position: sticky;
+    top: var(--bar);
+    height: auto;
+    padding: 5px 0;
+    overflow: visible;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  nav {
+    display: flex;
+    padding: 4px 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+    scroll-padding-inline: 12px;
+    scrollbar-width: thin;
+  }
+  nav button {
+    flex: none;
+    padding: 8px 10px;
+    gap: 7px;
+  }
+  nav button:last-child {
+    margin: 0;
+  }
+  nav button:last-child::before,
+  footer {
+    display: none;
+  }
+  main {
+    padding: 18px var(--gap) 36px;
+  }
+  header {
+    padding: 0 12px;
+  }
+  h1 {
+    margin-bottom: 18px;
+    font-size: 20px;
+  }
+}
+@media (max-width: 520px) {
+  :root {
+    --gap: 16px;
+  }
+  .brand {
+    font-size: 14px;
+  }
+  .brand span {
+    display: none;
+  }
+  select,
+  button:not(nav button) {
+    min-height: 38px;
+  }
+  .row {
+    padding-block: 11px;
+  }
+}
+@media (max-height: 480px) {
+  :root {
+    --bar: 44px;
+  }
+  aside {
+    padding-block: 4px;
+  }
+  nav button {
+    padding-block: 6px;
+  }
+}
+
+@container (max-width: 480px) {
+  .styles {
+    gap: 4px 10px;
+  }
+  .note {
+    align-items: flex-start;
+  }
+  .pair-field {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pair-field input[type='number'] {
+    width: 88px;
+  }
+  .provider-action-row {
+    gap: 10px;
+  }
+  .provider-manage {
+    margin-left: auto;
+  }
+  .shortcut-addresses {
+    display: block;
+  }
+  .shortcut-addresses code {
+    display: inline-block;
+    margin-top: 3px;
+  }
+}
+@media (max-width: 840px) {
+  .provider-page-toolbar {
+    top: 18px;
+  }
+}

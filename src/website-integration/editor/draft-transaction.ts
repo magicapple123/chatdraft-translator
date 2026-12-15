@@ -1,0 +1,125 @@
+import type { TaskOutcome, TranslationTaskIdentity } from '../../translation/task-contract';
+import type { DraftSnapshot } from './editor-contract';
+import type { EditorSession } from './editor-session';
+import { editorHostTimeoutMs } from './host-edit';
+
+type CompletedTask = Extract<TaskOutcome, { kind: 'complete' }>;
+const usableText = /[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u;
+
+export interface DraftTask {
+  readonly snapshot: DraftSnapshot;
+  readonly taskId: string;
+  readonly canAccess: () => boolean;
+  readonly isCurrent: (identity: TranslationTaskIdentity) => boolean;
+}
+
+export interface VerifiedDraftWrite {
+  readonly original: DraftSnapshot;
+  readonly applied: DraftSnapshot;
+}
+
+export type DraftWriteResult =
+  | { readonly kind: 'applied'; readonly write: VerifiedDraftWrite }
+  | { readonly kind: 'refused' }
+  | { readonly kind: 'unconfirmed' };
+
+function sameTask(task: DraftTask, outcome: CompletedTask): boolean {
+  const { identity } = outcome;
+  const scope = task.snapshot.scope;
+  return (
+    task.taskId === identity.taskId &&
+    scope.tabId === identity.scope.tabId &&
+    scope.frameId === identity.scope.frameId &&
+    scope.documentId === identity.scope.documentId &&
+    scope.composerId === identity.scope.composerId
+  );
+}
+
+export class DraftTransaction {
+  private busy = false;
+  private readonly verified = new WeakSet<VerifiedDraftWrite>();
+
+  constructor(private readonly session: EditorSession) {}
+
+  async commit(
+    task: DraftTask,
+    outcome: TaskOutcome | undefined,
+    intent: 'instant' | 'confirm',
+  ): Promise<DraftWriteResult> {
+    if (
+      outcome?.kind !== 'complete' ||
+      !sameTask(task, outcome) ||
+      !usableText.test(task.snapshot.text) ||
+      !usableText.test(outcome.text) ||
+      outcome.mode !== (intent === 'instant' ? 'instant-replace' : 'preview-before-replace')
+    ) {
+      return { kind: 'refused' };
+    }
+    const canWrite = () => task.canAccess() && task.isCurrent(outcome.identity);
+    const result = await this.write(task.snapshot, outcome.text, canWrite);
+    if (result.kind === 'applied') this.verified.add(result.write);
+    return result;
+  }
+
+  /** Restoration uses the original session and an independently verified post-write snapshot. */
+  async restore(write: VerifiedDraftWrite, canAccess: () => boolean): Promise<DraftWriteResult> {
+    if (!this.verified.delete(write)) return { kind: 'refused' };
+    return this.write(write.applied, write.original.text, canAccess);
+  }
+
+  private async write(
+    expected: DraftSnapshot,
+    text: string,
+    canWrite: () => boolean,
+  ): Promise<DraftWriteResult> {
+    if (this.busy) return { kind: 'refused' };
+    this.busy = true;
+    try {
+      if (!canWrite()) return { kind: 'refused' };
+      const edit = this.session.replace(expected, text, canWrite);
+      if (edit.kind === 'refused') return edit;
+      if (edit.kind === 'host-pending') {
+        const written = await edit.settled;
+        return written && canWrite() && this.session.matches(written)
+          ? { kind: 'applied', write: Object.freeze({ original: expected, applied: written }) }
+          : { kind: 'unconfirmed' };
+      }
+      const written = edit.snapshot;
+      if (!this.session.matches(written)) return { kind: 'unconfirmed' };
+
+      const accepted = await this.verifyHostText(text);
+      if (!canWrite() || !this.session.matches(written)) return { kind: 'unconfirmed' };
+      if (accepted) {
+        return { kind: 'applied', write: Object.freeze({ original: expected, applied: written }) };
+      }
+
+      const binding = this.session.binding;
+      if (
+        accepted === false &&
+        binding.canRestoreUnconfirmed?.(expected.text) === true &&
+        canWrite()
+      ) {
+        const restored = this.session.replace(written, expected.text, canWrite);
+        if (restored.kind === 'immediate') await this.verifyHostText(expected.text);
+        if (restored.kind === 'host-pending') await restored.settled;
+      }
+      return { kind: 'unconfirmed' };
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  private async verifyHostText(text: string): Promise<boolean | undefined> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const expired = new Promise<undefined>((resolve) => {
+      timer = setTimeout(resolve, editorHostTimeoutMs, undefined);
+    });
+    try {
+      return await Promise.race([this.session.binding.verifyHostText(text), expired]);
+    } catch {
+      return undefined;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+}

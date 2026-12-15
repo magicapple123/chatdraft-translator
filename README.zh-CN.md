@@ -1,0 +1,81 @@
+<div align="center">
+  <img src="assets/brand/chatdraft-translator-cutout.png" alt="ChatDraft Translator 图标" width="96" />
+  <h1>ChatDraft Translator</h1>
+  <p><strong>Write naturally. Chat globally.</strong></p>
+  <p>
+    <a href="https://github.com/magicapple123/chatdraft-translator/actions/workflows/ci.yml"><img src="https://github.com/magicapple123/chatdraft-translator/actions/workflows/ci.yml/badge.svg?branch=main" alt="Verify extension CI" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/magicapple123/chatdraft-translator.svg" alt="License: Apache-2.0" /></a>
+  </p>
+  <p><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a></p>
+  <p>开发预览版 · Chrome 与 Microsoft Edge · Manifest V3 · Apache-2.0</p>
+</div>
+
+ChatDraft Translator 可以直接翻译你正在使用的聊天输入框里的草稿。你先检查译文，再决定是否替换，最后由你自己发送。
+
+> **开发预览版。** 0.0.1 尚未发布到 Chrome Web Store 或 Microsoft Edge 加载项，仓库中也还没有正式版本。公开仓库用于审阅和开发。
+
+## 功能
+
+- 在输入框中翻译草稿，校验后替换，并支持一次性撤销。
+- 替换前可预览原文、完整译文和可用的聊天上下文。
+- 选择目标语言、六种内置风格（自然、随意、友好、俏皮、专业、直译），或填写自定义风格说明。
+- 使用自己的 OpenAI 兼容翻译服务与 API Key；可在设置中测试每个已保存的服务。
+- 设置并测试当前页面内的翻译与撤销快捷键；浏览器级快捷键在浏览器的扩展快捷键页面中配置。
+- 可单独开启通用模式，在其他网页中翻译符合条件且当前聚焦的输入框。
+- 由你掌控：扩展不会替你发送消息，也不保存聊天或翻译历史。
+
+## 支持的页面
+
+| 页面               | 当前预览范围                                                                                                                             |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Discord 服务器频道 | 专用适配。支持整段或划词翻译，并可选择开启实验性的对话上下文。                                                                           |
+| Instagram 私信     | 专用适配（首版）。仅匹配 `/direct/t/<数字 ID>/` 私信线程。仅支持单段纯文本的整段草稿；不读取聊天记录，不附带对话上下文，不支持划词翻译。 |
+| 其他网站           | 可选的通用模式，适用于符合条件且聚焦的输入框；仅发送草稿，敏感输入框始终排除。                                                           |
+
+Discord 私信与线程、Instagram 收件箱/帖子/评论，以及 Telegram Web、Reddit、X、WhatsApp Web 的专用适配不在本次预览范围内。
+
+站点与权限均为明确的可选授权：请求访问时只申请对应站点或翻译服务的精确来源权限。数据边界见[隐私规范](docs/security/PRIVACY.md)。
+
+## 隐私与控制
+
+只有你主动触发翻译后，扩展才会处理草稿；开启划词翻译时，只有选中的子串会发给服务。对话上下文是默认关闭的实验性功能，开启后只适用于 Discord 服务器频道翻译。Instagram 私信翻译从不读取消息列表，也不发送对话上下文。设置保存在扩展本地；数据如何处理还取决于你选择的翻译服务。详见[隐私规范](docs/security/PRIVACY.md)。
+
+## 试用开发版
+
+使用 Node.js 24.24.0 和 pnpm 12.29.0。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm prepare:extension
+pnpm build:chrome
+pnpm build:edge
+```
+
+在浏览器扩展管理页开启开发者模式，Chrome 加载 `.output/chrome-mv3`，Edge 加载 `.output/edge-mv3`。进入设置选择目标语言，保存并测试翻译服务，再启用 Discord 访问或 Instagram 访问。聚焦频道输入框或 Instagram 私信输入框后即可触发翻译。商店版本尚未开放。
+
+## 开发
+
+```sh
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm check:sizes
+pnpm test
+pnpm test:integration
+pnpm exec playwright install chromium
+pnpm exec playwright test --workers=2
+```
+
+`pnpm build:chrome` 和 `pnpm build:edge` 生成可加载的扩展目录。GitHub Actions 中的 `Verify extension` 工作流会在每次推送到 `main` 和每个 Pull Request 上执行格式检查、lint、严格类型检查、源码大小检查、依赖审计、单元测试、集成测试、两个浏览器构建，以及打包扩展的 Chrome/Edge 夹具 E2E。
+
+## 项目文档
+
+[产品需求](docs/product/PRD.md) · [技术设计](docs/architecture/TDD.md) · [接口契约](docs/architecture/API_CONTRACTS.md) · [兼容性](docs/quality/COMPATIBILITY.md) · [测试](docs/quality/TESTING.md) · [隐私](docs/security/PRIVACY.md) · [任务板](docs/development/TASK_BOARD.md) · [变更记录](docs/development/CHANGELOG.md) · [Agent 指南](AGENTS.md)
+
+## 参与贡献与安全
+
+提交 Issue 或 Pull Request 前请先阅读[贡献指南](CONTRIBUTING.md)。请只使用虚构文本和测试凭据，不要包含聊天消息、API Key 或浏览器配置文件数据。如发现安全问题，请按 [SECURITY.md](SECURITY.md) 的说明，通过 GitHub 的[安全选项卡](https://github.com/magicapple123/chatdraft-translator/security/advisories/new)私下报告。
+
+## 许可证
+
+Apache License 2.0，详见 [LICENSE](LICENSE)。

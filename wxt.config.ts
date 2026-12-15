@@ -1,0 +1,35 @@
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'wxt';
+
+export default defineConfig({
+  modules: ['@wxt-dev/module-react'],
+  manifestVersion: 3,
+  publicDir: 'assets/brand/extension',
+  manifest: {
+    name: 'ChatDraft Translator',
+    description: 'Write naturally. Chat globally.',
+    action: {
+      default_icon: { 16: 'icon/16.png', 32: 'icon/32.png' },
+    },
+    permissions: ['storage', 'activeTab', 'scripting'],
+    commands: {
+      'translate-draft': {
+        suggested_key: { default: 'Ctrl+Shift+9' },
+        description: 'Translate focused draft',
+      },
+      'undo-translation': {
+        suggested_key: { default: 'Ctrl+Shift+8' },
+        description: 'Undo draft translation',
+      },
+    },
+    optional_host_permissions: [
+      'https://*/*',
+      'http://localhost/*',
+      'http://127.0.0.1/*',
+      'http://[::1]/*',
+    ],
+  },
+  vite: () => ({
+    plugins: [tailwindcss()],
+  }),
+});

@@ -1,0 +1,55 @@
+name: Bug report
+description: Report a reproducible issue without sharing private chat content.
+title: 'bug: '
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Do not include chat messages, API keys, account names, personal data, or browser profile files.
+        Use synthetic text and remove secrets from logs and screenshots.
+  - type: input
+    id: extension-version
+    attributes:
+      label: Extension version
+      placeholder: '0.0.1 development build'
+    validations:
+      required: true
+  - type: input
+    id: browser-version
+    attributes:
+      label: Browser and version
+      placeholder: 'Microsoft Edge 159.0.4402.55'
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Surface
+      options:
+        - Discord server channel
+        - Instagram direct message
+        - Universal Mode
+        - Popup or Settings
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use synthetic text and list the exact actions.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include sanitized error text only.
+    validations:
+      required: true

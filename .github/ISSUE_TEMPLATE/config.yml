@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/magicapple123/chatdraft-translator/security/advisories/new
+    about: Do not disclose vulnerability details in public issues or pull requests.
+  - name: Read the project and contribution documentation
+    url: https://github.com/magicapple123/chatdraft-translator/blob/main/README.md
+    about: Setup, supported sites, privacy and development checks.

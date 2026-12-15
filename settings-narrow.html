@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChatDraft Translator · Settings</title>
+<style>
+*{box-sizing:border-box}
+:root{--blue:#245ac2;--line:#e2e6ed;--muted:#606c7e;--gap:clamp(24px,3vw,68px)}
+body{margin:0;color:#1c2839;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+header,.group,.row,h2,button,a,.note,.brand,.preview{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+header{height:60px;padding:0 25px 0 18px;border-bottom:1px solid var(--line)}
+.brand{font-size:16px;letter-spacing:-.3px;gap:6px}
+img{width:34px;height:34px}
+.brand span,a{font-size:13px;font-weight:500;color:#455168;text-decoration:none}
+.brand span{border-left:1px solid #cfd5de;margin-left:12px;padding-left:18px}
+a:hover,button:hover{color:var(--blue)}
+svg{width:18px;height:18px;flex:none}
+a svg{width:20px;height:20px}
+.shell{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:calc(100vh - 60px)}
+aside{background:#f7f8fa;border-right:1px solid var(--line);padding:26px 14px;display:flex;flex-direction:column}
+nav{display:grid;gap:4px}
+button,select,input,textarea{color:inherit;font:inherit;accent-color:var(--blue)}
+button,select,input,textarea{border:1px solid #cbd2dc;background:white;border-radius:5px;padding:5px 11px;font-size:13px;min-height:32px}
+button,select,input[type=checkbox]{cursor:pointer}
+button{justify-content:center}
+button:hover,select:hover{border-color:var(--blue)}
+nav button{background:none;justify-content:start;border:none;font-size:14px;padding:9px 12px;color:#46536a;gap:12px}
+nav button:hover{background:#edf0f5}
+nav button:last-child{margin-top:16px;position:relative}
+nav button:last-child:before{content:'';position:absolute;top:-10px;left:8px;right:8px;border-top:1px solid var(--line)}
+nav [aria-pressed=true]{background:#e5edfb;color:#1b50af;font-weight:600}
+footer{margin-top:auto;padding:16px 10px 0;font-size:13px}
+footer svg{color:#248065}
+main{width:100%;max-width:calc(760px + 2 * var(--gap));margin-inline:auto;padding:26px var(--gap) 44px;min-width:0}
+h1,h2,p{margin:0}
+h1{font-size:22px;line-height:38px;margin-bottom:24px}
+h2{font-size:16px;font-weight:650;padding:0 0 11px;border-bottom:1px solid #ccd4de;gap:9px}
+h2 svg{color:var(--blue)}
+
+
+
+section:not([hidden])~section:not([hidden]){margin-top:24px}
+
+.row{min-height:50px;padding:9px 0;gap:18px}
+.row+.row,.divide{border-top:1px solid #ebedf2}
+.row>:last-child{flex-shrink:0}
+p,small,.note{font-size:13px;color:var(--muted);font-weight:400;margin-top:3px}
+strong,label{font-weight:500}
+select{width:166px;max-width:55%}
+input[role=switch]{appearance:none;width:34px;height:20px;min-height:0;border:none;margin:0;border-radius:16px;background:#8793a6;padding:3px}
+input[role=switch]:checked{background:var(--blue)}
+input[role=switch]:before{content:"";display:block;background:white;border-radius:50%;width:14px;height:14px}
+input[role=switch]:checked:before{transform:translateX(14px)}
+.styles{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px}
+.styles button{border:none;background:none;color:#566378;padding:4px 2px;border-radius:0;border-bottom:2px solid transparent}
+.styles [aria-pressed=true],.styles button:hover{color:var(--blue);border-color:currentColor;font-weight:600}
+.preview{flex-wrap:wrap;border-left:2px solid #9db8ec;margin:16px 0 0;padding:4px 12px;color:var(--muted);font-size:13px}
+#output{color:#1c355e;font-size:14px}
+#custom{display:block;margin-top:14px}
+textarea,input[type=number]{display:block;margin-top:6px;width:100%}
+.primary{background:var(--blue);border-color:var(--blue);color:white}
+.primary:hover{background:#164295;color:white}
+.tile{display:flex;color:#5665dc}
+.tile svg{width:21px;height:21px}
+.note{padding-top:13px;font-size:12px}
+kbd{border:1px solid #d6dce5;border-bottom-width:2px;background:#f8f9fb;border-radius:4px;padding:2px 6px;font:12px "Segoe UI",sans-serif}
+.pair label{display:flex;align-items:center;gap:12px;padding:10px 0}.pair input[type=number]{width:110px;margin:0 0 0 auto}.pair small{min-width:64px}
+em{font:12px "Microsoft YaHei",sans-serif;color:#824a15}
+:focus-visible{outline:2px solid #669bfc;outline-offset:2px}
+:disabled{opacity:.62;cursor:default}
+[hidden]{display:none!important}
+dialog{border:0;border-radius:9px;max-width:min(420px,90vw);padding:24px;color:inherit}
+dialog p{margin:18px 0}
+dialog::backdrop{background:#14223c55}
+dialog button{margin-left:auto}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#192a43;color:white;padding:10px 18px;border-radius:6px}
+#toast:empty{display:none}
+@media(max-width:1160px){.shell{display:block}aside{padding:8px 20px;border:0;border-bottom:1px solid var(--line)}nav{display:flex;overflow:auto;white-space:nowrap}nav button:last-child{margin:0}footer,nav button:last-child:before{display:none}}
+@media(max-width:880px){main{padding:18px}aside{padding:6px}header{padding:0 14px}.brand span{display:none}h1{margin-bottom:18px}}
+@media(max-width:460px){.brand{font-size:14px}a span{display:none}.row{gap:9px}.row:has(kbd){flex-wrap:wrap}.styles{gap:4px 10px}.note{align-items:start}}
+</style>
+<header>
+<div class="brand"><img width="42" height="42" alt="" src="data:image/png;base64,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"><b>ChatDraft Translator</b><span>设置</span></div>
+<a href="https://github.com/magicapple123/chatdraft-translator" target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开 GitHub 仓库">
+<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38l-.01-1.49c-2.23.49-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.22.82 1.22.82.71 1.22 1.87.87 2.33.67.07-.51.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82A7.7 7.7 0 018 3.85c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.75-3.66 3.95.29.25.55.74.55 1.49l-.01 2.2c0 .21.15.46.55.38A8 8 0 008 0Z"/></svg><span>GitHub ↗</span></a>
+</header>
+<div class="shell">
+<aside><nav aria-label="设置分类"></nav>
+<footer><strong class="group"><i data-i="shield"></i>草稿由你掌控</strong><p>扩展不会自动发送消息，也不会保存聊天或翻译记录。</p></footer></aside>
+<main><h1>常规设置</h1>
+<div id="grid">
+<section><h2><i data-i="lang"></i>翻译偏好</h2>
+<div class="row"><label for="target">目标语言</label><select id="target"></select></div>
+<div class="row"><label for="mode">翻译模式</label><select id="mode"><option>立即替换</option><option>预览后替换</option></select></div>
+<div class="row divide"><div><label for="selection">划词翻译</label><p>选中文字时只翻译选区，不发送上下文。未选中时翻译整段草稿。</p></div><input id="selection" type="checkbox" role="switch" checked></div>
+</section>
+<section><h2><i data-i="pen"></i>翻译风格</h2>
+<div class="styles"></div>
+<div class="preview"><div class="bubble">我们明天再聊吧！</div><span aria-hidden="true">→</span><div id="output" class="bubble" lang="en"></div></div>
+<label hidden id="custom">自定义风格说明<textarea rows="3" placeholder="描述你偏好的语气或措辞"></textarea><small>最多 1,024 个 UTF-8 字节</small></label>
+<div class="row"><small>英文示例 · 仅展示语气差异</small><button id="saveStyle" class="primary">保存风格</button></div>
+</section>
+<section><h2><i data-i="world"></i>站点与权限</h2>
+<div class="row"><div class="group"><span class="tile"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l4-1 1 2h4l1-2 4 1q4 5 4 13l-5 3-2-2 2-1q-6 2-12 0l2 1-2 2-5-3Q1 9 5 4"/><ellipse cx="8" cy="12" rx="2" ry="2.4" fill="white"/><ellipse cx="16" cy="12" rx="2" ry="2.4" fill="white"/></svg></span><div><label for="discord">Discord</label><p>仅限服务器频道</p></div></div><input id="discord" type="checkbox" role="switch" checked></div>
+<div class="row"><div class="group"><span class="tile"><i data-i="world"></i></span><div><label for="universal">通用模式</label><p>在其他网站的受支持输入框中，主动调用扩展即可翻译。</p></div></div><input id="universal" type="checkbox" role="switch" checked></div>
+<div class="note divide"><i data-i="shield"></i>敏感输入框始终受到保护。通用模式不读取对话上下文。</div>
+</section>
+<section><h2><i data-i="grid"></i>界面</h2><div class="row"><label for="locale">显示语言</label><select id="locale"><option>简体中文</option><option>English</option></select></div></section>
+<section><h2><i data-i="box"></i>模型服务</h2>
+<div class="row"><div class="group"><span class="tile"><i data-i="box"></i></span><div><strong>OpenAI</strong><p>gpt-4o-mini</p></div></div><strong style="color:var(--blue)">默认服务</strong></div>
+<div class="row"><span>接收地址</span><span>api.openai.com</span></div>
+<div class="row"><span>访问权限</span><strong style="color:#217457">已授权</strong></div>
+<div class="row"><button data-demo="使用固定测试文本检查连接，不发送草稿。">测试连接</button><button data-demo="在此管理服务、模型、接收地址和密钥。原型不接收真实密钥。">管理服务</button></div>
+</section>
+<section><h2><i data-i="keys"></i>快捷键</h2>
+<div class="row"><strong>翻译草稿</strong><span><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>9</kbd></span></div>
+<div class="row"><strong>撤销翻译</strong><span><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>8</kbd></span></div>
+<p>在浏览器的扩展快捷键设置中更改。</p>
+<div class="row"><div><strong>当前页面快捷键</strong><p>仅在输入框获得焦点时使用。</p></div><button data-demo="分别录制、测试或清除翻译与撤销快捷键。组合键为 Ctrl + Alt + Shift 加一个字母。">设置</button></div>
+</section>
+<section hidden><h2><i data-i="chat"></i>对话上下文 <em>实验性</em></h2>
+<div class="row"><div><label for="context">参考最近消息</label><p>翻译 Discord 整段草稿时，将当前对话中的最近消息一并发给所选模型服务。</p></div><input id="context" type="checkbox" role="switch"></div>
+<form class="pair divide"><label>最近消息数<input type="number" min="0" max="50" required value="10" disabled><small>0 – 50</small></label><label>Token 上限<input type="number" min="0" max="4000" required value="2000" disabled><small>0 – 4,000</small></label></form>
+<div class="row" style="margin-top:auto;padding-top:16px"><small>任一上限为 0 时仅翻译草稿。</small><button disabled id="limits">保存限制</button></div>
+</section>
+</div></main></div>
+<dialog><h2></h2><p></p><button class="primary">关闭</button></dialog><div role="status" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s))
+const paths={
+lab:'M9 3h6M10 3v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8',
+grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+lang:'M2 5h13M8 2v3M12 5Q10 14 3 17M5 9q2 4 6 6M12 22l5-13 5 13M14 17h6',
+world:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-8 10 0 20 8-10 0-20',
+shield:'M12 2L3 6v6q0 6 9 10 9-4 9-10V6zM8 12l3 3 5-6',
+pen:'M3 21l1-5L17 3q1-1 2 0l2 2q1 1 0 2L8 20zM15 5l4 4M13 21h8',
+chat:'M6 3h12q3 0 3 3v10q0 3-3 3H9l-6 3V6q0-3 3-3M7 9h10M7 13h6',
+box:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
+keys:'M2 5h20v14H2zM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8'}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+all('[data-i]').forEach(el=>el.outerHTML=icon(el.dataset.i))
+const names=new Intl.DisplayNames(['zh-CN'],{type:'language'})
+for(const code of ['ar',
+  'bg',
+  'bn',
+  'cs',
+  'da',
+  'de',
+  'el',
+  'en',
+  'es',
+  'fa',
+  'fi',
+  'fil',
+  'fr',
+  'he',
+  'hi',
+  'hr',
+  'hu',
+  'id',
+  'it',
+  'ja',
+  'ko',
+  'ms',
+  'nl',
+  'no',
+  'pl',
+  'pt',
+  'pt-BR',
+  'ro',
+  'ru',
+  'sk',
+  'sv',
+  'ta',
+  'th',
+  'tr',
+  'uk',
+  'ur',
+  'vi',
+  'zh-CN',
+  'zh-TW',
+
+]) $('#target').add(new Option(names.of(code),code,false,code==='en'))
+const groups=[
+ ['常规设置','grid',[0,1,2,3,4,5]],
+ ['语言与翻译','lang',[0,1,3]],
+ ['站点与权限','shield',[2]],
+ ['模型服务','box',[4]],
+ ['快捷键','keys',[5]],
+ ['实验性功能','lab',[6]]
+]
+groups.forEach(([title,key,visible],i)=>{
+ const b=document.createElement('button')
+ b.innerHTML=icon(key)+title
+ $('nav').append(b)
+ b.onclick=()=>{
+   all('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b))
+   $('h1').textContent=title
+
+   all('section').forEach((s,j)=>s.hidden=!visible.includes(j))
+   window.scrollTo(0,0)
+ }
+})
+$('nav button').click()
+const samples=["Let's catch up tomorrow!","Let's chat tomorrow!","Looking forward to talking tomorrow!","Same time tomorrow? 😉","Let’s continue our conversation tomorrow.","Let’s talk again tomorrow!"]
+;['自然','随意','友好','俏皮','专业','直译','自定义'].forEach((style,i)=>{
+ const b=document.createElement('button')
+ b.textContent=style
+ $('.styles').append(b)
+ b.onclick=()=>{
+   all('.styles button').forEach(x=>x.setAttribute('aria-pressed',x===b))
+   $('#custom').hidden=i!==6
+   $('.preview').hidden=i===6
+   $('#output').textContent=samples[i]||''
+   $('#saveStyle').previousElementSibling.hidden=i===6
+ }
+})
+$('.styles button').click()
+let timer
+function toast(msg){
+ clearTimeout(timer)
+ $('#toast').textContent=msg
+ timer=setTimeout(()=>$('#toast').textContent='',2200)
+}
+$('#context').onchange=e=>all('input[type=number],#limits').forEach(x=>x.disabled=!e.target.checked)
+$('form').onsubmit=e=>e.preventDefault()
+$('#limits').onclick=()=>{if($('form').reportValidity())toast('已保存限制（仅本次演示）')}
+$('#saveStyle').onclick=()=>{
+ const value=$('textarea').value.trim()
+ if(!$('#custom').hidden&&(!value||new TextEncoder().encode(value).length>1024))return toast('请输入 1 至 1,024 字节的说明')
+ toast('已保存风格（仅本次演示）')
+}
+const dialog=$('dialog')
+all('[data-demo]').forEach(b=>b.onclick=()=>{
+ $('dialog h2').textContent=b.textContent+' · 原型说明'
+ $('dialog p').textContent=b.dataset.demo
+ dialog.showModal()
+})
+$('dialog button').onclick=()=>dialog.close()
+$('#locale').onchange=e=>{e.target.selectedIndex=0;toast('此原型仅展示简体中文界面')}
+</script>
+</html>

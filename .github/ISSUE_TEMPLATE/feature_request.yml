@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest a change to the draft translation workflow.
+title: 'feature: '
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Do not include private chat messages, API keys, account names, or personal data.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What would you expect to happen?
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Affected surface
+      options:
+        - Discord server channel
+        - Instagram direct message
+        - Universal Mode
+        - Another website
+        - Settings or popup
+    validations:
+      required: true

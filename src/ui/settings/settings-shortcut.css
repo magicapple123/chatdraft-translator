@@ -1,0 +1,75 @@
+/* Shortcut rows and the page-shortcut management dialog. */
+
+/* Shortcuts and its real management dialog */
+.shortcut-help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  margin-top: 3px;
+}
+.shortcut-note {
+  margin-top: 0;
+}
+.shortcut-addresses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  margin-top: 0;
+  align-items: center;
+}
+.shortcut-addresses code {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #f2f5f9;
+  color: #40506a;
+  font:
+    12px Consolas,
+    'Cascadia Mono',
+    monospace;
+}
+.shortcut-settings > .row {
+  border-top: 1px solid #ebedf2;
+}
+.shortcut-chord {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.shortcut-chord > span[aria-hidden='true'] {
+  color: var(--muted);
+}
+.dialog-lead {
+  margin-top: 12px;
+}
+.page-shortcut-control {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.page-shortcut-control:first-of-type {
+  margin-top: 12px;
+}
+.page-shortcut-control h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.page-shortcut-value {
+  margin-top: 4px;
+  min-height: 22px;
+}
+.page-shortcut-control .provider-actions {
+  margin-top: 7px;
+}
+.page-shortcut-control .setting-note {
+  margin-top: 4px;
+}
+.settings-dialog .settings-alert {
+  margin: 14px 0 0;
+}
+.settings-dialog .provider-form {
+  margin-top: 8px;
+}

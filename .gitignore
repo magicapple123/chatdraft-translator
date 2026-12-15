@@ -1,0 +1,25 @@
+# Generated dependencies and extension output
+node_modules/
+.pnpm-store/
+.wxt/
+.output/
+coverage/
+
+# Browser verification
+playwright-report/
+test-results/
+playwright/.cache/
+.browser-profiles/
+
+# Local secrets and editor files
+.env
+.env.*
+!.env.example
+*.local
+*.log
+Thumbs.db
+.DS_Store
+
+# Local browser installer / setup downloads (not repository source)
+MSEDGE.PACKED.7Z
+SETUP.EX_

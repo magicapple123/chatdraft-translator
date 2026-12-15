@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Discord channel editor fixture</title>
+    <style>
+      [contenteditable] {
+        border: 1px solid #777;
+        min-height: 2em;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <input id="search" type="search" aria-label="Search the workspace" />
+    <main>
+      <ol id="transcript" role="list" data-list-id="chat-messages">
+        <li id="chat-messages-202-10"><div id="message-content-10">First message</div></li>
+        <li id="chat-messages-202-11"><div id="message-content-11">Exact quote</div></li>
+        <li id="chat-messages-202-12"><div id="message-content-12">Newest message</div></li>
+      </ol>
+      <form id="channel-form">
+        <div class="replyBar_fixture" aria-controls="message-content-11" hidden>
+          Reply preview controls
+        </div>
+        <div id="placeholder">Message test channel</div>
+        <div
+          id="composer"
+          data-slate-editor="true"
+          data-slate-node="value"
+          role="textbox"
+          aria-label="Channel draft"
+          aria-multiline="true"
+          contenteditable="true"
+        ></div>
+        <button type="submit">Send</button>
+      </form>
+    </main>
+    <aside><textarea id="nearby" aria-label="Unrelated draft">Nearby draft</textarea></aside>
+  </body>
+</html>

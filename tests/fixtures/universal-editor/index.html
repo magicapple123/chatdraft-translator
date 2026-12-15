@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Universal editor fixture</title>
+    <style>
+      [contenteditable] {
+        white-space: pre-wrap;
+        min-height: 1.25em;
+      }
+    </style>
+  </head>
+  <body>
+    <form id="message-form">
+      <input id="plain" value="Original text 🙂" />
+      <input id="search" type="search" value="Original search" />
+      <textarea id="notes">
+First line
+第二行</textarea>
+      <div id="plaintext" contenteditable="plaintext-only">Original plaintext</div>
+      <div id="rich" contenteditable="true"><strong>Formatted draft</strong></div>
+      <div id="controlled-mount"></div>
+      <input id="adjacent" value="Adjacent draft" />
+      <button type="submit">User submit</button>
+    </form>
+    <form id="account">
+      <input id="account-field" value="Synthetic credential identifier" />
+      <input id="masked" type="password" value="Synthetic password" />
+    </form>
+    <form id="purchase" action="/checkout/confirm"><button type="submit">Buy</button></form>
+    <input id="contact" form="purchase" value="Synthetic checkout value" />
+    <input id="auth-code" autocomplete="section-first one-time-code" value="000000" />
+    <input id="card" autocomplete="section-first cc-number" value="Synthetic card" />
+    <input id="recovery" name="recoveryCode" value="Synthetic recovery value" />
+    <input id="chinese-label" aria-label="验证码" value="000000" />
+    <input id="css-masked" value="Synthetic masked value" style="-webkit-text-security: disc" />
+    <input id="readonly" value="Read-only value" readonly />
+    <fieldset disabled><input id="disabled" value="Disabled value" /></fieldset>
+    <input id="hidden" value="Hidden value" hidden />
+    <div inert><input id="inert" value="Inert value" /></div>
+    <input id="email" type="email" value="user@example.test" />
+    <input id="site" type="url" value="https://example.test/path" />
+    <input id="phone" type="tel" value="+1 555 0100" />
+    <input id="unknown-type" type="custom-input" value="Unknown value" />
+    <div data-private><div id="private" contenteditable="plaintext-only">Private draft</div></div>
+  </body>
+</html>
