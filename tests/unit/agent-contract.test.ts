@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -48,13 +48,24 @@ async function minimalContractRoot(): Promise<string> {
     'verify:agent': 'node scripts/verify-agent.ts',
     'verify:scenarios': 'node scripts/verify-scenario-results.ts',
   });
+  const verifyNeedles = agentGates
+    .filter((gate) => gate.ci === 'verify')
+    .map((gate) => gate.ciNeedle);
+  const brandedNeedles = agentGates
+    .filter((gate) => gate.ci === 'branded')
+    .map((gate) => gate.ciNeedle);
+  const scenarioCommand =
+    'node scripts/verify-scenario-results.ts --results results.json --label fixture --out report.md';
   const ci = [
     'jobs:',
     '  verify:',
     '    steps:',
-    `      - run: ${agentGates.map((gate) => gate.ciNeedle).join(' && ')}`,
+    ...verifyNeedles.map((needle) => `      - run: ${needle}`),
+    `      - run: ${scenarioCommand}`,
     '  branded-installed:',
-    '    steps: []',
+    '    steps:',
+    ...brandedNeedles.map((needle) => `      - run: ${needle}`),
+    `      - run: ${scenarioCommand}`,
     '',
   ].join('\n');
   const scenario = {
@@ -154,6 +165,60 @@ describe('executable agent contract', () => {
     expect(unclassified.ok).toBe(false);
     expect(unclassified.findings.join('\n')).toContain(
       'Unclassified agent-facing document: docs/unclassified.md',
+    );
+  });
+
+  it('rejects a check script that is not registered as an agent gate', async () => {
+    const root = await minimalContractRoot();
+    const path = join(root, 'package.json');
+    const packageJson = JSON.parse(await readFile(path, 'utf8')) as {
+      version: string;
+      scripts: Record<string, string>;
+    };
+    packageJson.scripts['check:drift'] = 'echo drift';
+    await writeFile(path, JSON.stringify(packageJson), 'utf8');
+    const report = await checkAgentContract(root);
+    expect(report.ok).toBe(false);
+    expect(report.findings.join('\n')).toContain(
+      'Package check script is not registered as an agent gate: check:drift',
+    );
+  });
+
+  it('rejects a gate moved outside its declared CI job', async () => {
+    const root = await minimalContractRoot();
+    const path = join(root, '.github/workflows/ci.yml');
+    const workflow = await readFile(path, 'utf8');
+    const typecheckLine = '      - run: pnpm typecheck\n';
+    expect(workflow).toContain(typecheckLine);
+    const displaced = workflow
+      .replace(typecheckLine, '')
+      .replace(
+        '      - run: pnpm test:e2e:branded\n',
+        '      - run: pnpm test:e2e:branded\n      - run: pnpm typecheck\n',
+      );
+    await writeFile(path, displaced, 'utf8');
+    const report = await checkAgentContract(root);
+    expect(report.ok).toBe(false);
+    expect(report.findings.join('\n')).toContain(
+      "Gate types is not invoked in CI job verify: missing 'pnpm typecheck'",
+    );
+  });
+
+  it('rejects an E2E CI job without scenario result verification', async () => {
+    const root = await minimalContractRoot();
+    const path = join(root, '.github/workflows/ci.yml');
+    const workflow = await readFile(path, 'utf8');
+    const marker =
+      '      - run: node scripts/verify-scenario-results.ts --results results.json --label fixture --out report.md\n';
+    expect(workflow.split(marker)).toHaveLength(3);
+    await writeFile(path, workflow.replaceAll(marker, ''), 'utf8');
+    const report = await checkAgentContract(root);
+    expect(report.ok).toBe(false);
+    expect(report.findings.join('\n')).toContain(
+      'CI job verify must verify scenario results: missing node scripts/verify-scenario-results.ts',
+    );
+    expect(report.findings.join('\n')).toContain(
+      'CI job branded must verify scenario results: missing node scripts/verify-scenario-results.ts',
     );
   });
 });

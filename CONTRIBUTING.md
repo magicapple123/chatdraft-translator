@@ -36,6 +36,7 @@ Report vulnerabilities privately using the instructions in [SECURITY.md](SECURIT
 
 - Write issues, pull requests, commits, code identifiers and technical documentation in English.
 - Link behavior changes to a PRD requirement and a test case.
+- Keep automation current in the same pull request: update affected tests, `tests/scenario-manifest.json`, gate/CI wiring and context/evidence records. The [automation change map](docs/agent/CONTEXT.md#automation-stays-current) and [AGENTS.md](AGENTS.md) define the owner's rule; never present stale or skipped automation as verified.
 - Include exact commands and actual results. Report failures and checks that could not run.
 - Do not add dependencies, permissions, data retention, telemetry, website support or user-facing behavior outside the approved scope.
 - Keep files cohesive and preserve the one-way module boundaries, source sizes and evidence rules enforced by the gates listed in `agent:context`.

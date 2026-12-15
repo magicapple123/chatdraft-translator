@@ -20,6 +20,7 @@ ChatDraft Translator translates an unsent draft in the composer the user already
 ## Working rules
 
 - Before a change spanning three or more source files or roughly 200+ lines, write a file-level plan in the relevant `docs/development/` record and proceed within the owner's request. Stop for the owner on material changes to scope, architecture, public interfaces, permissions, privacy or dependencies.
+- **Keep automation in step (owner rule, 2026-12-16).** Automation is part of every change: when behavior, requirements, tests, commands, gates, workflow or browser setup changes, update the affected tests, scenario ledger, CI and context evidence in the same change. Never report done while required automation is stale, skipped or unverified. See the change map in [docs/agent/CONTEXT.md](docs/agent/CONTEXT.md#automation-stays-current).
 - Prefer executable enforcement: types, lints, scripts or tests. Record only the judgment and owner decisions that cannot be enforced. Evidence limits are part of the claim: keep fixture, branded-browser, live-site, live-Provider and hosted-CI evidence distinct.
 - Do not create a release, tag, store update, destructive Git operation or public privacy change without explicit owner authorization.
 

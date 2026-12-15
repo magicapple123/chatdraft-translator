@@ -6,7 +6,7 @@ Describe the change and link its approved requirement or task.
 
 - [ ] List the exact commands and results.
 - [ ] Distinguish fixture, browser, live-site and Provider evidence.
-- [ ] Add or update regression coverage for behavior changes.
+- [ ] Add or update regression coverage and all affected automation (scenario ledger, gate registry, CI job, context/evidence records) in the same change.
 - [ ] Update the task board and handoff when the work changes project status.
 
 ## Safety and scope

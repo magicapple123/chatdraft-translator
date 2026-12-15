@@ -61,3 +61,13 @@ The owner asked for two connected outcomes:
 - Full real-Chrome and real-Edge suite passes from extracted WXT archives; scenario report confirms every manifest scenario for both brands.
 - Hosted GitHub Actions run is green on the branch; logs/summary/artifact show counts and browser versions.
 - Agent context is self-serve and measurably smaller; audit report describes before/after and what remains prose-only.
+
+## Owner follow-up — automation-sync rule · 2026-12-16
+
+The owner asked that future AI-led updates keep the acceptance automation in step with the product rather than letting it lag. This is an owner decision because compliance for new behavior cannot be fully machine-proven; structural drift can be checked.
+
+| File | Change | Verification |
+| --- | --- | --- |
+| `AGENTS.md`, `docs/agent/CONTEXT.md`, `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md` | Add the standing rule and a concrete change-to-automation map; require same-change updates and explicit gap reporting. | Contract budget/link gates; review of the rule. |
+| `scripts/check-agent-contract.ts`, `tests/unit/agent-contract.test.ts` | Check each gate in its declared CI job, require `check:*` scripts in the gate registry, and require scenario verification in both E2E jobs; add negative fixtures. | `pnpm check:agent`, `pnpm test`, deliberate-drift tests. |
+| Audit, testing, changelog and state records | Measure the post-rule context size and record the new evidence and limits. | `pnpm check:docs`, `pnpm check:agent`. |

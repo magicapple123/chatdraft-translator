@@ -459,4 +459,11 @@ Next gate: update the Discord-only release listing/checklist/candidate statement
 | P9-01 | DONE | Added the `branded-installed` GitHub Actions job (ZIP build/extract, real Chrome and Edge installation, CDP extension install) and Chromium job JSON scenario proof; `tests/scenario-manifest.json` maps 155 titles / 25 scenarios to all 19 FR IDs plus NFR-001–003; `verify-scenario-results.ts` emits 25/25, 310/310 evidence for both projects. Added install smoke and auth-failure / too-long / Instagram-selection visible coverage. |
 | P9-02 | DONE | Replaced AGENTS mandatory reading with generated `pnpm agent:context`; added slim context map, release status, gate registry, import/docs/contract/size/scenario checks, tests, ADR-012 and audit report. Always-loaded context is 6,163 B / 1,365 tokens (from 303,856 B / 65,654 tokens); all 82 Markdown docs classified. |
 | P9-03 | DONE | Local gates: 234 unit / 85 integration / 310 Chromium E2E, both builds, 310 real Chrome+Edge E2E from extracted ZIPs, audit. Hosted CI run [49637480086](https://github.com/magicapple123/chatdraft-translator/actions/runs/49637480086) passed both jobs on commit f27bb47 (Verify extension 3m42s; Installed Chrome and Edge acceptance 3m03s), with 25/25 scenarios and 310/310 executions in each artifact (Chrome 159.0.8154.58; Edge 159.0.4402.55). |
+
 | P9-04 | WAITING | Edge certification outcome for 0.1.0 (up to 7 business days); after outcome decide merge and next version (likely 0.2.0), deploy policy, refresh listing/artifacts, resubmit. No release/store action while review is pending. |
+
+## Automation-sync owner rule · 2026-12-16
+
+| Task | Status | Evidence and next gate |
+| --- | --- | --- |
+| P9-05 | DONE | Recorded owner rule in `AGENTS.md`, change map in `docs/agent/CONTEXT.md`, and contributor/PR-template guidance: automation must be updated in the same change as affected behavior, tests, commands, gates, workflow or browser setup. Added job-scoped gate, `check:*` registry and both-job scenario-proof checks plus three deliberate-drift tests; 237 unit / 24 files; post-rule preload 6,603 B / 1,467 `cl100k_base` tokens. No production or release change. |

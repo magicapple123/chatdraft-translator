@@ -25,3 +25,7 @@ Status: Accepted · 2026-12-16 · branch `feature/cloud-acceptance-agent-audit`.
 ## Evidence
 
 See [the audit](../../development/AGENT_CONTEXT_AUDIT.md), [context model](../../agent/CONTEXT.md), and `scripts/check-agent-contract.ts`, `scripts/check-import-boundaries.ts`, `scripts/check-doc-links.ts`, `scripts/verify-scenario-results.ts` plus their unit tests.
+
+## Addendum — automation-sync owner rule · 2026-12-16
+
+The owner made keeping automation current a standing rule: behavior, test, command, gate, workflow or browser-setup changes update the affected coverage, scenario ledger, CI and context evidence in the same change. The rule is in `AGENTS.md`; the change map is in [CONTEXT.md](../../agent/CONTEXT.md#automation-stays-current). `check-agent-contract` now also requires each gate in its declared CI job, every `check:*` script in the gate registry and scenario verification in both E2E jobs, with deliberate-drift tests. Current preload after the rule is 6,603 B / 1,467 `cl100k_base` tokens. Whether new behavior has a meaningful assertion remains review judgment, not a machine-proven claim.

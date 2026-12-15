@@ -37,6 +37,15 @@ export interface ContractReport {
   };
 }
 
+function ciJob(workflow: string, jobName: string): string {
+  const lines = workflow.split(/\r?\n/u);
+  const start = lines.findIndex((line) => line === `  ${jobName}:`);
+  if (start < 0) return '';
+  const tail = lines.slice(start + 1);
+  const end = tail.findIndex((line) => /^ {0,2}\S/u.test(line));
+  return (end < 0 ? tail : tail.slice(0, end)).join('\n');
+}
+
 export async function checkAgentContract(root = process.cwd()): Promise<ContractReport> {
   const findings: string[] = [];
   const [map, release, packageJson, workflow, documents, generated] = await Promise.all([
@@ -51,6 +60,10 @@ export async function checkAgentContract(root = process.cwd()): Promise<Contract
   ]);
   const agentBytes = (await stat(join(root, 'AGENTS.md'))).size;
   const generatedBytes = Buffer.byteLength(generated);
+  const ciJobs = {
+    verify: ciJob(workflow, 'verify'),
+    branded: ciJob(workflow, 'branded-installed'),
+  };
 
   // 1. Every agent-facing Markdown file has one primary context class.
   const byClass: Record<string, string[]> = {};
@@ -122,17 +135,30 @@ export async function checkAgentContract(root = process.cwd()): Promise<Contract
     if (packageJson.scripts[gate.script] === undefined) {
       findings.push(`Gate ${gate.id} has no package script: ${gate.script}`);
     }
-    if (!workflow.includes(gate.ciNeedle)) {
-      findings.push(`Gate ${gate.id} is not invoked in CI: missing '${gate.ciNeedle}'`);
+    if (!ciJobs[gate.ci].includes(gate.ciNeedle)) {
+      findings.push(
+        `Gate ${gate.id} is not invoked in CI job ${gate.ci}: missing '${gate.ciNeedle}'`,
+      );
+    }
+  }
+  for (const script of Object.keys(packageJson.scripts)) {
+    if (script.startsWith('check:') && !scripts.has(script)) {
+      findings.push(`Package check script is not registered as an agent gate: ${script}`);
     }
   }
   for (const script of ['agent:context', 'verify:agent', 'verify:scenarios']) {
     if (packageJson.scripts[script] === undefined)
       findings.push(`Missing package script: ${script}`);
   }
-  if (!/^ {2}verify:$/mu.test(workflow)) findings.push('CI must contain the verify job.');
-  if (!/^ {2}branded-installed:$/mu.test(workflow))
-    findings.push('CI must contain the branded-installed job.');
+  if (!ciJobs.verify) findings.push('CI must contain the verify job.');
+  if (!ciJobs.branded) findings.push('CI must contain the branded-installed job.');
+  for (const [job, body] of Object.entries(ciJobs)) {
+    if (body && !body.includes('node scripts/verify-scenario-results.ts')) {
+      findings.push(
+        `CI job ${job} must verify scenario results: missing node scripts/verify-scenario-results.ts`,
+      );
+    }
+  }
 
   // 5. Scenario ledger is structurally valid; scenario-manifest.test proves full coverage.
   let scenarioCount = 0;
