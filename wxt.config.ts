@@ -7,7 +7,8 @@ export default defineConfig({
   publicDir: 'assets/brand/extension',
   manifest: {
     name: 'ChatDraft Translator',
-    description: 'Write naturally. Chat globally.',
+    description:
+      'AI draft translation in your chat composer. Use your own OpenAI-compatible provider, preview, replace, undo — you always send.',
     action: {
       default_icon: { 16: 'icon/16.png', 32: 'icon/32.png' },
     },

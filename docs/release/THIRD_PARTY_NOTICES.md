@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-This notice covers the ChatDraft Translator 0.0.1 development builds generated on December 14, 2026. The bundled production dependency graph was checked with `pnpm licenses list --prod --json`. The two WXT packages listed below are also included because application entrypoints import their runtime code. Build-only tools are not included in the extension archives.
+This notice covers the ChatDraft Translator 0.1.0 release candidate built on December 16, 2026. The bundled production dependency graph was checked with `pnpm licenses list --prod --json`. The two WXT packages listed below are also included because application entrypoints import their runtime code. Build-only tools are not included in the extension archives.
 
 ## Bundled packages
 
@@ -38,4 +38,4 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## Brand marks
 
-The Discord name and mark are used only to identify the supported site in Settings. Discord is a trademark of Discord Inc. The mark path used by the Supported sites component is based on the Simple Icons Discord glyph (Simple Icons is published under CC0 1.0).
+The Discord name and mark are used only to identify the supported site in Settings. Discord is a trademark of Discord Inc. The Instagram name and mark are used only to identify the supported site. Instagram is a trademark of Meta Platforms, Inc. The site marks are based on the Simple Icons Discord and Instagram glyphs; Simple Icons is published under CC0 1.0. The README uses local copies of those marks under assets/sites/.
