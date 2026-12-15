@@ -1,3 +1,5 @@
+> **Superseded.** The published policy is [docs/privacy-policy.md](../privacy-policy.md), live at https://magicapple123.github.io/chatdraft-translator/privacy-policy/. The text below is the pre-Instagram draft kept for history.
+
 # Privacy Policy Draft
 
 Status: Draft for publication review. A public URL, support contact and final review are required before store submission.

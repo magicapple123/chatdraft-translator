@@ -1,6 +1,6 @@
 # Agent Handoff
 
-Resume with the [GitHub publication handoff](#github-publication-and-ci--2026-12-16) and [current state](CURRENT_STATE.md#github-publication-and-ci--2026-12-16). The [strengthened translation styles handoff](#strengthened-translation-styles--2026-12-15) precedes it; The [Instagram direct messages handoff](#instagram-direct-messages-and-settings-v9--2026-12-15), [provider test latency](#provider-test-latency--2026-12-15), [repeated IME readiness](#repeated-ime-translation-readiness--2026-12-15) and [Settings prototype refactor](#settings-prototype-refactor--2026-12-15) precede it; the [selection hardening handoff](#selection-hardening-and-experimental-context--2026-12-15) remains the broader behavior baseline.
+Resume with the [Release 0.1.0 and Edge submission handoff](#release-010-and-edge-submission--2026-12-16) and [current state](CURRENT_STATE.md#release-010-and-edge-submission--2026-12-16). The [GitHub publication handoff](#github-publication-and-ci--2026-12-16) precedes it; The [strengthened translation styles handoff](#strengthened-translation-styles--2026-12-15) precedes it; The [Instagram direct messages handoff](#instagram-direct-messages-and-settings-v9--2026-12-15), [provider test latency](#provider-test-latency--2026-12-15), [repeated IME readiness](#repeated-ime-translation-readiness--2026-12-15) and [Settings prototype refactor](#settings-prototype-refactor--2026-12-15) precede it; the [selection hardening handoff](#selection-hardening-and-experimental-context--2026-12-15) remains the broader behavior baseline.
 
 2026-12-14 · Phase 0 · Codex
 
@@ -376,3 +376,11 @@ Owner review: eight `settings-*.html` design prototypes must stay local-only. Mo
 ### README site icons and About refresh · 2026-12-16
 
 Added local Discord and Instagram SVGs under assets/sites/ and an icon-labelled Supported sites table in both READMEs. GitHub About description rewritten to a generic, search-friendly AI translation browser extension blurb; 20 broader topics now exclude discord, instagram and any site name. No release. See GITHUB_PUBLICATION.md.
+
+## Release 0.1.0 and Edge submission · 2026-12-16
+
+- Version 0.1.0 built and submitted to Microsoft Edge Add-ons; status **In review** on 2026-12-16. Store ID `0RDCKDT841TD`, CRX ID `phlakhfebbbpabdefcpgeabmpfnbdeej`, Product ID `8ee69f3d-9d4a-4eb3-bcd2-4cf25fedc1a4`. Partner Center accepted the submission after all five steps became Completed.
+- Edge ZIP: 309,165 bytes, SHA-256 `bb24b3c59a059b006dda4b713c576800d89832d0d96569ea5a7f95821195837b`; Chrome ZIP: 309,165 bytes, SHA-256 `1ee84dfb3596450c54aefdbe7aefdd69a888fef35d47a08746f1fa80f2c6d1dc`. Git tag `v0.1.0` and the GitHub Release include both ZIPs and checksums. See [RELEASE_NOTES_0.1.0.md](../release/RELEASE_NOTES_0.1.0.md).
+- Privacy policy is live at https://magicapple123.github.io/chatdraft-translator/privacy-policy/ (GitHub Pages from main/docs). Support contact is 1540796514@qq.com. Store listing (description 3,005 chars, seven search terms, logo, 3 screenshots, small/large tiles) and submission details are in [STORE_LISTING_0.1.0.md](../release/STORE_LISTING_0.1.0.md) and [EDGE_SUBMISSION_0.1.0.md](../release/EDGE_SUBMISSION_0.1.0.md).
+- The temporary DeepSeek-compatible reviewer API key is only in the private Partner Center certification notes and nowhere in Git. Rotate it after the review.
+- Next: wait up to 7 business days for Edge certification. If approved, add the store listing link to README, GitHub About and release notes. If changes are requested, fix in a new version. Chrome Web Store remains a separate future task. No release/tag or store submission was made before this one.

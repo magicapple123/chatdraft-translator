@@ -1,3 +1,5 @@
+> **Historical local-review note.** The current release is [RELEASE_NOTES_0.1.0.md](RELEASE_NOTES_0.1.0.md).
+
 # ChatDraft Translator 0.0.1 · Local review
 
 > **Follow-up notice · 2026-12-15:** These review archives predate the owner-approved Selection translation, one-step invocation, selection-hardening and experimental-conversation-context changes. They are not built from the current source and their hashes below are not current candidate evidence. Rebuild and reissue the archives before sharing them.

@@ -309,3 +309,12 @@ The pinned toolchain passed 193 unit, 83 integration and 222 Playwright E2E case
 | Change | Reason and affected areas | Requirements / decisions | Owner approval |
 | --- | --- | --- | --- |
 | Added local Discord/Instagram SVGs to the Supported sites tables in both READMEs. Rewrote GitHub About to a generic AI-translation description and 20 broader topics without site names. | Owner request: make supported sites visually obvious and make About generic for discovery. | assets/sites/, README pair, repo metadata | Owner approved. |
+
+### Release 0.1.0 and Microsoft Edge Add-ons submission · 2026-12-16
+
+| Change | Reason and affected areas | Requirements / decisions | Owner approval |
+| --- | --- | --- | --- |
+| Bumped package/manifest to 0.1.0; manifest description set to a descriptive short line. | Prepare the first public release. | Release 0.1.0 | Owner approved version 0.1.0. |
+| Built Edge and Chrome ZIPs (309,165 bytes each); published GitHub Release v0.1.0 with checksums and release notes. | Public release distribution. | Release artifacts | Owner approved GitHub release. |
+| Enabled GitHub Pages; finalized bilingual privacy policy updated for Instagram and support contact; uploaded logo, 3 screenshots, small/large tiles and finalized listing to Partner Center. | Edge Add-ons submission. | Edge listing/privacy | Owner provided support email and reviewer API key. |
+| Submitted ChatDraft Translator 0.1.0 to Microsoft Edge Add-ons; status In review. | Store publication. | Edge submission | Owner instructed direct operation of the Partner Center form. Reviewer key only in private notes. |

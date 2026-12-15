@@ -7,12 +7,12 @@
     <a href="LICENSE"><img src="https://img.shields.io/github/license/magicapple123/chatdraft-translator.svg" alt="License: Apache-2.0" /></a>
   </p>
   <p><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a></p>
-  <p>开发预览版 · Chrome 与 Microsoft Edge · Manifest V3 · Apache-2.0</p>
+  <p>0.1.0 版 · Chrome 与 Microsoft Edge · Manifest V3 · Apache-2.0</p>
 </div>
 
 ChatDraft Translator 可以直接翻译你正在使用的聊天输入框里的草稿。你先检查译文，再决定是否替换，最后由你自己发送。
 
-> **开发预览版。** 0.0.1 尚未发布到 Chrome Web Store 或 Microsoft Edge 加载项，仓库中也还没有正式版本。公开仓库用于审阅和开发。
+> **0.1.0 版已提交 Microsoft Edge 加载项审核**（2026 年 12 月 16 日）；对应的 [GitHub Release v0.1.0](https://github.com/magicapple123/chatdraft-translator/releases/tag/v0.1.0) 已经可用。Chrome Web Store 将在后续步骤提交。
 
 ## 功能
 
@@ -28,24 +28,26 @@ ChatDraft Translator 可以直接翻译你正在使用的聊天输入框里的�
 
 当前提供专用适配的站点：
 
-| 站点                                                                                                    | 当前预览支持范围                                                                                                                         |
+| 站点                                                                                                    | 0.1.0 支持范围                                                                                                                           |
 | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | <img src="assets/sites/discord.svg" width="24" height="24" alt="Discord 图标" /> **Discord 服务器频道** | 专用适配。支持整段或划词翻译，并可选择开启实验性的对话上下文。                                                                           |
 | <img src="assets/sites/instagram.svg" width="24" height="24" alt="Instagram 图标" /> **Instagram 私信** | 专用适配（首版）。仅匹配 `/direct/t/<数字 ID>/` 私信线程。仅支持单段纯文本的整段草稿；不读取聊天记录，不附带对话上下文，不支持划词翻译。 |
 
 通用模式是面向其他网站的独立可选路径，只处理符合条件且聚焦的输入框，并排除敏感输入框。
 
-Discord 私信与线程、Instagram 收件箱/帖子/评论，以及 Telegram Web、Reddit、X、WhatsApp Web 的专用适配不在本次预览范围内。
+Discord 私信与线程、Instagram 收件箱/帖子/评论，以及 Telegram Web、Reddit、X、WhatsApp Web 的专用适配不在 0.1.0 范围内。
 
-站点与权限均为明确的可选授权：请求访问时只申请对应站点或翻译服务的精确来源权限。数据边界见[隐私规范](docs/security/PRIVACY.md)。
+站点与权限均为明确的可选授权：请求访问时只申请对应站点或翻译服务的精确来源权限。数据边界见[公开隐私政策](https://magicapple123.github.io/chatdraft-translator/privacy-policy/) 和[隐私规范](docs/security/PRIVACY.md)。
 
 ## 隐私与控制
 
-只有你主动触发翻译后，扩展才会处理草稿；开启划词翻译时，只有选中的子串会发给服务。对话上下文是默认关闭的实验性功能，开启后只适用于 Discord 服务器频道翻译。Instagram 私信翻译从不读取消息列表，也不发送对话上下文。设置保存在扩展本地；数据如何处理还取决于你选择的翻译服务。详见[隐私规范](docs/security/PRIVACY.md)。
+只有你主动触发翻译后，扩展才会处理草稿；开启划词翻译时，只有选中的子串会发给服务。对话上下文是默认关闭的实验性功能，开启后只适用于 Discord 服务器频道翻译。Instagram 私信翻译从不读取消息列表，也不发送对话上下文。设置保存在扩展本地；数据如何处理还取决于你选择的翻译服务。详见[公开隐私政策](https://magicapple123.github.io/chatdraft-translator/privacy-policy/) 和[隐私规范](docs/security/PRIVACY.md)。
 
-## 试用开发版
+## 安装 0.1.0
 
-使用 Node.js 24.24.0 和 pnpm 12.29.0。
+可以直接从 [GitHub Release v0.1.0](https://github.com/magicapple123/chatdraft-translator/releases/tag/v0.1.0) 下载安装包：下载 `chatdraft-translator-0.1.0-edge.zip`（或 `chatdraft-translator-0.1.0-chrome.zip`），按 Release 说明校验 SHA-256，解压后把文件夹作为“已解压的扩展”加载到浏览器。Microsoft Edge 加载项正在审核中，过审后这里会补上商店链接。
+
+从源码构建请使用 Node.js 24.24.0 和 pnpm 12.29.0。
 
 ```sh
 pnpm install --frozen-lockfile
@@ -54,7 +56,7 @@ pnpm build:chrome
 pnpm build:edge
 ```
 
-在浏览器扩展管理页开启开发者模式，Chrome 加载 `.output/chrome-mv3`，Edge 加载 `.output/edge-mv3`。进入设置选择目标语言，保存并测试翻译服务，再启用 Discord 访问或 Instagram 访问。聚焦频道输入框或 Instagram 私信输入框后即可触发翻译。商店版本尚未开放。
+在浏览器扩展管理页开启开发者模式，Chrome 加载 `.output/chrome-mv3`，Edge 加载 `.output/edge-mv3`。进入设置选择目标语言，保存并测试翻译服务，再启用 Discord 访问或 Instagram 访问。聚焦频道输入框或 Instagram 私信输入框后即可触发翻译。Microsoft Edge 加载项正在审核中；本次尚未提交 Chrome Web Store。
 
 ## 开发
 

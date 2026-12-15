@@ -1,0 +1,2 @@
+1ee84dfb3596450c54aefdbe7aefdd69a888fef35d47a08746f1fa80f2c6d1dc  chatdraft-translator-0.1.0-chrome.zip
+bb24b3c59a059b006dda4b713c576800d89832d0d96569ea5a7f95821195837b  chatdraft-translator-0.1.0-edge.zip

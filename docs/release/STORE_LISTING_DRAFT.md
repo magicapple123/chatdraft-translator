@@ -1,3 +1,5 @@
+> **Superseded for 0.1.0.** The submitted listing is [STORE_LISTING_0.1.0.md](STORE_LISTING_0.1.0.md). The pre-Instagram text below is kept for history and must not be submitted.
+
 # Store Listing Draft
 
 Status: Draft for owner review. Do not submit. This draft predates the owner's 2026-12-15 Instagram direct-message addendum; its Discord-only scope, copy and permissions descriptions must be updated before use as current candidate listing text. Follow-up branded and live acceptance remains pending; use the current compatibility and release records, not earlier closeout snapshots.

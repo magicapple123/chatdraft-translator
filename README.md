@@ -7,12 +7,12 @@
     <a href="LICENSE"><img src="https://img.shields.io/github/license/magicapple123/chatdraft-translator.svg" alt="License: Apache-2.0" /></a>
   </p>
   <p><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a></p>
-  <p>Development preview · Chrome and Microsoft Edge · Manifest V3 · Apache-2.0</p>
+  <p>Version 0.1.0 · Chrome and Microsoft Edge · Manifest V3 · Apache-2.0</p>
 </div>
 
 ChatDraft Translator translates an unsent draft inside the chat composer you already use. Review the proposed translation, decide whether to replace your draft, then send it yourself.
 
-> **Development preview.** Version 0.0.1 is not published on the Chrome Web Store or Microsoft Edge Add-ons, and no release has been published. The repository is public for review and development.
+> **Version 0.1.0 is in review for Microsoft Edge Add-ons** (submitted December 16, 2026). A matching [GitHub Release v0.1.0](https://github.com/magicapple123/chatdraft-translator/releases/tag/v0.1.0) is available now. Chrome Web Store submission is planned for a later step.
 
 ## Features
 
@@ -26,26 +26,28 @@ ChatDraft Translator translates an unsent draft inside the chat composer you alr
 
 ## Supported sites
 
-Dedicated site adapters in this preview:
+Dedicated site adapters in version 0.1.0:
 
-| Site                                                                                                               | Scope in this preview                                                                                                                                                                                 |
+| Site                                                                                                               | Scope in 0.1.0                                                                                                                                                                                        |
 | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | <img src="assets/sites/discord.svg" width="24" height="24" alt="Discord logo" /> **Discord server channels**       | Dedicated adapter. Whole-draft or selected-text translation with optional experimental conversation context.                                                                                          |
 | <img src="assets/sites/instagram.svg" width="24" height="24" alt="Instagram logo" /> **Instagram direct messages** | Dedicated adapter (v1). Exact `/direct/t/<numeric-id>/` thread routes only. Whole single-paragraph plain-text drafts only; no transcript reads, no conversation context and no selection translation. |
 
 Universal Mode is a separate opt-in path for eligible focused fields on other websites; it is draft-only and excludes sensitive fields.
 
-Discord direct messages and threads, Instagram inbox/feed/comments, and dedicated Telegram Web, Reddit, X or WhatsApp Web integrations are not part of this preview.
+Discord direct messages and threads, Instagram inbox/feed/comments, and dedicated Telegram Web, Reddit, X or WhatsApp Web integrations are not part of 0.1.0.
 
 [Sites & permissions](docs/design/INTERACTION_SPEC.md) are explicit opt-ins. Requesting access asks only for the exact site origin or Provider host involved. See [Privacy and control](docs/security/PRIVACY.md) for the data boundary.
 
 ## Privacy and control
 
-Translation starts only when you choose Translate. The draft, or your selected substring in Selection translation, and the necessary context go to the Provider you configured. Conversation context is experimental and off by default; when enabled, it applies to Discord server-channel translation only. Instagram DM translation never reads the message list or sends conversation context. Local settings are stored in the extension. The Provider’s data practices apply. Read the [privacy specification](docs/security/PRIVACY.md).
+Translation starts only when you choose Translate. The draft, or your selected substring in Selection translation, and the necessary context go to the Provider you configured. Conversation context is experimental and off by default; when enabled, it applies to Discord server-channel translation only. Instagram DM translation never reads the message list or sends conversation context. Local settings are stored in the extension. The Provider’s data practices apply. Read the [public privacy policy](https://magicapple123.github.io/chatdraft-translator/privacy-policy/) and the [privacy specification](docs/security/PRIVACY.md).
 
-## Try a development build
+## Install 0.1.0
 
-Use Node.js 24.24.0 and pnpm 12.29.0.
+You can install the release build from the [GitHub Release v0.1.0](https://github.com/magicapple123/chatdraft-translator/releases/tag/v0.1.0). Download `chatdraft-translator-0.1.0-edge.zip` (or `chatdraft-translator-0.1.0-chrome.zip`), verify its SHA-256 against the release notes, unzip it, then load the unzipped folder as an unpacked extension in your browser. The Microsoft Edge Add-ons listing is in review; its link will be added here after approval.
+
+To build from source, use Node.js 24.24.0 and pnpm 12.29.0.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -54,7 +56,7 @@ pnpm build:chrome
 pnpm build:edge
 ```
 
-In the browser extension management page, enable Developer mode and load `.output/chrome-mv3` in Chrome or `.output/edge-mv3` in Edge. In Settings, choose a target language, save and test your Provider, then enable Discord access or Instagram access. Focus the channel composer or Instagram DM composer and use Translate. Store installation is not available yet.
+In the browser extension management page, enable Developer mode and load `.output/chrome-mv3` in Chrome or `.output/edge-mv3` in Edge. In Settings, choose a target language, save and test your Provider, then enable Discord access or Instagram access. Focus the channel composer or Instagram DM composer and use Translate. Microsoft Edge Add-ons review is in progress; the Chrome Web Store listing is not submitted in this release.
 
 ## Development
 
