@@ -51,7 +51,7 @@ Everything in the four append-only state ledgers (CURRENT_STATE, HANDOFF, TASK_B
 | `pnpm test` | PASS — 234 unit tests / 24 files, including contract, closure, docs, import, scenario and size proofs. |
 | Negative fixtures | Doc links (9 tests), import boundaries (8), scenario results (4), scenario manifest (2), source-size thresholds (3) all fail on deliberate violations. |
 | Scenario evidence | Chromium harness 310/310 executions; installed Chrome + Edge from ZIP-extracted packages 310/310; `verify:scenarios` emits 25/25 scenario rows for both projects. |
-| Hosted CI | Pending branch push and manual workflow dispatch; both `verify` and `branded-installed` jobs must be green before handoff. |
+| Hosted CI | PASS — run [49637480086](https://github.com/magicapple123/chatdraft-translator/actions/runs/49637480086), commit f27bb47: both jobs green, 25/25 scenarios and 310/310 executions per artifact. An earlier attempt on 4385470 had one transient Chromium dialog timeout; same-commit rerun passed and f27bb47 hardened the provider-form wait. |
 
 ## Limits and what is not claimed
 

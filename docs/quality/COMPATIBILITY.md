@@ -229,7 +229,7 @@ The branch adds a GitHub-hosted installed-browser suite. It builds the WZIP arch
 | --- | --- |
 | Local installed-browser run · 2026-12-16 | Chrome 159.0.8154.59 and Edge 159.0.4402.55; 310/310 executions, 25/25 scenarios; browser annotations in the report distinguish chrome-mv3 (Chrome/159.0.8154.59) from edge-mv3 (Edg/159.0.4402.55). |
 | Local bundled-Chromium run · 2026-12-16 | 310/310 executions, 25/25 scenarios; both build targets reported Chrome/160.0.8195.19. |
-| Hosted CI | Hosted CI evidence pending branch push and manual workflow dispatch. |
+| Hosted CI | PASS — run [49637480086](https://github.com/magicapple123/chatdraft-translator/actions/runs/49637480086), commit f27bb47: `verify` 3m42s and `branded-installed` 3m03s; both artifacts 25/25 scenarios, 310/310 executions. |
 | Coverage boundary | Real branded binaries and extracted release packages, but synthetic fixture pages, a loopback Provider and fixture grant/command hooks. Native permission prompts, real Commands keystrokes, live signed-in sites, external Providers and store installation are not covered by the cloud suite. |
 
 These are installed-package and visible-flow results, not new live-site acceptance. Earlier branded/live observations remain dated evidence in this record.
