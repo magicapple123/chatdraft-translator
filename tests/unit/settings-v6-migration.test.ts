@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { readSettingsRecord, validateSettingsRecord } from '../../src/settings/settings-record';
+import { readSettingsRecord } from '../../src/settings/settings-migrations';
+import { validateSettingsRecord } from '../../src/settings/settings-record';
 import { preferencesPatchSchema } from '../../src/settings/translation-preferences';
 
 const providerId = 'c77a4e3b-864a-44dd-b7de-90765b513a11';
@@ -31,22 +32,33 @@ const versionFiveRecord = {
   providerDisclosures: { [providerId]: 'http://127.0.0.1:12345/v1/chat/completions' },
 };
 
+function expectMigratedCustom(record: Awaited<ReturnType<typeof readSettingsRecord>>) {
+  if (record.state !== 'ready') throw new Error('Expected a migrated configuration.');
+  const { styleId, customStyles } = record.record.preferences;
+  expect(customStyles).toEqual([{ id: styleId, name: null, guidance: 'Keep the reply brief.' }]);
+  return { record: record.record, styleId, customStyles };
+}
+
 describe('settings schema migrations after version 5', () => {
-  it('adds unset page shortcuts, selection translation and experimental context while preserving existing configuration and credentials', () => {
+  it('migrates v5 to v10 without page shortcuts while preserving configuration and credentials', () => {
     const original = structuredClone(versionFiveRecord);
-    expect(readSettingsRecord(original)).toEqual({
-      state: 'ready',
-      record: {
-        ...versionFiveRecord,
-        schemaVersion: 9,
-        preferences: {
-          ...versionFiveRecord.preferences,
-          translatePageShortcut: null,
-          undoPageShortcut: null,
-          selectionTranslation: false,
-          experimentalContextEnabled: false,
-          instagramEnabled: false,
-        },
+    const migrated = readSettingsRecord(original);
+    const { record, styleId, customStyles } = expectMigratedCustom(migrated);
+    expect(record).toEqual({
+      ...versionFiveRecord,
+      schemaVersion: 10,
+      preferences: {
+        uiLocale: 'zh-CN',
+        universalMode: true,
+        discordEnabled: true,
+        instagramEnabled: false,
+        targetLanguage: 'ja',
+        mode: 'preview-before-replace',
+        styleId,
+        customStyles,
+        contextLimits: { messageCount: 4, estimatedTokens: 700 },
+        selectionTranslation: false,
+        experimentalContextEnabled: false,
       },
     });
     expect(original).toEqual(versionFiveRecord);
@@ -56,26 +68,18 @@ describe('settings schema migrations after version 5', () => {
       schemaVersion: 6,
       preferences: {
         ...versionFiveRecord.preferences,
-        translatePageShortcut: null,
-        undoPageShortcut: null,
+        translatePageShortcut: 'Ctrl+Alt+Shift+KeyT',
+        undoPageShortcut: 'Ctrl+Alt+Shift+KeyU',
       },
     };
-    expect(readSettingsRecord(versionSixRecord)).toEqual({
-      state: 'ready',
-      record: {
-        ...versionSixRecord,
-        schemaVersion: 9,
-        preferences: {
-          ...versionSixRecord.preferences,
-          selectionTranslation: false,
-          experimentalContextEnabled: false,
-          instagramEnabled: false,
-        },
-      },
-    });
+    const migratedSix = readSettingsRecord(versionSixRecord);
+    const six = expectMigratedCustom(migratedSix);
+    expect(six.record.preferences).not.toHaveProperty('translatePageShortcut');
+    expect(six.record.preferences).not.toHaveProperty('undoPageShortcut');
+    expect(six.record.preferences).not.toHaveProperty('customGuidance');
   });
 
-  it('migrates v7 to v9 with experimental context off and Instagram off while preserving the selection choice', () => {
+  it('migrates v7 and v8 while preserving the selection choice and dropping shortcut fields', () => {
     const versionSevenRecord = {
       ...versionFiveRecord,
       schemaVersion: 7,
@@ -86,61 +90,72 @@ describe('settings schema migrations after version 5', () => {
         selectionTranslation: true,
       },
     };
-    expect(readSettingsRecord(versionSevenRecord)).toEqual({
-      state: 'ready',
-      record: {
-        ...versionSevenRecord,
-        schemaVersion: 9,
-        preferences: {
-          ...versionSevenRecord.preferences,
-          instagramEnabled: false,
-          experimentalContextEnabled: false,
-        },
-      },
+    const seven = expectMigratedCustom(readSettingsRecord(versionSevenRecord));
+    expect(seven.record.preferences).toMatchObject({
+      selectionTranslation: true,
+      experimentalContextEnabled: false,
+      instagramEnabled: false,
     });
-  });
 
-  it('migrates v8 without enabling Instagram and rejects a v9 record missing its flag', () => {
-    const migrated = readSettingsRecord(versionFiveRecord);
-    if (migrated.state !== 'ready') throw new Error('Expected a migrated configuration.');
-    const oldPreferences = Object.fromEntries(
-      Object.entries(migrated.record.preferences).filter(([key]) => key !== 'instagramEnabled'),
-    );
     const versionEightRecord = {
-      ...migrated.record,
+      ...versionFiveRecord,
       schemaVersion: 8,
-      preferences: oldPreferences,
-    };
-    expect(readSettingsRecord(versionEightRecord)).toEqual({
-      state: 'ready',
-      record: {
-        ...versionEightRecord,
-        schemaVersion: 9,
-        preferences: { ...oldPreferences, instagramEnabled: false },
+      preferences: {
+        ...versionFiveRecord.preferences,
+        translatePageShortcut: null,
+        undoPageShortcut: null,
+        selectionTranslation: false,
+        experimentalContextEnabled: true,
       },
+    };
+    const eight = expectMigratedCustom(readSettingsRecord(versionEightRecord));
+    expect(eight.record.preferences).toMatchObject({
+      experimentalContextEnabled: true,
+      instagramEnabled: false,
     });
-    expect(validateSettingsRecord(migrated.record).state).toBe('ready');
-    expect(
-      validateSettingsRecord({
-        ...migrated.record,
-        preferences: Object.fromEntries(
-          Object.entries(migrated.record.preferences).filter(([key]) => key !== 'instagramEnabled'),
-        ),
-      }).state,
-    ).toBe('error');
   });
 
-  it('keeps malformed future or duplicate shortcut configurations closed', () => {
+  it('migrates v9 records and rejects residual v9 fields in v10', () => {
+    const versionNineRecord = {
+      ...versionFiveRecord,
+      schemaVersion: 9,
+      preferences: {
+        ...versionFiveRecord.preferences,
+        translatePageShortcut: 'Ctrl+Alt+Shift+KeyT',
+        undoPageShortcut: null,
+        selectionTranslation: true,
+        experimentalContextEnabled: true,
+        instagramEnabled: true,
+      },
+    };
+    const nine = expectMigratedCustom(readSettingsRecord(versionNineRecord));
+    expect(nine.record.preferences).toMatchObject({
+      selectionTranslation: true,
+      experimentalContextEnabled: true,
+      instagramEnabled: true,
+    });
+    expect(validateSettingsRecord(versionNineRecord).state).toBe('error');
+    expect(validateSettingsRecord(nine.record).state).toBe('ready');
+  });
+
+  it('keeps malformed future or residual v10 fields closed', () => {
     const migrated = readSettingsRecord(versionFiveRecord);
     if (migrated.state !== 'ready') throw new Error('Expected a migrated configuration.');
-
-    expect(readSettingsRecord({ ...migrated.record, schemaVersion: 10 }).state).toBe('error');
-    expect(
-      validateSettingsRecord({
-        ...migrated.record,
-        preferences: { ...migrated.record.preferences, experimentalContextEnabled: 'yes' },
-      }).state,
-    ).toBe('error');
+    expect(readSettingsRecord({ ...migrated.record, schemaVersion: 11 }).state).toBe('error');
+    expect(readSettingsRecord({ ...migrated.record, schemaVersion: 9 }).state).toBe('error');
+    for (const [key, value] of [
+      ['experimentalContextEnabled', 'yes'],
+      ['translatePageShortcut', null],
+      ['undoPageShortcut', null],
+      ['customGuidance', null],
+    ] as const) {
+      expect(
+        validateSettingsRecord({
+          ...migrated.record,
+          preferences: { ...migrated.record.preferences, [key]: value },
+        }).state,
+      ).toBe('error');
+    }
     expect(
       validateSettingsRecord({
         ...migrated.record,
@@ -151,21 +166,13 @@ describe('settings schema migrations after version 5', () => {
         ),
       }).state,
     ).toBe('error');
-    expect(
-      validateSettingsRecord({
-        ...migrated.record,
-        preferences: {
-          ...migrated.record.preferences,
-          translatePageShortcut: 'Ctrl+Alt+Shift+KeyT',
-          undoPageShortcut: 'Ctrl+Alt+Shift+KeyT',
-        },
-      }).state,
-    ).toBe('error');
-    expect(
-      preferencesPatchSchema.safeParse({
-        translatePageShortcut: 'Ctrl+Alt+Shift+KeyT',
-        undoPageShortcut: 'Ctrl+Alt+Shift+KeyT',
-      }).success,
-    ).toBe(false);
+    expect(preferencesPatchSchema.safeParse({ customGuidance: 'x' }).success).toBe(false);
+    for (const patch of [
+      { translatePageShortcut: null },
+      { undoPageShortcut: null },
+      { translatePageShortcut: 'Ctrl+Alt+Shift+KeyT' },
+    ]) {
+      expect(preferencesPatchSchema.safeParse(patch).success).toBe(false);
+    }
   });
 });

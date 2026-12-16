@@ -1,25 +1,92 @@
-/* Shortcut rows and the page-shortcut management dialog. */
-
-/* Shortcuts and its real management dialog */
-.shortcut-help {
+/* Browser shortcut settings. */
+.shortcut-browser-description {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+.shortcut-browser-list {
+  display: grid;
+  gap: 8px;
+}
+.shortcut-row {
+  border: 1px solid #e3e8ef;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #fff;
+}
+.shortcut-row-main {
   display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+.shortcut-label {
+  flex: 1;
+  font-weight: 600;
+  color: #1d2738;
+}
+.shortcut-chord {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
   flex-wrap: wrap;
+}
+.shortcut-chord > span[aria-hidden='true'] {
+  color: var(--muted);
+}
+.shortcut-unassigned {
+  color: var(--muted);
+  font-size: 13px;
+}
+.shortcut-test-button {
+  min-width: 56px;
+}
+.shortcut-hint {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #6b778c;
+}
+.shortcut-test-waiting {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 20px;
-  margin-top: 3px;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #eef4ff;
+  color: #1e3a8a;
+  font-size: 13px;
+}
+.shortcut-test-result {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #11623b;
+}
+.shortcut-test-error {
+  color: #a12622;
+}
+.shortcut-browser-help {
+  margin-top: 10px;
+  display: grid;
+  gap: 8px;
 }
 .shortcut-note {
-  margin-top: 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
-.shortcut-addresses {
+.shortcut-open-button {
+  justify-self: start;
+}
+.shortcut-address-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 5px 8px;
-  margin-top: 0;
   align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
-.shortcut-addresses code {
+.shortcut-address-row code {
   padding: 1px 5px;
   border-radius: 3px;
   background: #f2f5f9;
@@ -29,43 +96,25 @@
     'Cascadia Mono',
     monospace;
 }
-.shortcut-settings > .row {
-  border-top: 1px solid #ebedf2;
+.shortcut-address-list {
+  display: grid;
+  gap: 6px;
 }
-.shortcut-chord {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 5px;
-  flex-wrap: wrap;
+.shortcut-open-error,
+.shortcut-copy-error {
+  margin: 0;
+  font-size: 12px;
+  color: #a12622;
 }
-.shortcut-chord > span[aria-hidden='true'] {
-  color: var(--muted);
+.shortcut-copy-status {
+  font-size: 12px;
+  color: #11623b;
+}
+.shortcut-copy-status:empty {
+  display: none;
 }
 .dialog-lead {
   margin-top: 12px;
-}
-.page-shortcut-control {
-  padding: 14px 0;
-  border-top: 1px solid var(--line);
-}
-.page-shortcut-control:first-of-type {
-  margin-top: 12px;
-}
-.page-shortcut-control h3 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-}
-.page-shortcut-value {
-  margin-top: 4px;
-  min-height: 22px;
-}
-.page-shortcut-control .provider-actions {
-  margin-top: 7px;
-}
-.page-shortcut-control .setting-note {
-  margin-top: 4px;
 }
 .settings-dialog .settings-alert {
   margin: 14px 0 0;

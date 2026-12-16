@@ -1,3 +1,5 @@
+import { shortcutMessages } from './en-shortcut';
+
 export const en = {
   productName: 'ChatDraft Translator',
   settingsTitle: 'Settings',
@@ -26,28 +28,8 @@ export const en = {
   setupReviewProvider: 'Review the access status of your default Provider.',
   setupGoToDestination: 'Go to receiving address',
   shortcutsHeading: 'Keyboard shortcuts',
-  shortcutTranslate: 'Translate draft',
-  shortcutUnassigned: 'Unassigned',
-  shortcutUnavailable: 'Browser shortcuts are unavailable. Check your browser settings.',
-  shortcutLoading: 'Checking assigned shortcuts…',
-  shortcutManagement: 'Change these in your browser’s extension shortcuts.',
-  pageShortcutHeading: 'Page shortcuts',
-  pageShortcutTranslate: 'Translate in a focused editor',
-  pageShortcutUndo: 'Undo in a focused editor',
-  pageShortcutSet: 'Set shortcut',
-  pageShortcutClear: 'Clear',
-  pageShortcutCapturePrompt: 'Press Ctrl + Alt + Shift and one letter. Press Escape to cancel.',
-  pageShortcutCaptureInvalid: 'Use Ctrl + Alt + Shift and one letter.',
-  pageShortcutDuplicate: 'Choose a different shortcut for Translate and Undo.',
-  pageShortcutTest: 'Test shortcut',
-  pageShortcutTestPrompt: 'Press the displayed chord to check that this setting recognizes it.',
-  pageShortcutTestSuccess: 'Shortcut recognized.',
-  pageShortcutTestTimeout:
-    'No key event arrived. The browser or operating system may be using this chord.',
-  pageShortcutManagement:
-    'When Universal Mode or an enabled site allows translation, page shortcuts stay active in an eligible editor for two minutes after you invoke Translate in that tab. Browser commands remain managed by Chrome or Edge.',
-  pageShortcutConflict:
-    'The extension cannot detect conflicts with website, browser, or system shortcuts.',
+  ...shortcutMessages,
+
   translationHeading: 'Translation',
   targetLanguage: 'Target language',
   chooseTargetLanguage: 'Choose a language',
@@ -98,8 +80,6 @@ export const en = {
   contextHeading: 'Conversation context',
   experimentalBadge: 'Experimental',
   experimentalContextToggle: 'Use conversation context',
-  experimentalContextDescription:
-    'When translating a whole draft in Discord server channels or Instagram direct messages, send recent messages from this conversation to your selected service.',
   universalMode: 'Universal Mode',
   universalDescription: 'Invoke the extension in supported fields on other websites.',
   selectionTranslation: 'Translate selection',
@@ -147,6 +127,33 @@ export const en = {
   providerModel: 'Model',
   providerKey: 'API key',
   providerKeepKey: 'Leave blank to keep the current key.',
+  providerNamePlaceholder: 'e.g. DeepSeek',
+  providerBaseUrlPlaceholder: 'https://api.deepseek.com/v1',
+  providerModelPlaceholder: 'e.g. deepseek-chat',
+  providerKeyPlaceholder: 'Paste your API key. It stays on this device.',
+  providerKeyKeepPlaceholder: 'Leave blank to keep the current key',
+  providerFetchModels: 'Fetch models',
+  providerFetchingModels: 'Fetching models…',
+  providerModelSelectAria: 'Choose from fetched models',
+  providerManualModel: 'Enter manually',
+  providerModelFetchSuccess: 'Fetched {count} models. Choose one or enter manually.',
+  providerModelFetchInvalidUrl: 'Enter a valid API base URL before fetching models.',
+  providerModelFetchMissingKey: 'Enter an API key before fetching models.',
+  providerModelFetchPermissionDenied:
+    'Browser access to this host was declined, so models were not fetched. Enter the model manually.',
+  providerModelFetchPermissionFailed:
+    'Could not check browser access for this host, so models were not fetched. Enter the model manually.',
+  providerModelFetchAccess:
+    'The service denied access to the model list. Enter the model manually.',
+  providerModelFetchAuthentication: 'The service rejected the API key. Enter the model manually.',
+  providerModelFetchRateLimit: 'The service is limiting requests. Enter the model manually.',
+  providerModelFetchTimeout: 'Fetching models timed out. Enter the model manually.',
+  providerModelFetchNetwork: 'Could not reach the service. Enter the model manually.',
+  providerModelFetchService:
+    'The service returned an invalid or incomplete model list. Enter the model manually.',
+  providerModelFetchUnsupported:
+    'This service does not support model discovery. Enter the model manually.',
+  providerModelFetchCancelled: 'Model list request cancelled.',
   providerKeySaved: 'API key saved',
   providerDestination: 'Destination',
   providerDisclosure:
@@ -207,7 +214,7 @@ export const en = {
   discardChanges: 'Discard changes',
   contextIncludeMessages: 'Include recent messages',
   contextDescription:
-    'When translating a whole draft in Discord server channels or Instagram direct messages, send recent messages from this conversation to your selected service.',
+    'When translating a whole draft, send recent messages from this conversation to your selected service.',
   contextStatusSitesOff:
     'Discord and Instagram access are off. Your context preferences are retained.',
   contextStatusGrantMissing: 'Grant browser access to an enabled site to use conversation context.',
@@ -215,6 +222,34 @@ export const en = {
   contextStatusActive:
     'Full drafts include up to {messages} messages within about {tokens} tokens.',
   contextSiteLink: 'Go to site permissions',
+  contextSupportedSitesLabel: 'Supported sites',
+  contextSupportedSitesAria: 'Supported sites: Discord server channels, Instagram direct messages',
+  contextSiteDiscordTitle: 'Discord · Server channels',
+  contextSiteInstagramTitle: 'Instagram · Direct messages',
+  styleNoteSameLanguage:
+    'Source and target languages match; this only shows a same-language tone rewrite and makes no model request.',
+  popupProviderHeading: 'API key & model service',
+  popupAddProvider: 'Add a service',
+  popupOpenSettingsHint:
+    'Site access, shortcuts, translation mode, and connection tests are managed in settings.',
+  popupNoCustomStyles: 'No saved custom styles yet.',
+  popupChooseCustomStyle: 'Choose a saved custom style',
+  customStylesHeading: 'Custom styles',
+  customStyleCreate: 'New custom style',
+  customStyleEdit: 'Edit',
+  customStyleDelete: 'Delete',
+  customStyleEmpty: 'No saved custom styles yet.',
+  customStyleName: 'Name',
+  customStyleGuidance: 'Style instructions',
+  customStyleNamePlaceholder: 'e.g. Polite',
+  customStyleNameInvalid: 'Enter a name between 1 and 40 characters.',
+  customStyleNameDuplicate: 'A custom style with this name already exists.',
+  customStyleLimit: 'You can save up to 20 custom styles.',
+  customStyleSave: 'Save',
+  customStyleDeleteConfirm: 'Delete this custom style?',
+  customStyleDeleteConfirmSelected:
+    'Delete this custom style? It is selected, so your style will switch back to Natural.',
+  customStyleUntitled: 'Custom style',
   serverChannelsOnly: 'Server channels only.',
   siteNoteUniversal: 'Universal Mode excludes context and sensitive fields.',
   siteNoteDiscord: 'Available only in Discord server channels.',
@@ -227,9 +262,6 @@ export const en = {
   providerAccessAllowedShort: 'Allowed',
   providerAccessNotAuthorized: 'Not authorized',
   shortcutUndo: 'Undo translation',
-  pageShortcutDescription: 'Only active in a focused input field.',
-  pageShortcutManage: 'Settings',
-  pageShortcutSaved: 'Shortcut saved.',
 } as const;
 
 export type MessageKey = keyof typeof en;

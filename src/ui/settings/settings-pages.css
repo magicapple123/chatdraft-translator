@@ -136,3 +136,37 @@ textarea {
 .note svg {
   color: #248065;
 }
+
+.site-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #d9e0ea;
+  border-radius: 6px;
+  color: #5865f2;
+  overflow: hidden;
+}
+.site-mark[data-site='instagram'] {
+  color: #ff0069;
+}
+.site-mark svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+.context-support {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.context-support-label {
+  margin-right: 2px;
+}

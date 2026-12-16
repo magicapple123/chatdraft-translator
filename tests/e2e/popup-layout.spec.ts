@@ -1,6 +1,11 @@
+import type { browser } from 'wxt/browser';
+
 import { expect } from '@playwright/test';
 
-import { test } from './extension-fixture';
+import { test } from './provider-server-fixture';
+import { addProvider } from './settings-helpers';
+
+declare const chrome: Pick<typeof browser, 'storage'>;
 
 test('keeps the toolbar popup readable when its initial viewport is narrow', async ({
   extension,
@@ -13,12 +18,12 @@ test('keeps the toolbar popup readable when its initial viewport is narrow', asy
   const initialWidth = await popup
     .locator('body')
     .evaluate((body) => body.getBoundingClientRect().width);
-  expect(initialWidth).toBe(320);
+  expect(initialWidth).toBe(360);
 
-  await popup.setViewportSize({ width: 320, height: 420 });
+  await popup.setViewportSize({ width: 360, height: 700 });
   const layout = await popup.evaluate(() => {
     const title = document.querySelector('h1');
-    const button = document.querySelector('button');
+    const button = document.querySelector('.popup-open-settings');
     if (!title || !button) throw new Error('Expected the popup title and settings button.');
 
     const titleRange = document.createRange();
@@ -31,9 +36,78 @@ test('keeps the toolbar popup readable when its initial viewport is narrow', asy
     };
   });
 
-  expect(layout.bodyWidth).toBe(320);
-  expect(layout.documentWidth).toBe(320);
+  expect(layout.bodyWidth).toBe(360);
+  expect(layout.documentWidth).toBeLessThanOrEqual(360);
   expect(layout.titleLines).toBe(1);
   expect(layout.buttonOverflows).toBe(false);
-  await popup.screenshot({ path: info.outputPath('popup-320.png') });
+  await popup.screenshot({ path: info.outputPath('popup-360.png') });
+});
+
+test('reads and saves popup preferences and routes to settings destinations', async ({
+  loopbackExtension,
+  providerServer,
+}, info) => {
+  const context = loopbackExtension.context;
+  const options = await context.newPage();
+  await options.goto(loopbackExtension.origin + '/options.html');
+  await addProvider(options, 'Local test service', providerServer.baseUrl, 'synthetic-e2e-key');
+  await options
+    .getByRole('listitem', { name: 'Local test service' })
+    .getByRole('button', { name: 'Set as default' })
+    .click();
+  await expect(options.locator('#settings-toast')).toHaveText('Changes saved.');
+
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 360, height: 760 });
+  await popup.goto(loopbackExtension.origin + '/popup.html');
+  await expect(popup.locator('#popup-provider-select')).toHaveValue(/./u);
+  await expect(popup.locator('#popup-provider-select option:checked')).toContainText(
+    'Local test service · fixture-model',
+  );
+  await expect(popup.locator('.popup-access')).toContainText('Not authorized');
+  const popupText = await popup.locator('main').textContent();
+  expect(popupText).not.toContain('synthetic-e2e-key');
+  expect(popupText).not.toContain('Style instructions');
+
+  await popup.locator('#popup-target-language').selectOption('ja');
+  await popup.locator('#popup-style-option-friendly').click();
+  await popup.reload();
+  await expect(popup.locator('#popup-target-language')).toHaveValue('ja');
+  await expect(popup.locator('#popup-style-option-friendly')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  const saved = await options.evaluate(async () => {
+    const stored = await chrome.storage.local.get('chatdraft.settings');
+    const record = stored['chatdraft.settings'] as {
+      schemaVersion: number;
+      preferences: { targetLanguage: string | null; styleId: string };
+    };
+    return { schemaVersion: record.schemaVersion, ...record.preferences };
+  });
+  expect(saved.schemaVersion).toBe(10);
+  expect(saved.targetLanguage).toBe('ja');
+  expect(saved.styleId).toBe('friendly');
+  await popup.screenshot({ path: info.outputPath('popup-settings.png') });
+
+  const providerPage = context.waitForEvent('page');
+  await popup.locator('#popup-add-provider').click();
+  const openedProviders = await providerPage;
+  await openedProviders.waitForLoadState();
+  expect(openedProviders.url()).toContain('options.html#providers');
+  await expect(openedProviders.locator('#settings-panel-providers')).toBeVisible();
+  await expect(openedProviders.locator('#add-provider')).toBeFocused();
+  await openedProviders.close();
+
+  await popup.locator('#popup-style-option-custom').click();
+  await expect(popup.getByText('No saved custom styles yet.')).toBeVisible();
+  const customPage = context.waitForEvent('page');
+  await popup.getByRole('button', { name: 'New custom style' }).click();
+  const openedCustom = await customPage;
+  await openedCustom.waitForLoadState();
+  expect(openedCustom.url()).toContain('options.html#custom-style');
+  await expect(openedCustom.locator('#settings-panel-language')).toBeVisible();
+  await expect(openedCustom.locator('#custom-style-create')).toBeVisible();
+  await expect(openedCustom.locator('#custom-style-create')).toBeFocused();
+  await options.close();
 });

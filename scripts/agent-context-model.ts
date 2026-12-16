@@ -111,6 +111,7 @@ async function walkMarkdown(directory: string): Promise<string[]> {
           'playwright-report',
           'local-reference',
           'coverage',
+          '.workbuddy',
         ].includes(entry.name)
       ) {
         continue;

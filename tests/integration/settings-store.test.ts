@@ -23,20 +23,18 @@ describe('settings storage coordination', () => {
     expect(result).toEqual({
       state: 'ready',
       record: {
-        schemaVersion: 9,
+        schemaVersion: 10,
         revision: 1,
         preferences: {
           uiLocale: 'zh-CN',
-          universalMode: false,
+          universalMode: true,
           discordEnabled: false,
           instagramEnabled: false,
           targetLanguage: null,
           mode: 'instant-replace',
           styleId: 'natural',
-          customGuidance: null,
+          customStyles: [],
           contextLimits: { messageCount: 10, estimatedTokens: 2_000 },
-          translatePageShortcut: null,
-          undoPageShortcut: null,
           selectionTranslation: false,
           experimentalContextEnabled: false,
         },
@@ -178,33 +176,20 @@ describe('settings storage coordination', () => {
     });
   });
 
-  it('persists distinct page shortcuts independently and rejects duplicates', async () => {
+  it('rejects legacy page shortcut patches without writing', async () => {
     const storage = memoryStorage();
     const store = new SettingsStore(storage);
-    const translatePageShortcut = 'Ctrl+Alt+Shift+KeyT';
-    const undoPageShortcut = 'Ctrl+Alt+Shift+KeyU';
-
-    await expect(store.updatePreferences({ translatePageShortcut }, 0)).resolves.toMatchObject({
-      state: 'ready',
-      record: {
-        schemaVersion: 9,
-        revision: 1,
-        preferences: { translatePageShortcut, undoPageShortcut: null },
-      },
-    });
-    await expect(
-      store.updatePreferences({ undoPageShortcut: translatePageShortcut }, 1),
-    ).resolves.toEqual({ state: 'error', code: 'SETTINGS_CONFLICT' });
-    await expect(store.updatePreferences({ undoPageShortcut }, 1)).resolves.toMatchObject({
-      state: 'ready',
-      record: { revision: 2, preferences: { translatePageShortcut, undoPageShortcut } },
-    });
-    await expect(
-      store.updatePreferences({ translatePageShortcut: null }, 2),
-    ).resolves.toMatchObject({
-      state: 'ready',
-      record: { revision: 3, preferences: { translatePageShortcut: null, undoPageShortcut } },
-    });
+    for (const patch of [
+      { translatePageShortcut: 'Ctrl+Alt+Shift+KeyT' },
+      { undoPageShortcut: 'Ctrl+Alt+Shift+KeyT' },
+      { customGuidance: 'Legacy inline guidance' },
+    ]) {
+      await expect(store.updatePreferences(patch as never, 0)).resolves.toEqual({
+        state: 'error',
+        code: 'SETTINGS_CONFLICT',
+      });
+    }
+    expect(storage.write).not.toHaveBeenCalled();
   });
 
   it('preserves a write-only key on edit and clears the removed default without promoting another', async () => {

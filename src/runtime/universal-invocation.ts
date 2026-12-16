@@ -1,6 +1,6 @@
 import { browser, type Browser } from 'wxt/browser';
 
-import { readSettingsRecord } from '../settings/settings-record';
+import { readSettingsRecord } from '../settings/settings-migrations';
 import type { SettingsStore } from '../settings/settings-store';
 import { resolveSelectedStyle } from '../settings/translation-customization';
 import { OpenAICompatibleProvider } from '../translation/openai/openai-compatible';
@@ -9,7 +9,6 @@ import { allowedTranslationPaths } from './site-access';
 import type { ProviderAccess } from './provider-access';
 import { createTranslationWorker, type TranslationRoute } from './translation-worker';
 import { readUniversalConfiguration } from './universal-configuration';
-import { createUniversalShortcutRouter } from './universal-shortcut-router';
 import {
   isInvocationSender,
   isInvocableTab,
@@ -180,10 +179,6 @@ export function installUniversalInvocation(store: SettingsStore, access: Provide
         setup,
         locale: preferences.uiLocale,
         paths,
-        pageShortcuts: {
-          translate: preferences.translatePageShortcut,
-          undo: preferences.undoPageShortcut,
-        },
         selectionTranslation: preferences.selectionTranslation,
         contextMessageLimit:
           preferences.experimentalContextEnabled && preferences.contextLimits.estimatedTokens > 0
@@ -215,15 +210,6 @@ export function installUniversalInvocation(store: SettingsStore, access: Provide
   }
 
   browser.runtime.onConnect.addListener(worker.connect);
-  browser.runtime.onMessage.addListener(
-    createUniversalShortcutRouter({
-      extensionId: browser.runtime.id,
-      activeScope: (tabId) => leases.get(tabId)?.scope,
-      getTab: (tabId) => browser.tabs.get(tabId).catch(() => undefined),
-      translate: (tab) => void translate(tab).catch(() => undefined),
-      undo: (scope) => void send(scope, { kind: 'universal.undo', leaseId: scope.leaseId }),
-    }),
-  );
   browser.runtime.onMessage.addListener((payload: unknown, sender, reply) => {
     const parsed = universalVerifySchema.safeParse(payload);
     if (!parsed.success) return undefined;

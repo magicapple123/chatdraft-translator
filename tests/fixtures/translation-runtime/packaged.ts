@@ -183,7 +183,7 @@ export const test = base.extend<
             }) =>
               chrome.storage.local.set({
                 'chatdraft.settings': {
-                  schemaVersion: 9,
+                  schemaVersion: 10,
                   revision,
                   preferences: {
                     uiLocale: locale,
@@ -195,10 +195,8 @@ export const test = base.extend<
                     targetLanguage: target,
                     mode,
                     styleId: 'natural',
-                    customGuidance: null,
+                    customStyles: [],
                     contextLimits: { messageCount: contextMessageCount, estimatedTokens: 2_000 },
-                    translatePageShortcut: null,
-                    undoPageShortcut: null,
                   },
                   providers: [
                     {

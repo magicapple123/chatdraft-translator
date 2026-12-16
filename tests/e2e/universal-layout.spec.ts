@@ -40,7 +40,7 @@ async function focusConfirmation(page: Page, session: CDPSession, label: string)
     backendNodeId: button.backendDOMNodeId,
   });
   if (!object.objectId) throw new Error('Missing Preview confirmation object.');
-  for (let press = 0; press < 3; press += 1) {
+  for (let press = 0; press < 10; press += 1) {
     await page.keyboard.press('Tab');
     const { result } = await session.send('Runtime.callFunctionOn', {
       objectId: object.objectId,
@@ -166,6 +166,86 @@ test('keeps the draft and requires a retry when a preview has no usable space', 
   await visible(session, 'Review translation');
   await expect(field).toHaveValue('Draft A 🙂');
   await expect(page.locator('body')).toHaveAttribute('data-submissions', '0');
+});
+
+test('keeps the panel visible and clickable inside clipped, faded and transformed hosts', async ({
+  packaged,
+}, info) => {
+  await packaged.configure({ mode: 'preview-before-replace' });
+  const page = await packaged.context.newPage();
+  await page.setViewportSize({ width: 420, height: 600 });
+  await page.goto(packaged.source);
+  await page.evaluate(() => {
+    const editor = document.querySelector('#first');
+    if (!editor?.parentNode) throw new Error('Missing fixture editor.');
+    const clipped = document.createElement('div');
+    clipped.id = 'instagram-like-clip';
+    clipped.style.cssText = 'overflow:hidden; transform: translateY(0); height: 44px;';
+    const faded = document.createElement('div');
+    faded.style.cssText = 'opacity:0.35; transform: scale(0.97); filter: blur(0px);';
+    const transformed = document.createElement('div');
+    transformed.style.cssText = 'transform: translate3d(0, 0, 0); contain: paint;';
+    editor.parentNode.insertBefore(faded, editor);
+    faded.append(transformed);
+    transformed.append(clipped);
+    clipped.append(editor);
+  });
+  const field = page.locator('#first');
+  await field.fill('Synthetic draft');
+  await packaged.grant(page);
+  await field.focus();
+  const session = await packaged.context.newCDPSession(page);
+  await packaged.command();
+  await expect.poll(() => packaged.requests.length).toBe(1);
+  packaged.requests[0]?.finish('合成译文');
+  await visible(session, 'Review translation');
+  await expect
+    .poll(() => editorAndPanel(page, session, 'Review translation'))
+    .toMatchObject({ contained: true });
+  const hostState = await page.evaluate(() => {
+    const host = document.querySelector('[data-chatdraft-universal-host]');
+    if (!(host instanceof HTMLElement)) return undefined;
+    const style = getComputedStyle(host);
+    return {
+      parentIsRoot: host.parentElement === document.documentElement,
+      position: style.position,
+      opacity: style.opacity,
+      transform: style.transform,
+      filter: style.filter,
+      pointerEvents: style.pointerEvents,
+    };
+  });
+  expect(hostState).toEqual({
+    parentIsRoot: true,
+    position: 'fixed',
+    opacity: '1',
+    transform: 'none',
+    filter: 'none',
+    pointerEvents: 'none',
+  });
+  const region = await node(session, 'Review translation', 'region');
+  if (!region?.backendDOMNodeId) throw new Error('Missing Preview region.');
+  const { model } = await session.send('DOM.getBoxModel', {
+    backendNodeId: region.backendDOMNodeId,
+  });
+  const [left, top, , , right, bottom] = model.border;
+  if (left === undefined || top === undefined || right === undefined || bottom === undefined) {
+    throw new Error('Incomplete Preview geometry.');
+  }
+  const hit = await page.evaluate(
+    ([x, y]) => {
+      const element = document.elementFromPoint(x ?? 0, y ?? 0);
+      return element?.hasAttribute('data-chatdraft-universal-host') === true;
+    },
+    [(left + right) / 2, (top + bottom) / 2],
+  );
+  expect(hit).toBe(true);
+  await page.screenshot({
+    path: info.outputPath('preview-clipped-ancestor.png'),
+    caret: 'initial',
+  });
+  await page.mouse.click((left + right) / 2, (top + bottom) / 2);
+  await expect(field).toHaveValue('Synthetic draft');
 });
 
 test('auto-dismisses a finished translation notice while preserving shortcut Undo', async ({

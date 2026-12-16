@@ -68,32 +68,28 @@ export function ProviderConnectionTest({
           : undefined;
 
   return (
-    <div className="provider-test">
-      <div className="provider-actions">
-        <button
-          type="button"
-          className="secondary-button"
-          disabled={disabled || running}
-          onClick={test}
-        >
-          {text('providerTestRun')}
+    <>
+      <button
+        type="button"
+        className="test-button secondary-button"
+        disabled={disabled || running}
+        onClick={test}
+      >
+        {text('providerTestRun')}
+      </button>
+      {running && (
+        <button type="button" className="test-cancel" onClick={() => active.current?.cancel()}>
+          {text('universalCancel')}
         </button>
-        {running && (
-          <button type="button" onClick={() => active.current?.cancel()}>
-            {text('universalCancel')}
-          </button>
-        )}
-      </div>
-      {feedback && (
-        <p className="setting-note" role="status">
-          {text(feedback)}
-          {outcome?.state === 'succeeded' && (
-            <span className="provider-test-latency">
-              {text('providerTestLatency').replace('{ms}', String(outcome.latencyMs))}
-            </span>
-          )}
-        </p>
       )}
-    </div>
+      <span className="test-feedback" role="status">
+        {feedback ? text(feedback) : ''}
+        {outcome?.state === 'succeeded' && (
+          <span className="provider-test-latency">
+            {text('providerTestLatency').replace('{ms}', String(outcome.latencyMs))}
+          </span>
+        )}
+      </span>
+    </>
   );
 }

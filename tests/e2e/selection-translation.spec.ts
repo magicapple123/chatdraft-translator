@@ -11,6 +11,26 @@ async function status(session: CDPSession, name: string) {
   await expect.poll(async () => !!(await accessible(session, name))).toBe(true);
 }
 
+async function focusButton(page: Page, session: CDPSession, label: string) {
+  const { nodes } = await session.send('Accessibility.getFullAXTree');
+  const button = nodes.find(({ name, role }) => name?.value === label && role?.value === 'button');
+  if (!button?.backendDOMNodeId) throw new Error('Missing panel button: ' + label);
+  const { object } = await session.send('DOM.resolveNode', {
+    backendNodeId: button.backendDOMNodeId,
+  });
+  if (!object.objectId) throw new Error('Missing panel button object.');
+  for (let press = 0; press < 10; press += 1) {
+    await page.keyboard.press('Tab');
+    const { result } = await session.send('Runtime.callFunctionOn', {
+      objectId: object.objectId,
+      functionDeclaration: 'function () { return this.getRootNode().activeElement === this; }',
+      returnByValue: true,
+    });
+    if (result.value === true) return;
+  }
+  throw new Error('Keyboard could not reach panel button.');
+}
+
 async function openSource(context: BrowserContext, source: string) {
   const page = await context.newPage();
   await page.goto(source);
@@ -203,7 +223,7 @@ test('previews and confirms only the selected part', async ({ packaged }) => {
   request.finish('美好');
   await status(session, 'Review translation');
   await expect(field).toHaveValue('Hello wonderful world');
-  await page.keyboard.press('Tab');
+  await focusButton(page, session, 'Replace draft');
   await page.keyboard.press('Enter');
   await expect(field).toHaveValue('Hello 美好 world');
   await expect(field).toBeFocused();
@@ -241,7 +261,7 @@ test('refuses Preview confirmation after the selected range changes', async ({ p
   request.finish('美好');
   await status(session, 'Review translation');
   await selectTextControl(page, 'first', 0, 5);
-  await page.keyboard.press('Tab');
+  await focusButton(page, session, 'Replace draft');
   await page.keyboard.press('Enter');
   await status(session, 'The field changed or is no longer available. Use Translate to try again.');
   await expect(field).toHaveValue('Hello wonderful world');

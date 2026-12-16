@@ -1,12 +1,13 @@
 import { z } from 'zod';
 
 import type { TranslationMode } from '../translation/task-contract';
+import { customStylesSchema, hasValidStyleSelection, styleIdSchema } from './custom-styles';
 import { defaultPreferences, uiLocales } from './preferences';
-import { pageShortcutSchema } from './page-shortcuts';
 import {
+  contextLimitsSchema,
   defaultTranslationCustomization,
-  hasValidSelectedStyle,
-  translationCustomizationFields,
+  hasValidLegacySelectedStyle,
+  legacyCustomizationFields,
 } from './translation-customization';
 
 export const uiLocaleSchema = z.enum(uiLocales);
@@ -41,11 +42,18 @@ export const legacyTranslationPreferencesSchema = z.strictObject({
   uiLocale: uiLocaleSchema,
   ...baseTranslationFields,
 });
-const translationFields = { ...baseTranslationFields, ...translationCustomizationFields };
+
+const legacyTranslationFields = { ...baseTranslationFields, ...legacyCustomizationFields };
 export const versionFourPreferencesSchema = z
-  .strictObject({ uiLocale: uiLocaleSchema, ...translationFields })
-  .refine(hasValidSelectedStyle);
-const siteTranslationFields = { ...translationFields, discordEnabled: z.boolean() };
+  .strictObject({ uiLocale: uiLocaleSchema, ...legacyTranslationFields })
+  .refine(hasValidLegacySelectedStyle);
+const legacySiteTranslationFields = { ...legacyTranslationFields, discordEnabled: z.boolean() };
+
+// Only used to read v6–v9 records; page shortcuts no longer exist in v10.
+const legacyPageShortcutSchema = z
+  .string()
+  .regex(/^Ctrl\+Alt\+Shift\+Key[A-Z]$/u)
+  .nullable();
 
 function hasDistinctPageShortcuts({
   translatePageShortcut,
@@ -58,71 +66,99 @@ function hasDistinctPageShortcuts({
 }
 
 export const versionFivePreferencesSchema = z
-  .strictObject({ uiLocale: uiLocaleSchema, ...siteTranslationFields })
-  .refine(hasValidSelectedStyle);
+  .strictObject({ uiLocale: uiLocaleSchema, ...legacySiteTranslationFields })
+  .refine(hasValidLegacySelectedStyle);
 export const versionSixPreferencesSchema = z
   .strictObject({
     uiLocale: uiLocaleSchema,
-    ...siteTranslationFields,
-    translatePageShortcut: pageShortcutSchema.nullable(),
-    undoPageShortcut: pageShortcutSchema.nullable(),
+    ...legacySiteTranslationFields,
+    translatePageShortcut: legacyPageShortcutSchema,
+    undoPageShortcut: legacyPageShortcutSchema,
   })
-  .refine(hasValidSelectedStyle)
+  .refine(hasValidLegacySelectedStyle)
   .refine(hasDistinctPageShortcuts);
 export const versionSevenPreferencesSchema = z
   .strictObject({
     uiLocale: uiLocaleSchema,
-    ...siteTranslationFields,
-    translatePageShortcut: pageShortcutSchema.nullable(),
-    undoPageShortcut: pageShortcutSchema.nullable(),
+    ...legacySiteTranslationFields,
+    translatePageShortcut: legacyPageShortcutSchema,
+    undoPageShortcut: legacyPageShortcutSchema,
     selectionTranslation: z.boolean(),
   })
-  .refine(hasValidSelectedStyle)
+  .refine(hasValidLegacySelectedStyle)
   .refine(hasDistinctPageShortcuts);
 export const versionEightPreferencesSchema = z
   .strictObject({
     uiLocale: uiLocaleSchema,
-    ...siteTranslationFields,
-    translatePageShortcut: pageShortcutSchema.nullable(),
-    undoPageShortcut: pageShortcutSchema.nullable(),
+    ...legacySiteTranslationFields,
+    translatePageShortcut: legacyPageShortcutSchema,
+    undoPageShortcut: legacyPageShortcutSchema,
     selectionTranslation: z.boolean(),
     experimentalContextEnabled: z.boolean(),
   })
-  .refine(hasValidSelectedStyle)
+  .refine(hasValidLegacySelectedStyle)
   .refine(hasDistinctPageShortcuts);
-export const translationPreferencesSchema = z
+export const versionNinePreferencesSchema = z
   .strictObject({
     uiLocale: uiLocaleSchema,
-    ...siteTranslationFields,
-    instagramEnabled: z.boolean(),
-    translatePageShortcut: pageShortcutSchema.nullable(),
-    undoPageShortcut: pageShortcutSchema.nullable(),
+    ...legacySiteTranslationFields,
+    translatePageShortcut: legacyPageShortcutSchema,
+    undoPageShortcut: legacyPageShortcutSchema,
     selectionTranslation: z.boolean(),
     experimentalContextEnabled: z.boolean(),
-  })
-  .refine(hasValidSelectedStyle)
-  .refine(hasDistinctPageShortcuts);
-export const translationPreferencesViewSchema = z
-  .strictObject({
-    ...siteTranslationFields,
     instagramEnabled: z.boolean(),
-    translatePageShortcut: pageShortcutSchema.nullable(),
-    undoPageShortcut: pageShortcutSchema.nullable(),
-    selectionTranslation: z.boolean(),
-    experimentalContextEnabled: z.boolean(),
   })
-  .refine(hasValidSelectedStyle)
+  .refine(hasValidLegacySelectedStyle)
   .refine(hasDistinctPageShortcuts);
 
-export const defaultTranslationPreferences: z.infer<typeof translationPreferencesSchema> = {
+const currentTranslationFields = {
+  universalMode: z.boolean(),
+  targetLanguage: targetLanguage
+    .refine((value) => canonicalTargetLanguage(value) === value)
+    .nullable(),
+  mode: translationModeSchema,
+  styleId: styleIdSchema,
+  customStyles: customStylesSchema,
+  contextLimits: contextLimitsSchema,
+  discordEnabled: z.boolean(),
+  instagramEnabled: z.boolean(),
+  selectionTranslation: z.boolean(),
+  experimentalContextEnabled: z.boolean(),
+};
+
+export const translationPreferencesSchema = z
+  .strictObject({ uiLocale: uiLocaleSchema, ...currentTranslationFields })
+  .refine(hasValidStyleSelection);
+
+export const translationPreferencesViewSchema = z
+  .strictObject(currentTranslationFields)
+  .refine(hasValidStyleSelection);
+
+const popupCustomStyleSchema = z.strictObject({
+  id: z.uuid(),
+  name: z.string().nullable(),
+});
+
+/** Popup receives only id and name for custom styles; guidance never crosses this boundary. */
+export const popupPreferencesViewSchema = z
+  .strictObject({
+    ...currentTranslationFields,
+    customStyles: z.array(popupCustomStyleSchema).max(20),
+  })
+  .refine(hasValidStyleSelection);
+
+export type CustomStyleSummary = z.infer<typeof popupCustomStyleSchema>;
+export type TranslationPreferences = z.infer<typeof translationPreferencesSchema>;
+export type TranslationPreferencesView = z.infer<typeof translationPreferencesViewSchema>;
+export type PopupPreferencesView = z.infer<typeof popupPreferencesViewSchema>;
+
+export const defaultTranslationPreferences: TranslationPreferences = {
   ...defaultPreferences,
   targetLanguage: null,
   mode: defaultTranslationMode,
   ...defaultTranslationCustomization,
   discordEnabled: false,
   instagramEnabled: false,
-  translatePageShortcut: null,
-  undoPageShortcut: null,
   selectionTranslation: false,
   experimentalContextEnabled: false,
 };
@@ -135,22 +171,20 @@ export const preferencesPatchSchema = z
     instagramEnabled: z.boolean().optional(),
     targetLanguage: targetLanguage.nullable().optional(),
     mode: translationModeSchema.optional(),
-    styleId: translationCustomizationFields.styleId.optional(),
-    customGuidance: translationCustomizationFields.customGuidance.optional(),
-    contextLimits: translationCustomizationFields.contextLimits.optional(),
-    translatePageShortcut: pageShortcutSchema.nullable().optional(),
-    undoPageShortcut: pageShortcutSchema.nullable().optional(),
+    styleId: styleIdSchema.optional(),
+    contextLimits: contextLimitsSchema.optional(),
     selectionTranslation: z.boolean().optional(),
     experimentalContextEnabled: z.boolean().optional(),
   })
-  .refine((patch) => Object.values(patch).some((value) => value !== undefined))
-  .refine(
-    ({ translatePageShortcut, undoPageShortcut }) =>
-      translatePageShortcut === null ||
-      undoPageShortcut === null ||
-      translatePageShortcut === undefined ||
-      undoPageShortcut === undefined ||
-      translatePageShortcut !== undoPageShortcut,
-  );
+  .refine((patch) => Object.values(patch).some((value) => value !== undefined));
+
+/** Popup may only update these two existing preferences. */
+export const popupPreferencesPatchSchema = z
+  .strictObject({
+    targetLanguage: targetLanguage.nullable().optional(),
+    styleId: styleIdSchema.optional(),
+  })
+  .refine((patch) => Object.values(patch).some((value) => value !== undefined));
 
 export type PreferencesPatch = z.infer<typeof preferencesPatchSchema>;
+export type PopupPreferencesPatch = z.infer<typeof popupPreferencesPatchSchema>;

@@ -14,6 +14,7 @@ html {
   --gap: clamp(24px, 3vw, 68px);
   --bar: 60px;
   --rail: clamp(190px, 20vw, 216px);
+  --placeholder: #8a94a6;
 }
 body {
   margin: 0;

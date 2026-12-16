@@ -18,10 +18,10 @@ ChatDraft Translator translates an unsent draft inside the chat composer you alr
 
 - Translate a draft in place, with guarded replacement and one-use Undo.
 - Preview the original, complete translation, and any available conversation context before replacing.
-- Choose a target language, six built-in styles (Natural, Casual, Friendly, Playful, Professional, Literal), or your own custom guidance.
-- Use your own OpenAI-compatible Provider and API key. Test each saved Provider from Settings.
-- Set and test page-local Translate and Undo shortcuts; browser-wide shortcuts are configured in the browser’s extension shortcut manager.
-- Optionally enable Universal Mode to translate an eligible focused field on another website.
+- Choose a target language, six built-in styles (Natural, Casual, Friendly, Playful, Professional, Literal), or save up to 20 named custom styles and pick one in Settings or the quick-settings Popup. Style preview source sentences follow your device language across 39 languages.
+- Use your own OpenAI-compatible Provider and API key. Test each saved Provider from Settings, and fetch model IDs from the configured service with one click (or enter them manually).
+- View the browser-managed Translate draft / Undo translation shortcuts in Settings, open your Chrome or Edge shortcut page (with copy-address fallback) and run a three-second recognition test for each assigned command.
+- Universal Mode is on by default for new profiles (existing choices are kept) and translates an eligible focused field on another website only when you explicitly invoke Translate; you can turn it off in Settings.
 - Keep control: the extension never sends a message for you, and it does not keep chat or translation history.
 
 ## Supported sites
@@ -33,7 +33,7 @@ Dedicated site adapters in the current source:
 | <img src="assets/sites/discord.svg" width="24" height="24" alt="Discord logo" /> **Discord server channels**       | Dedicated adapter. Whole-draft or selected-text translation with optional experimental conversation context.                                                                                                                                           |
 | <img src="assets/sites/instagram.svg" width="24" height="24" alt="Instagram logo" /> **Instagram direct messages** | Dedicated adapter (v1). Exact `/direct/t/<numeric-id>/` thread routes only. Whole single-paragraph plain-text drafts only; optional conversation context reads only currently mounted visible message text (off by default); no selection translation. |
 
-Universal Mode is a separate opt-in path for eligible focused fields on other websites; it is draft-only and excludes sensitive fields.
+Universal Mode is on by default for profiles with no saved settings, remains user-controllable, and handles eligible focused fields on other websites; it is draft-only and excludes sensitive fields.
 
 Discord direct messages and threads, Instagram inbox/feed/comments, and dedicated Telegram Web, Reddit, X or WhatsApp Web integrations are not included.
 

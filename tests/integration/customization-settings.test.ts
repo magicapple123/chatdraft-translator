@@ -41,7 +41,7 @@ function setup() {
 }
 
 describe('revisioned translation customization', () => {
-  it('migrates on the first valid write and retains custom guidance while using a built-in', async () => {
+  it('migrates on the first valid write and applies custom style CRUD with fallback', async () => {
     const { store, storage } = setup();
     const guidance = 'Keep the greeting short.';
     await expect(store.updatePreferences({ styleId: 'custom' }, 7)).resolves.toEqual({
@@ -49,73 +49,117 @@ describe('revisioned translation customization', () => {
       code: 'SETTINGS_CONFLICT',
     });
     await expect(storage.read()).resolves.toEqual(previous);
-    const selected = await store.updatePreferences(
-      {
-        styleId: 'custom',
-        customGuidance: guidance,
-        contextLimits: { messageCount: 0, estimatedTokens: 4_000 },
-      },
+
+    const added = await store.updateCustomStyle(
+      { operation: 'add', name: 'Short greeting', guidance },
       7,
     );
-    if (selected.state !== 'ready') throw new Error('Expected a valid write.');
-    expect(selected.record).toEqual({
-      ...previous,
+    if (added.state !== 'ready') throw new Error('Expected a valid write.');
+    const created = added.record.preferences.customStyles[0];
+    if (!created) throw new Error('Expected a created custom style.');
+    expect(added.record).toEqual({
+      schemaVersion: 10,
       revision: 8,
-      schemaVersion: 9,
+      providers: [provider],
+      defaultProviderId: provider.id,
+      providerDisclosures: disclosure,
       preferences: {
-        ...previous.preferences,
+        uiLocale: 'en',
+        universalMode: true,
+        targetLanguage: 'ja',
+        mode: 'preview-before-replace',
         discordEnabled: false,
         instagramEnabled: false,
-        styleId: 'custom',
-        customGuidance: guidance,
-        contextLimits: { messageCount: 0, estimatedTokens: 4_000 },
-        translatePageShortcut: null,
-        undoPageShortcut: null,
+        styleId: created.id,
+        customStyles: [{ id: created.id, name: 'Short greeting', guidance }],
+        contextLimits: { messageCount: 10, estimatedTokens: 2_000 },
         selectionTranslation: false,
         experimentalContextEnabled: false,
       },
     });
+
     await expect(store.updatePreferences({ styleId: 'playful' }, 7)).resolves.toEqual({
       state: 'error',
       code: 'SETTINGS_CONFLICT',
     });
-    await expect(store.updatePreferences({ styleId: 'professional' }, 8)).resolves.toMatchObject({
-      record: { revision: 9, preferences: { styleId: 'professional', customGuidance: guidance } },
+    const builtIn = await store.updatePreferences({ styleId: 'professional' }, 8);
+    if (builtIn.state !== 'ready') throw new Error('Expected a built-in selection.');
+    expect(builtIn.record.preferences).toMatchObject({
+      styleId: 'professional',
+      customStyles: [{ id: created.id, name: 'Short greeting', guidance }],
     });
-    await expect(storage.read()).resolves.toMatchObject({
-      providers: [provider],
-      defaultProviderId: provider.id,
-      providerDisclosures: disclosure,
-    });
-    const current = await store.read();
-    if (current.state !== 'ready') throw new Error('Expected verified settings.');
-    const prompt = (record: SettingsRecord) =>
+
+    const promptOf = (record: SettingsRecord) =>
       composeTranslationPrompt({
         draft: 'Good morning!',
         targetLanguage: 'ja',
         style: resolveSelectedStyle(record.preferences),
         context: { kind: 'unavailable' },
       });
-    expect(JSON.parse(prompt(selected.record).messages[1].content)).toEqual({
+    expect(JSON.parse(promptOf(added.record).messages[1].content)).toEqual({
       draft: 'Good morning!',
       context: [],
       customGuidance: guidance,
     });
-    expect(JSON.parse(prompt(current.record).messages[1].content)).toEqual({
+    expect(promptOf(added.record).messages[0].content).not.toContain('Short greeting');
+    expect(JSON.parse(promptOf(builtIn.record).messages[1].content)).toEqual({
       draft: 'Good morning!',
       context: [],
       customGuidance: null,
     });
+
+    const selected = await store.updatePreferences({ styleId: created.id }, 9);
+    if (selected.state !== 'ready') throw new Error('Expected custom selection.');
+    const edited = await store.updateCustomStyle(
+      { operation: 'edit', id: created.id, name: 'Longer greeting', guidance: 'Friendly hello.' },
+      10,
+    );
+    expect(edited).toMatchObject({
+      state: 'ready',
+      record: {
+        revision: 11,
+        preferences: {
+          styleId: created.id,
+          customStyles: [{ id: created.id, name: 'Longer greeting', guidance: 'Friendly hello.' }],
+        },
+      },
+    });
+    const deleted = await store.updateCustomStyle({ operation: 'delete', id: created.id }, 11);
+    expect(deleted).toMatchObject({
+      state: 'ready',
+      record: {
+        revision: 12,
+        preferences: { styleId: 'natural', customStyles: [] },
+      },
+    });
+    await expect(storage.read()).resolves.toMatchObject({
+      providers: [provider],
+      defaultProviderId: provider.id,
+      providerDisclosures: disclosure,
+    });
   });
 
-  it('keeps the narrow view compatible and refuses malformed rich views', async () => {
+  it('keeps the narrow view compatible and refuses malformed or unredacted views', async () => {
     const { store } = setup();
-    const previous = await store.read();
-    if (previous.state !== 'ready') throw new Error('Expected migrated preferences.');
-    const { uiLocale, ...preferences } = previous.record.preferences;
+    const previousRecord = await store.read();
+    if (previousRecord.state !== 'ready') throw new Error('Expected migrated preferences.');
+    const { uiLocale, ...preferences } = previousRecord.record.preferences;
     const view = { state: 'ready', revision: 7, uiLocale };
     const message = { version: 1, kind: 'settings.result', requestId: 'read' };
     expect(settingsResponseSchema.parse({ ...message, view })).toEqual({ ...message, view });
+    expect(
+      settingsResponseSchema.safeParse({
+        ...message,
+        view: {
+          ...view,
+          translation: {
+            preferences: { ...preferences, styleId: 'custom' },
+            providers: [],
+            defaultProviderId: null,
+          },
+        },
+      }).success,
+    ).toBe(false);
     expect(
       settingsResponseSchema.safeParse({
         ...message,

@@ -1,10 +1,14 @@
+import type { browser } from 'wxt/browser';
+
 import { expect } from '@playwright/test';
 
 import { test as packagedTest } from '../fixtures/translation-runtime/packaged';
 import { test } from './extension-fixture';
 import { selectDisplayLanguage } from './settings-helpers';
 
-test('saves bounded style and retained custom guidance in both locales', async ({
+declare const chrome: Pick<typeof browser, 'storage'>;
+
+test('manages named custom styles and saves style selection in both locales', async ({
   extension,
 }, info) => {
   const options = await extension.context.newPage();
@@ -23,34 +27,96 @@ test('saves bounded style and retained custom guidance in both locales', async (
     'Literal',
     'Custom',
   ]);
+
   await options.locator('#style-option-custom').click();
-  const guidance = options.getByLabel(/Custom style instructions/);
-  await guidance.fill('你'.repeat(342));
-  await expect(guidance).toHaveAttribute('aria-invalid', 'true');
+  await expect(options.getByText('No saved custom styles yet.')).toBeVisible();
+  await options.locator('#custom-style-create').click();
+  const dialog = options.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.locator('#custom-style-name').fill('Polite');
+  await dialog.locator('#custom-style-guidance').fill('Use a short greeting.');
+  await expect(dialog.getByText('21 / 1,024 bytes')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  const polite = options.locator('.custom-style-item').filter({ hasText: 'Polite' });
+  await expect(polite.locator('input[type="radio"]')).toBeChecked();
   await expect(save).toBeDisabled();
-  await guidance.fill('Use a short greeting.');
+
+  await options.locator('#custom-style-create').click();
+  await dialog.locator('#custom-style-name').fill('Work');
+  await dialog.locator('#custom-style-guidance').fill('Be concise at work.');
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  const work = options.locator('.custom-style-item').filter({ hasText: 'Work' });
+  await expect(work.locator('input[type="radio"]')).toBeChecked();
+
+  await polite.getByRole('button', { name: 'Edit' }).click();
+  await expect(dialog.locator('#custom-style-name')).toHaveValue('Polite');
+  await dialog.locator('#custom-style-name').fill('kind');
+  await dialog.locator('#custom-style-guidance').fill('Use a kind greeting.');
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  const kind = options.locator('.custom-style-item').filter({ hasText: 'kind' });
+  await expect(kind).toBeVisible();
+
+  await kind.locator('input[type="radio"]').check();
   await save.click();
   await expect(options.locator('#settings-toast')).toHaveText('Style saved.');
-  await expect(save).toBeDisabled();
+  await kind.getByRole('button', { name: 'Delete' }).click();
+  await expect(dialog).toContainText(
+    'Delete this custom style? It is selected, so your style will switch back to Natural.',
+  );
+  await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(options.locator('#style-option-natural')).toHaveAttribute('aria-pressed', 'true');
+  await expect(kind).toHaveCount(0);
+  await options.locator('#style-option-custom').click();
+  await expect(work).toBeVisible();
+  const stored = await options.evaluate(async () => {
+    const result = await chrome.storage.local.get('chatdraft.settings');
+    return (
+      result['chatdraft.settings'] as {
+        preferences: { styleId: string; customStyles: { name: string }[] };
+      }
+    ).preferences;
+  });
+  expect(stored.styleId).toBe('natural');
+  expect(stored.customStyles.map(({ name }) => name)).toEqual(['Work']);
   const section = options.getByRole('region', { name: 'Translation style' });
-  await section.screenshot({ path: info.outputPath('style-settings-en.png') });
+  await section.screenshot({ path: info.outputPath('custom-styles-en.png') });
 
-  await options.locator('#style-option-literal').click();
-  await save.click();
-  await expect(guidance).toBeHidden();
-  await expect(save).toBeDisabled();
   await selectDisplayLanguage(options, 'zh-CN');
   await options.reload();
-  await expect(options.locator('#style-option-literal')).toHaveAttribute('aria-pressed', 'true');
-  await expect(options.getByLabel('目标语言')).toHaveValue('');
-  await expect(options.getByLabel('翻译模式')).toHaveValue('instant-replace');
   await options.locator('#style-option-custom').click();
-  await expect(options.getByLabel(/自定义风格说明/)).toHaveValue('Use a short greeting.');
-  const localizedSection = options.getByRole('region', { name: '翻译风格' });
-  await localizedSection.screenshot({ path: info.outputPath('style-settings-zh-CN.png') });
+  await expect(options.locator('#custom-style-create')).toHaveText('新建自定义风格');
+  await expect(options.locator('.custom-style-item')).toContainText('Work');
   expect(await options.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     320,
   );
+});
+
+test('selects saved custom styles from the popup without exposing guidance', async ({
+  extension,
+}) => {
+  const options = await extension.context.newPage();
+  await options.goto(extension.origin + '/options.html');
+  await options.locator('#style-option-custom').click();
+  await options.locator('#custom-style-create').click();
+  const dialog = options.getByRole('dialog');
+  await dialog.locator('#custom-style-name').fill('Gentle');
+  await dialog.locator('#custom-style-guidance').fill('Keep a gentle tone.');
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dialog).toBeHidden();
+
+  const popup = await extension.context.newPage();
+  await popup.goto(extension.origin + '/popup.html');
+  await popup.locator('#popup-style-option-custom').click();
+  await expect(popup.locator('#popup-custom-style option')).toHaveText(['Gentle']);
+  const popupText = await popup.locator('main').textContent();
+  expect(popupText).not.toContain('Keep a gentle tone.');
+  await popup.reload();
+  await expect(popup.locator('#popup-style-option-custom')).toHaveAttribute('aria-pressed', 'true');
+  await expect(popup.locator('#popup-custom-style')).toHaveValue(/./u);
 });
 
 packagedTest(
@@ -65,8 +131,12 @@ packagedTest(
     await options.goto(new URL('options.html', worker.url()).href);
     const save = options.getByRole('button', { name: 'Save style' });
     await options.locator('#style-option-custom').click();
-    await options.getByLabel(/Custom style instructions/).fill('Use meticulous wording.');
-    await save.click();
+    await options.locator('#custom-style-create').click();
+    const dialog = options.getByRole('dialog');
+    await dialog.locator('#custom-style-name').fill('Meticulous');
+    await dialog.locator('#custom-style-guidance').fill('Use meticulous wording.');
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(dialog).toBeHidden();
     await expect(save).toBeDisabled();
 
     const source = await packaged.context.newPage();

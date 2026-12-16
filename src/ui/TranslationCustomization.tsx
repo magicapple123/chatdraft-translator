@@ -2,31 +2,21 @@ import { useEffect, useState } from 'react';
 
 import type { MessageKey } from '../i18n/en';
 import type { TranslationSettingsView } from '../runtime/settings-protocol';
+import { isBuiltInStyleId, type CustomStyleChange } from '../settings/custom-styles';
 import type { PreferencesPatch } from '../settings/translation-preferences';
-import { utf8Bytes } from '../translation/context-budget';
-import { builtInStyleIds, isValidCustomGuidance } from '../translation/styles';
+import type { BuiltInStyleId } from '../translation/styles';
+import { CustomStyleDialog, type CustomStyleDialogState } from './CustomStyleDialog';
 import { SettingGroup } from './settings/settings-controls';
-import { sampleSource, styleSample } from './settings/style-samples';
-
-type StyleChoice = TranslationSettingsView['preferences']['styleId'];
-
-const styleLabels = {
-  natural: 'styleNatural',
-  casual: 'styleCasual',
-  friendly: 'styleFriendly',
-  playful: 'stylePlayful',
-  professional: 'styleProfessional',
-  literal: 'styleLiteral',
-  custom: 'styleCustom',
-} as const satisfies Record<StyleChoice, MessageKey>;
-
-const styleChoices: readonly StyleChoice[] = [...builtInStyleIds, 'custom'];
+import { styleChoices, styleLabels, type StyleChoice } from './settings/style-choices';
+import { resolveStyleSample, styleSample } from './settings/style-samples';
 
 interface TranslationCustomizationProps {
   readonly preferences: TranslationSettingsView['preferences'];
   readonly disabled: boolean;
   text(key: MessageKey): string;
   save(patch: PreferencesPatch, confirmation?: MessageKey): Promise<boolean>;
+  customStyle(change: CustomStyleChange): Promise<boolean>;
+  revealCustom?: number | undefined;
   onPendingChange?(dirty: boolean): void;
 }
 
@@ -35,22 +25,37 @@ export function TranslationCustomization({
   disabled,
   text,
   save,
+  customStyle,
+  revealCustom,
   onPendingChange,
 }: TranslationCustomizationProps) {
-  const savedStyle = preferences.styleId;
-  const savedGuidance = preferences.customGuidance ?? '';
-  const [styleId, setStyleId] = useState<StyleChoice>(savedStyle);
-  const [guidance, setGuidance] = useState(savedGuidance);
+  const savedIsCustom = !isBuiltInStyleId(preferences.styleId);
+  const savedChoice: StyleChoice = savedIsCustom
+    ? 'custom'
+    : (preferences.styleId as BuiltInStyleId);
+  const defaultCustomId = savedIsCustom
+    ? preferences.styleId
+    : (preferences.customStyles[0]?.id ?? '');
+  const [pendingChoice, setPendingChoice] = useState<StyleChoice | null>(
+    revealCustom !== undefined ? 'custom' : null,
+  );
+  const [pendingCustomId, setPendingCustomId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [dialog, setDialog] = useState<{ state: CustomStyleDialogState; nonce: number }>();
   const targetLanguage = preferences.targetLanguage;
-  const selectedSample = styleId === 'custom' ? undefined : styleSample(targetLanguage, styleId);
-  const bytes = utf8Bytes(guidance);
-  const invalid = styleId === 'custom' && !isValidCustomGuidance(guidance);
-  const dirty = styleId !== savedStyle || (styleId === 'custom' && guidance !== savedGuidance);
+  const choice = pendingChoice ?? savedChoice;
+  const selectedCustomId = pendingCustomId ?? defaultCustomId;
+
+  const customStyles = preferences.customStyles;
+  const selectedSample = choice === 'custom' ? undefined : styleSample(targetLanguage, choice);
+  const resolvedSample = resolveStyleSample(targetLanguage);
+  const dirty =
+    choice === 'custom' ? selectedCustomId !== preferences.styleId : choice !== savedChoice;
+  const invalid = choice === 'custom' && customStyles.length === 0;
   const note = invalid
-    ? text('styleNoteInvalid')
-    : styleId === 'custom'
-      ? text('styleNoteCustom')
+    ? text('styleNoteUnavailable')
+    : selectedSample !== undefined && resolvedSample.sameLanguage
+      ? text('styleNoteSameLanguage')
       : selectedSample !== undefined
         ? text('styleNoteSample')
         : text('styleNoteUnavailable');
@@ -60,71 +65,112 @@ export function TranslationCustomization({
     onPendingChange?.(dirty);
   }, [dirty, onPendingChange]);
 
+  function openDialog(state: CustomStyleDialogState): void {
+    setDialog((previous) => ({ state, nonce: (previous?.nonce ?? 0) + 1 }));
+  }
+
   async function submit(): Promise<void> {
-    if (disabledForSave) return;
+    if (disabledForSave || invalid) return;
     setSaving(true);
-    const ok = await save(
-      {
-        styleId,
-        ...(styleId === 'custom' && { customGuidance: guidance }),
-      },
-      'styleSaved',
-    );
+    const target = choice === 'custom' ? selectedCustomId : choice;
+    const ok = await save({ styleId: target }, 'styleSaved');
     setSaving(false);
-    if (ok) return;
+    if (ok) {
+      setPendingChoice(null);
+      setPendingCustomId(null);
+    }
   }
 
   function discard(): void {
-    setStyleId(savedStyle);
-    setGuidance(savedGuidance);
+    setPendingChoice(null);
+    setPendingCustomId(null);
     requestAnimationFrame(() => {
-      document.getElementById('style-option-' + savedStyle)?.focus();
+      document.getElementById('style-option-' + savedChoice)?.focus();
     });
   }
 
   return (
     <SettingGroup id="translation-style-heading" title={text('customizationHeading')} icon="pen">
       <div className="styles" role="group" aria-label={text('translationStyle')}>
-        {styleChoices.map((choice) => (
+        {styleChoices.map((label) => (
           <button
-            key={choice}
-            id={'style-option-' + choice}
+            key={label}
+            id={'style-option-' + label}
             type="button"
-            aria-pressed={styleId === choice}
+            aria-pressed={choice === label}
             disabled={disabled || saving}
-            onClick={() => setStyleId(choice)}
+            onClick={() => setPendingChoice(label)}
           >
-            {text(styleLabels[choice])}
+            {text(styleLabels[label])}
           </button>
         ))}
       </div>
+      {choice === 'custom' && (
+        <div className="custom-style-list">
+          <h3 className="custom-style-list-heading">{text('customStylesHeading')}</h3>
+          {customStyles.length === 0 ? (
+            <p className="custom-style-empty">{text('customStyleEmpty')}</p>
+          ) : (
+            <ul className="custom-style-items">
+              {customStyles.map((style) => (
+                <li key={style.id} className="custom-style-item">
+                  <label className="custom-style-choice">
+                    <input
+                      type="radio"
+                      name="custom-style-choice"
+                      value={style.id}
+                      checked={selectedCustomId === style.id}
+                      disabled={disabled || saving}
+                      onChange={() => setPendingCustomId(style.id)}
+                    />
+                    <span>{style.name ?? text('customStyleUntitled')}</span>
+                  </label>
+                  <button
+                    type="button"
+                    className="link-button"
+                    disabled={disabled || saving}
+                    onClick={() => openDialog({ mode: 'edit', style })}
+                  >
+                    {text('customStyleEdit')}
+                  </button>
+                  <button
+                    type="button"
+                    className="link-button danger"
+                    disabled={disabled || saving}
+                    onClick={() => openDialog({ mode: 'delete', style })}
+                  >
+                    {text('customStyleDelete')}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <button
+            id="custom-style-create"
+            type="button"
+            className="custom-style-create"
+            disabled={disabled || saving || customStyles.length >= 20}
+            onClick={() => openDialog({ mode: 'create' })}
+          >
+            {text('customStyleCreate')}
+          </button>
+          {customStyles.length >= 20 && <p className="form-error">{text('customStyleLimit')}</p>}
+        </div>
+      )}
       <div className="preview" hidden={selectedSample === undefined}>
-        <div className="bubble">{sampleSource(targetLanguage)}</div>
+        <div className="bubble" lang={resolvedSample.language} dir="auto">
+          {resolvedSample.text}
+        </div>
         <span aria-hidden="true">→</span>
         <div
           id="style-preview-output"
           className="bubble preview-output"
           lang={targetLanguage ?? undefined}
+          dir="auto"
         >
           {selectedSample ?? ''}
         </div>
       </div>
-      <label className="custom-style" htmlFor="custom-style-guidance" hidden={styleId !== 'custom'}>
-        {text('customGuidance')}
-        <textarea
-          id="custom-style-guidance"
-          rows={3}
-          placeholder={text('customGuidancePlaceholder')}
-          value={guidance}
-          disabled={disabled || saving}
-          aria-invalid={invalid && bytes > 0 ? true : undefined}
-          aria-describedby="custom-guidance-count"
-          onChange={(event) => setGuidance(event.currentTarget.value)}
-        />
-        <small id="custom-guidance-count">
-          {text('styleByteCount').replace('{bytes}', String(bytes))}
-        </small>
-      </label>
       <div className="row style-footer">
         <small id="style-note">{note}</small>
         <div className="actions">
@@ -141,6 +187,25 @@ export function TranslationCustomization({
           </button>
         </div>
       </div>
+      {dialog && (
+        <CustomStyleDialog
+          key={dialog.nonce}
+          state={dialog.state}
+          styles={customStyles}
+          selectedId={preferences.styleId}
+          limitReached={customStyles.length >= 20}
+          text={text}
+          onClose={() => setDialog(undefined)}
+          submit={async (change) => {
+            const ok = await customStyle(change);
+            if (ok) {
+              setPendingChoice(null);
+              setPendingCustomId(null);
+            }
+            return ok;
+          }}
+        />
+      )}
     </SettingGroup>
   );
 }

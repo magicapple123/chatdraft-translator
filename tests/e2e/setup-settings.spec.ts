@@ -56,7 +56,7 @@ test('guides the next missing setup step without granting access', async ({ exte
   await expect(options.getByRole('region', { name: '设置翻译' })).toBeVisible();
   await expect(options.getByLabel('目标语言')).toHaveValue('ja');
   await openSettingsCategory(options, 'sites');
-  await expect(options.getByRole('switch', { name: '通用模式' })).not.toBeChecked();
+  await expect(options.getByRole('switch', { name: '通用模式' })).toBeChecked();
   await openSettingsCategory(options, 'language');
   await options.screenshot({
     path: info.outputPath('destination-setup-zh-CN.png'),
@@ -89,16 +89,15 @@ test('refreshes localized shortcut assignments when the page regains focus', asy
   await options.goto(extension.origin + '/options.html');
   await openSettingsCategory(options, 'shortcuts');
   const shortcuts = options.locator('#settings-panel-shortcuts');
-  const translate = shortcuts
-    .locator('.shortcut-browser-list .row')
-    .filter({ hasText: 'Translate draft' });
+  const translate = shortcuts.locator('.shortcut-row').filter({ hasText: 'Translate draft' });
   const initial = await options.evaluate(
     async () =>
       (await chrome.commands.getAll()).find(({ name }) => name === 'translate-draft')?.shortcut,
   );
   await expect(translate).toContainText(initial || 'Unassigned');
-  await expect(shortcuts.getByText('chrome://extensions/shortcuts')).toBeVisible();
-  await expect(shortcuts.getByText('edge://extensions/shortcuts')).toBeVisible();
+  await expect(shortcuts.locator('.shortcut-address-row code')).toContainText(
+    'extensions/shortcuts',
+  );
   await options.evaluate(() => {
     document.documentElement.dataset['fixtureCommands'] = 'changed';
     document.dispatchEvent(new Event('visibilitychange'));

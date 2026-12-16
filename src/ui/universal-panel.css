@@ -5,6 +5,9 @@
   position: fixed;
   inset: auto 12px 12px auto;
   z-index: 2147483647;
+  isolation: isolate;
+  pointer-events: auto;
+  opacity: 1;
   box-sizing: border-box;
   inline-size: max-content;
   max-inline-size: min(360px, calc(100vw - 24px));
@@ -28,7 +31,6 @@
 }
 @keyframes enter {
   from {
-    opacity: 0;
     transform: translateY(3px);
   }
 }

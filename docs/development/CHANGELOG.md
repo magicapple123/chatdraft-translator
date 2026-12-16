@@ -1,5 +1,21 @@
 # Changelog
 
+## Issue batch Q-01 – Q-09 · 2026-12-17
+
+| Change | Reason and affected areas | Requirements / decisions | Owner approval |
+| --- | --- | --- | --- |
+| Popup quick settings (Q-01): 360px read/write surface for target language, style and default Provider selection with read-only access state; routes to Options `#providers` and `#custom-style`; Popup write allowlist and redacted view in settings worker. | Let users configure common choices without opening Settings while keeping API keys, guidance and permissions in Options. | FR-013, FR-016; ADR-006, API contracts, PRIVACY | Approved 2026-12-17 |
+| Named custom styles (Q-02): schema v10 with up to 20 named styles, lazy migration of legacy guidance, Options list/dialog CRUD, atomic fallback to Natural, Popup select without guidance. | Multiple reusable named styles with lossless migration and no prompt-name leakage. | FR-005; settings schema v10, API contracts, PRD | Approved 2026-12-17 |
+| Provider page and model discovery (Q-03): redesigned cards, badge-only default, placeholders, host-based inline brand icons with notices, Options-only `settings.model-list.*` fetch with exact-origin permission and temporary-permission cleanup. | Denser multi-Provider management, brand recognition and controlled model discovery without new permission declarations. | FR-007, FR-020; ADR-004/ADR-008 notes, PRIVACY, THIRD_PARTY_NOTICES | Approved 2026-12-17 |
+| Browser shortcut settings and page-local removal (Q-04): removed page-local shortcuts, prefs and runtime wiring; read-only browser Commands rows, browser detection, open/copy entry points and three-second inline test with Options-only test port. | Remove overlapping second shortcut system and provide reliable browser-settings guidance and recognition testing. | FR-011, FR-017 superseded, TC-24/TC-25; schema v10 migration | Approved 2026-12-17 |
+| Context copy and unified site marks (Q-05/Q-06): generic context description, labeled supported-sites icon row, shared 24px SiteMark in Sites & permissions and Context settings. | Remove hardcoded site names from explanatory copy and unify site icon treatment. | FR-006 UI copy; INTERACTION_SPEC, UI_GUIDELINES | Approved 2026-12-17 |
+| Universal Mode new default (Q-07): new profiles default on, explicit saved values and v1 missing-field fallback (off) preserved; runtime unchanged. | New users can invoke Universal Mode immediately; next release must refresh live privacy/store text. | FR-015; ADR-0010 addendum, PRIVACY | Approved 2026-12-17 |
+| Universal overlay isolation and Instagram hidden-panel fix (Q-08): host mounted on `document.documentElement` with `!important` isolation, opaque isolated panel, translate-only entry, focus ownership preserved. | Panels must never be translucent, clipped or hidden by host ancestors, including Instagram DMs. | NFR-001/FR-009 UI overlay; INTERACTION_SPEC, TDD | Approved 2026-12-17 |
+| Device-language style samples (Q-09): shared 39-language list, device-language source sentence resolution and safe fallback, `lang`/`dir="auto"`, same-language note in Options and Popup. | Source samples match the user's device language and RTL text renders correctly. | FR-005; TDD, PRD, UI_GUIDELINES | Approved 2026-12-17 |
+
+| Verification | Fixture E2E, unit, integration, static gates and real Edge device checks recorded in `.workbuddy/handoff/FINAL_REPORT.md` and `docs/quality/TESTING.md`; 0.1.0 release artifacts, tags, live privacy policy and store listing unchanged. | NFR-003 | Local evidence; next-version release actions require owner decision. |
+
+
 This is an append-only chronological log: it includes both pre-release history and changes after 0.1.0. Current release facts are in [RELEASE_STATUS.json](RELEASE_STATUS.json) and `pnpm agent:context`; the dated headings below name the delivered state.
 
 ## Unreleased

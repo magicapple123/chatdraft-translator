@@ -1,3 +1,4 @@
+import type { CustomStyleChange } from '../settings/custom-styles';
 import type { UiLocale } from '../settings/preferences';
 import type { ProviderMutation } from '../settings/provider-record';
 import type { ProviderDisclosure } from '../settings/settings-record';
@@ -14,7 +15,13 @@ import {
 type Listener = (view: SettingsView) => void;
 type SettingsMutationRequest = Exclude<
   SettingsRequest,
-  { kind: 'settings.provider-test.start' | 'settings.provider-test.cancel' }
+  {
+    kind:
+      | 'settings.provider-test.start'
+      | 'settings.provider-test.cancel'
+      | 'settings.model-list.start'
+      | 'settings.model-list.cancel';
+  }
 >;
 type RequestBody = SettingsMutationRequest extends infer Request
   ? Request extends SettingsRequest
@@ -33,13 +40,11 @@ type PendingProviderTest = {
   resolve(outcome: ProviderTestOutcome): void;
   timeout: ReturnType<typeof setTimeout>;
 };
-
 export interface ProviderTestHandle {
   readonly testId: string;
   readonly result: Promise<ProviderTestOutcome>;
   cancel(): void;
 }
-
 const unavailable: SettingsView = { state: 'error', code: 'SETTINGS_UNAVAILABLE' };
 const unconfirmed: SettingsView = { state: 'error', code: 'SETTINGS_WRITE_UNCONFIRMED' };
 
@@ -52,32 +57,29 @@ export class SettingsClient {
   private readonly providerTests = new Map<string, PendingProviderTest>();
   private reconnectTimer: ReturnType<typeof setTimeout> | undefined;
   private reconnectDelayMs = 250;
-
   constructor(private readonly connect: () => SettingsPort) {}
 
   getSettings(): Promise<SettingsView> {
     return this.request({ kind: 'settings.get' });
   }
-
   updateLocale(uiLocale: UiLocale, expectedRevision: number): Promise<SettingsView> {
     return this.updatePreferences({ uiLocale }, expectedRevision);
   }
-
   updatePreferences(patch: PreferencesPatch, expectedRevision: number): Promise<SettingsView> {
     return this.request({ kind: 'settings.update', expectedRevision, patch });
   }
-
   updateProvider(change: ProviderMutation, expectedRevision: number): Promise<SettingsView> {
     return this.request({ kind: 'settings.provider', expectedRevision, change });
   }
-
+  updateCustomStyle(change: CustomStyleChange, expectedRevision: number): Promise<SettingsView> {
+    return this.request({ kind: 'settings.custom-style', expectedRevision, change });
+  }
   acknowledgeProvider(
     disclosure: ProviderDisclosure,
     expectedRevision: number,
   ): Promise<SettingsView> {
     return this.request({ kind: 'settings.provider.acknowledge', disclosure, expectedRevision });
   }
-
   startProviderTest(providerId: string, providerRevision: number): ProviderTestHandle {
     const testId = crypto.randomUUID();
     let port: SettingsPort;
@@ -131,11 +133,9 @@ export class SettingsClient {
     if (this.latest) listener(this.latest);
     return () => this.listeners.delete(listener);
   }
-
   isConnected(): boolean {
     return this.port !== undefined;
   }
-
   close(): void {
     this.cancelReconnect();
     if (this.port) this.connectionLost(this.port, false);
@@ -189,6 +189,7 @@ export class SettingsClient {
       return;
     }
 
+    if (message.kind === 'settings.model-list.result') return;
     if (message.kind === 'settings.provider-test.result') {
       const pendingTest = this.providerTests.get(message.testId);
       if (!pendingTest || pendingTest.port !== port || pendingTest.requestId !== message.requestId)
@@ -279,8 +280,7 @@ export class SettingsClient {
       if (
         this.latest?.state === 'ready' &&
         this.latest.revision === view.revision &&
-        JSON.stringify(this.latest.translation?.siteGrants) ===
-          JSON.stringify(view.translation?.siteGrants) &&
+        JSON.stringify(siteGrantsOf(this.latest)) === JSON.stringify(siteGrantsOf(view)) &&
         JSON.stringify(this.latest.translation?.providerAccesses) ===
           JSON.stringify(view.translation?.providerAccesses)
       ) {
@@ -288,8 +288,12 @@ export class SettingsClient {
       }
       this.revision = view.revision;
     }
-
     this.latest = view;
     for (const listener of this.listeners) listener(view);
   }
+}
+
+function siteGrantsOf(view: SettingsView): unknown {
+  if (view.state !== 'ready' || !view.translation) return undefined;
+  return 'siteGrants' in view.translation ? view.translation.siteGrants : undefined;
 }

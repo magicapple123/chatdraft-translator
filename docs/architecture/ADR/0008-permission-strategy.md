@@ -55,3 +55,7 @@ With the unmodified build in Windows Chrome and Edge, revoking the Provider perm
 ## Per-Provider connection-test access · 2026-12-15
 
 Settings connection tests reuse the explicit saved-Provider endpoint confirmation and its individual optional host grant. The worker rechecks the Provider ID, saved revision, exact endpoint and grant before egress. Editing or deleting that Provider, revoking its grant, or disconnecting Options cancels its active test. The synthetic request carries no page text or chat context. No broader host pattern or permission was added. [Implementation](../../development/SETTINGS_TEST_CONTROLS_PLAN.md)
+
+## Addendum · 2026-12-17 (Q-03 model list)
+
+Fetching model IDs from the Options Provider form requests only the exact optional origin `${protocol}//${hostname}/*` for the validated Provider base URL, inside the click gesture, and reuses existing grants where present. The worker verifies the permission before sending only `Authorization: Bearer` and `Accept: application/json` to the derived `/models` endpoint, rejects redirects/credentials/query/fragment, enforces timeout/size/model/ID bounds, and returns only model IDs or safe reasons. The request never carries draft/context and does not acknowledge translation disclosure. A first-granted origin is revoked when an unsaved new Provider is cancelled and no saved Provider references it. No manifest permission or new host pattern is declared.

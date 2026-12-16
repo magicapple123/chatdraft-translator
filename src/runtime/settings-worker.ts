@@ -4,21 +4,21 @@ import {
   type DedicatedSiteId,
 } from '../dedicated-sites';
 import type { SettingsMutation, SettingsStore } from '../settings/settings-store';
-import { summarizeProvider } from '../settings/provider-record';
 import type { ProviderAccess } from './provider-access';
 import {
   settingsPortName,
   settingsProtocolVersion,
   settingsRequestSchema,
   type ProviderTestOutcome,
-  type ProviderAccessView,
   type SettingsRequest,
   type SettingsPort,
   type SettingsResponse,
   type SettingsView,
-  type SiteGrants,
 } from './settings-protocol';
 
+import { createModelListJobs, type ModelListPermissions } from './model-list-jobs';
+import { matchesExtensionPageUrl } from './page-url';
+import { popupAllowsRequest, settingsView, type ParticipantRole } from './settings-views';
 interface SettingsPages {
   extensionId: string;
   origin: string;
@@ -40,7 +40,7 @@ interface ProviderTestJob {
 }
 
 interface SettingsParticipant {
-  readonly canWrite: boolean;
+  readonly role: ParticipantRole;
   readonly tests: Map<string, ProviderTestJob>;
 }
 
@@ -50,13 +50,16 @@ export function createSettingsWorker(
   providerAccess?: ProviderAccess,
   siteGrant?: (site: DedicatedSiteId) => Promise<boolean>,
   providerTests?: ProviderTestRunner,
+  modelListPermissions?: ModelListPermissions,
 ) {
   const participants = new Map<SettingsPort, SettingsParticipant>();
+  const modelLists = createModelListJobs(modelListPermissions);
 
   function disconnectParticipant(port: SettingsPort): void {
     const participant = participants.get(port);
     if (!participant) return;
     for (const job of participant.tests.values()) job.controller.abort();
+    modelLists.clear(port);
     participants.delete(port);
   }
 
@@ -78,15 +81,25 @@ export function createSettingsWorker(
   }
 
   async function publish(result: SettingsMutation, optionsOnly = false): Promise<void> {
-    const options = await settingsView(result, true, providerAccess, siteGrant);
-    if (options.state !== 'ready') return;
-    const popup = { state: options.state, revision: options.revision, uiLocale: options.uiLocale };
+    if (result.state !== 'ready') return;
+    const optionsView = await settingsView(result, 'options', providerAccess, siteGrant);
+    const needsPopup =
+      !optionsOnly && [...participants.values()].some(({ role }) => role === 'popup');
+    const popupView = needsPopup
+      ? await settingsView(result, 'popup', providerAccess, siteGrant)
+      : undefined;
     for (const [port, participant] of participants) {
-      if (participant.canWrite || !optionsOnly) {
+      if (participant.role === 'options') {
         reply(port, {
           version: settingsProtocolVersion,
           kind: 'settings.changed',
-          view: participant.canWrite ? options : popup,
+          view: optionsView as Extract<SettingsView, { state: 'ready' }>,
+        });
+      } else if (popupView) {
+        reply(port, {
+          version: settingsProtocolVersion,
+          kind: 'settings.changed',
+          view: popupView as Extract<SettingsView, { state: 'ready' }>,
         });
       }
     }
@@ -94,8 +107,12 @@ export function createSettingsWorker(
 
   providerAccess?.onPermissionChange(() => {
     cancelTests();
-    if ([...participants.values()].some(({ canWrite }) => canWrite)) {
-      void store.read().then((result) => publish(result, true));
+    const optionsConnected = [...participants.values()].some(({ role }) => role === 'options');
+    if (optionsConnected) {
+      void store.read().then((result) => {
+        if (result.state === 'ready') return publish(result, false);
+        return undefined;
+      });
     }
   });
 
@@ -103,13 +120,27 @@ export function createSettingsWorker(
     const participant = participants.get(port);
     if (!participant) return;
     const parsed = settingsRequestSchema.safeParse(payload);
-    if (!parsed.success || (parsed.data.kind !== 'settings.get' && !participant.canWrite)) {
+    if (!parsed.success) {
+      disconnectParticipant(port);
+      port.disconnect();
+      return;
+    }
+    const request = parsed.data;
+    if (participant.role === 'popup' && !popupAllowsRequest(request)) {
       disconnectParticipant(port);
       port.disconnect();
       return;
     }
 
-    const request = parsed.data;
+    if (request.kind === 'settings.model-list.cancel') {
+      modelLists.cancel(port, request.listId);
+      return;
+    }
+    if (request.kind === 'settings.model-list.start') {
+      modelLists.start(port, request, (payload) => reply(port, payload));
+      return;
+    }
+
     if (request.kind === 'settings.provider-test.cancel') {
       participant.tests.get(request.testId)?.controller.abort();
       return;
@@ -136,6 +167,9 @@ export function createSettingsWorker(
       }
       case 'settings.provider':
         result = await store.updateProvider(request.change, request.expectedRevision);
+        break;
+      case 'settings.custom-style':
+        result = await store.updateCustomStyle(request.change, request.expectedRevision);
         break;
       case 'settings.provider.acknowledge':
         result = providerAccess
@@ -165,7 +199,7 @@ export function createSettingsWorker(
       version: settingsProtocolVersion,
       kind: 'settings.result',
       requestId: request.requestId,
-      view: await settingsView(result, participant.canWrite, providerAccess, siteGrant),
+      view: await settingsView(result, participant.role, providerAccess, siteGrant),
     });
   }
 
@@ -221,61 +255,21 @@ export function createSettingsWorker(
       return;
     }
 
-    const canWrite = sender.url === pages.optionsUrl;
-    if (!canWrite && sender.url !== pages.popupUrl) {
+    const role: ParticipantRole | undefined = matchesExtensionPageUrl(sender.url, pages.optionsUrl)
+      ? 'options'
+      : matchesExtensionPageUrl(sender.url, pages.popupUrl)
+        ? 'popup'
+        : undefined;
+    if (!role) {
       port.disconnect();
       return;
     }
 
-    const participant: SettingsParticipant = { canWrite, tests: new Map() };
+    const participant: SettingsParticipant = { role, tests: new Map() };
     participants.set(port, participant);
     port.onDisconnect.addListener(() => disconnectParticipant(port));
     port.onMessage.addListener((payload) => {
       void receive(port, payload);
     });
-  };
-}
-
-async function settingsView(
-  result: SettingsMutation,
-  options: boolean,
-  access?: ProviderAccess,
-  siteGrant?: (site: DedicatedSiteId) => Promise<boolean>,
-): Promise<SettingsView> {
-  if (result.state === 'error') return result;
-  const {
-    preferences: { uiLocale, ...translation },
-    revision,
-    providers,
-    defaultProviderId,
-  } = result.record;
-  let providerAccesses: Record<string, ProviderAccessView> | undefined;
-  if (options && access) {
-    providerAccesses = {};
-    for (const { id } of providers) {
-      const state = await access.describeProvider(result.record, id);
-      if (state) providerAccesses[id] = state;
-    }
-  }
-  let siteGrants: SiteGrants | undefined;
-  if (options && siteGrant) {
-    const granted = await Promise.all(
-      dedicatedSiteIds.map(async (site) => (await siteGrant?.(site)) === true),
-    );
-    siteGrants = { discord: granted[0] === true, instagram: granted[1] === true };
-  }
-  return {
-    state: 'ready',
-    revision,
-    uiLocale,
-    ...(options && {
-      translation: {
-        preferences: translation,
-        providers: providers.map(summarizeProvider),
-        defaultProviderId,
-        ...(providerAccesses && { providerAccesses }),
-        ...(siteGrants && { siteGrants }),
-      },
-    }),
   };
 }

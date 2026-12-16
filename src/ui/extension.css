@@ -178,22 +178,6 @@ h2 {
   color: var(--muted);
   overflow-wrap: anywhere;
 }
-.page-shortcut-control {
-  display: grid;
-  gap: 6px;
-  padding-block: 12px;
-  border-block-end: 1px solid var(--line);
-}
-.page-shortcut-control h3,
-.page-shortcut-control p {
-  margin: 0;
-}
-.page-shortcut-value {
-  color: var(--muted);
-}
-.page-shortcut-control .setting-note {
-  min-block-size: 1.45em;
-}
 .preference-row kbd {
   overflow-wrap: anywhere;
 }

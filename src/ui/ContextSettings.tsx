@@ -7,6 +7,7 @@ import type { PreferencesPatch } from '../settings/translation-preferences';
 import { maximumContextLimits } from '../translation/context-budget';
 import { contextStatus } from './settings/context-status';
 import { SettingGroup, SettingRow, SettingsSwitch } from './settings/settings-controls';
+import { SiteMark } from './site-mark';
 
 interface ContextSettingsProps {
   readonly preferences: TranslationSettingsView['preferences'];
@@ -83,7 +84,20 @@ export function ContextSettings({
       <SettingRow
         htmlFor="experimental-context"
         label={text('contextIncludeMessages')}
-        description={<span id="context-description">{text('contextDescription')}</span>}
+        description={
+          <span id="context-description">
+            <span>{text('contextDescription')}</span>
+            <span
+              className="context-support"
+              role="img"
+              aria-label={text('contextSupportedSitesAria')}
+            >
+              <span className="context-support-label">{text('contextSupportedSitesLabel')}</span>
+              <SiteMark site="discord" title={text('contextSiteDiscordTitle')} />
+              <SiteMark site="instagram" title={text('contextSiteInstagramTitle')} />
+            </span>
+          </span>
+        }
         control={
           <SettingsSwitch
             id="experimental-context"

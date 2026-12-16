@@ -9,6 +9,8 @@ import '../../src/ui/settings/settings.css';
 import '../../src/ui/settings/settings-controls.css';
 import '../../src/ui/settings/settings-pages.css';
 import '../../src/ui/settings/settings-provider.css';
+import '../../src/ui/settings/settings-provider-form.css';
+import '../../src/ui/settings/settings-custom-style.css';
 import '../../src/ui/settings/settings-shortcut.css';
 import '../../src/ui/settings/settings-responsive.css';
 

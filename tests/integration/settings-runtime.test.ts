@@ -1,72 +1,21 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { SettingsClient } from '../../src/runtime/settings-client';
-import {
-  settingsPortName,
-  settingsProtocolVersion,
-  type SettingsPort,
-  type SettingsRequest,
-  type SettingsResponse,
-} from '../../src/runtime/settings-protocol';
+import { settingsProtocolVersion } from '../../src/runtime/settings-protocol';
 import { createSettingsWorker } from '../../src/runtime/settings-worker';
 import { createTrustedStorage } from '../../src/runtime/trusted-storage';
 import { SettingsStore } from '../../src/settings/settings-store';
-
-const origin = 'chrome-extension://synthetic';
-const pages = {
-  extensionId: 'synthetic',
+import {
+  fakePort,
+  freshPreferences,
+  get,
+  optionsTranslation,
   origin,
-  optionsUrl: origin + '/options.html',
-  popupUrl: origin + '/popup.html',
-};
-
-function fakePort(
-  sender: SettingsPort['sender'] = { id: pages.extensionId, url: pages.optionsUrl },
-) {
-  const messages = new Set<(message: unknown) => void>();
-  const disconnects = new Set<() => void>();
-  return {
-    name: settingsPortName,
-    sender,
-    onMessage: { addListener: (listener: (message: unknown) => void) => messages.add(listener) },
-    onDisconnect: { addListener: (listener: () => void) => disconnects.add(listener) },
-    postMessage: vi.fn<(message: SettingsRequest | SettingsResponse) => void>(),
-    disconnect: vi.fn(() => disconnects.forEach((listener) => listener())),
-    receive: (message: unknown) => messages.forEach((listener) => listener(message)),
-  } satisfies SettingsPort & { receive(message: unknown): void };
-}
-
-function setupWorker() {
-  let stored: Record<string, unknown> = {};
-  const area = {
-    setAccessLevel: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
-    get: vi.fn(async () => structuredClone(stored)),
-    set: vi.fn(async (items: Record<string, unknown>) => {
-      stored = structuredClone(items);
-    }),
-  };
-  const connect = createSettingsWorker(new SettingsStore(createTrustedStorage(area)), pages);
-  return { area, connect };
-}
-
-const get = { version: settingsProtocolVersion, kind: 'settings.get', requestId: 'read' } as const;
-const update = {
-  version: settingsProtocolVersion,
-  kind: 'settings.update',
-  requestId: 'write',
-  expectedRevision: 0,
-  patch: { uiLocale: 'zh-CN' },
-} as const;
-
-const ready = (revision: number, uiLocale: 'en' | 'zh-CN') =>
-  ({ state: 'ready', uiLocale, revision }) as const;
-
-function result(
-  requestId: string,
-  view: Extract<SettingsResponse, { kind: 'settings.result' }>['view'],
-): Extract<SettingsResponse, { kind: 'settings.result' }> {
-  return { version: settingsProtocolVersion, kind: 'settings.result', requestId, view };
-}
+  pages,
+  ready,
+  result,
+  setupWorker,
+  update,
+} from './settings-test-helpers';
 
 describe('trusted worker settings route', () => {
   it.each([
@@ -115,7 +64,38 @@ describe('trusted worker settings route', () => {
         endpoint: 'https://example.test/v1/chat/completions',
       },
     },
-  ])('disallows a valid write from the read-only popup', (request) => {
+    {
+      ...get,
+      kind: 'settings.provider',
+      requestId: 'provider-add',
+      expectedRevision: 0,
+      change: {
+        operation: 'add',
+        fields: { name: 'Local', model: 'fixture', baseUrl: 'http://127.0.0.1:8080', apiKey: 'k' },
+      },
+    },
+    {
+      ...get,
+      kind: 'settings.custom-style',
+      requestId: 'style',
+      expectedRevision: 0,
+      change: { operation: 'add', name: 'Polite', guidance: 'Be polite.' },
+    },
+    {
+      ...get,
+      kind: 'settings.provider-test.start',
+      testId: '9801f131-1004-4be5-8c9e-5237e2ef0ff4',
+      providerId: '9801f131-1004-4be5-8c9e-5237e2ef0ff5',
+      providerRevision: 1,
+    },
+    {
+      ...get,
+      kind: 'settings.update',
+      requestId: 'write-mode',
+      expectedRevision: 0,
+      patch: { mode: 'preview-before-replace' },
+    },
+  ])('disconnects out-of-scope popup traffic before touching settings', (request) => {
     const { area, connect } = setupWorker();
     const popup = fakePort({ id: pages.extensionId, url: pages.popupUrl });
     connect(popup);
@@ -163,32 +143,20 @@ describe('trusted worker settings route', () => {
       expect(options.postMessage).toHaveBeenLastCalledWith(
         result('write', {
           ...confirmed,
-          translation: {
-            preferences: {
-              universalMode: false,
-              discordEnabled: false,
-              instagramEnabled: false,
-              targetLanguage: null,
-              mode: 'instant-replace',
-              styleId: 'natural',
-              customGuidance: null,
-              contextLimits: { messageCount: 10, estimatedTokens: 2_000 },
-              translatePageShortcut: null,
-              undoPageShortcut: null,
-              selectionTranslation: false,
-              experimentalContextEnabled: false,
-            },
-            providers: [],
-            defaultProviderId: null,
-          },
+          translation: optionsTranslation,
         }),
       ),
     );
     expect(popup.postMessage).toHaveBeenCalledExactlyOnceWith({
       version: settingsProtocolVersion,
       kind: 'settings.changed',
-      view: confirmed,
+      view: {
+        ...confirmed,
+        translation: { preferences: freshPreferences, providers: [], defaultProviderId: null },
+      },
     });
+    expect(JSON.stringify(popup.postMessage.mock.calls)).not.toContain('customGuidance');
+    expect(JSON.stringify(popup.postMessage.mock.calls)).not.toContain('siteGrants');
     expect(closed.postMessage).not.toHaveBeenCalled();
     expect(area.set).toHaveBeenCalledTimes(1);
     expect(area.get).toHaveBeenCalledTimes(2);
@@ -234,61 +202,25 @@ describe('trusted worker settings route', () => {
     expect(popup.postMessage).toHaveBeenCalledExactlyOnceWith({
       version: settingsProtocolVersion,
       kind: 'settings.changed',
-      view: ready(1, 'en'),
+      view: {
+        state: 'ready',
+        revision: 1,
+        uiLocale: 'en',
+        translation: {
+          preferences: freshPreferences,
+          providers: [
+            expect.objectContaining({
+              hasApiKey: true,
+              endpoint: 'http://127.0.0.1:8080/v1/chat/completions',
+            }),
+          ],
+          defaultProviderId: null,
+        },
+      },
     });
+    expect(JSON.stringify(popup.postMessage.mock.calls)).not.toContain(apiKey);
     popup.receive({ ...message, expectedRevision: 1 });
     expect(popup.disconnect).toHaveBeenCalledOnce();
     expect(area.set).toHaveBeenCalledOnce();
-  });
-});
-
-describe('settings client', () => {
-  it('keeps the newest revision and ignores invalid or unrelated replies', async () => {
-    const port = fakePort();
-    const client = new SettingsClient(() => port);
-    const listener = vi.fn();
-    client.subscribe(listener);
-
-    const pending = client.getSettings();
-    const request = port.postMessage.mock.calls[0]?.[0];
-    if (request?.kind !== 'settings.get') throw new Error('Expected an outbound settings read');
-    const { requestId } = request;
-
-    port.receive(result('unrelated', ready(3, 'en')));
-    port.receive({ ...result(requestId, ready(4, 'en')), version: 2 });
-    expect(listener).not.toHaveBeenCalled();
-
-    port.receive({
-      version: settingsProtocolVersion,
-      kind: 'settings.changed',
-      view: ready(2, 'zh-CN'),
-    });
-    port.receive(result(requestId, ready(0, 'en')));
-    await expect(pending).resolves.toEqual(ready(2, 'zh-CN'));
-    expect(listener).toHaveBeenCalledExactlyOnceWith(ready(2, 'zh-CN'));
-    client.close();
-  });
-
-  it('marks a lost write unconfirmed and reopens only for a new request', async () => {
-    const first = fakePort();
-    const second = fakePort();
-    const connect = vi.fn().mockReturnValueOnce(first).mockReturnValueOnce(second);
-    const client = new SettingsClient(connect);
-    const updateResult = client.updateLocale('zh-CN', 0);
-    first.disconnect();
-    await expect(updateResult).resolves.toEqual({
-      state: 'error',
-      code: 'SETTINGS_WRITE_UNCONFIRMED',
-    });
-    expect(connect).toHaveBeenCalledTimes(1);
-
-    const readResult = client.getSettings();
-    const request = second.postMessage.mock.calls[0]?.[0];
-    if (request?.kind !== 'settings.get') throw new Error('Expected an explicit new read');
-    second.receive(result(request.requestId, ready(1, 'zh-CN')));
-    await expect(readResult).resolves.toEqual(ready(1, 'zh-CN'));
-    expect(first.postMessage).toHaveBeenCalledTimes(1);
-    expect(second.postMessage).toHaveBeenCalledTimes(1);
-    client.close();
   });
 });

@@ -3,48 +3,9 @@ import type { TranslationSettingsView } from '../runtime/settings-protocol';
 import type { UiLocale } from '../settings/preferences';
 import type { PreferencesPatch } from '../settings/translation-preferences';
 import { SettingGroup, SettingRow, SettingsSwitch } from './settings/settings-controls';
+import { TARGET_LANGUAGES } from './settings/target-languages';
 
-const supportedTargets = [
-  'ar',
-  'bg',
-  'bn',
-  'cs',
-  'da',
-  'de',
-  'el',
-  'en',
-  'es',
-  'fa',
-  'fi',
-  'fil',
-  'fr',
-  'he',
-  'hi',
-  'hr',
-  'hu',
-  'id',
-  'it',
-  'ja',
-  'ko',
-  'ms',
-  'nl',
-  'no',
-  'pl',
-  'pt',
-  'pt-BR',
-  'ro',
-  'ru',
-  'sk',
-  'sv',
-  'ta',
-  'th',
-  'tr',
-  'uk',
-  'ur',
-  'vi',
-  'zh-CN',
-  'zh-TW',
-];
+const supportedTargets: readonly string[] = TARGET_LANGUAGES;
 
 interface TranslationSettingsProps {
   readonly preferences: TranslationSettingsView['preferences'];

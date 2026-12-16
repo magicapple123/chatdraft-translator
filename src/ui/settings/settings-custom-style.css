@@ -1,0 +1,168 @@
+/* Popup quick settings and named custom styles. */
+body.popup-page {
+  inline-size: 360px;
+  width: 360px;
+}
+.popup-panel {
+  padding: 14px 16px;
+}
+.popup-panel h1 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+.popup-panel h2 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #1c2839;
+}
+.popup-section {
+  padding: 10px 0;
+  border-top: 1px solid #ebedf2;
+}
+.popup-panel .styles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.popup-panel .styles button {
+  border: 1px solid #dce2ec;
+  border-radius: 6px;
+  background: #fff;
+  color: #2a3648;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.popup-panel .styles button[aria-pressed='true'],
+.popup-panel .styles button:hover {
+  border-color: #245ac2;
+  background: #eef4ff;
+  color: #17408f;
+}
+.popup-panel .preview {
+  margin-top: 8px;
+}
+.popup-custom-style {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.popup-custom-style select {
+  width: 100%;
+  max-width: 100%;
+}
+.popup-note {
+  display: block;
+  margin-top: 6px;
+  color: #606c7e;
+  font-size: 12px;
+}
+.popup-access {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 4px;
+  font-size: 12px;
+  color: #40506a;
+}
+.popup-access .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c98a16;
+}
+.popup-access .dot.ok {
+  background: #1f8a4c;
+}
+.popup-open-settings {
+  margin-top: 10px;
+}
+.custom-style-list {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid #e3e8ef;
+  border-radius: 8px;
+  background: #fafbfd;
+}
+.custom-style-list-heading {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.custom-style-empty {
+  margin: 0 0 8px;
+  color: #606c7e;
+  font-size: 13px;
+}
+.custom-style-items {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.custom-style-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+.custom-style-choice {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.custom-style-choice span {
+  overflow-wrap: anywhere;
+}
+.link-button {
+  border: 0;
+  background: none;
+  color: #245ac2;
+  padding: 3px 5px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.link-button:hover {
+  text-decoration: underline;
+}
+.link-button.danger {
+  color: #a12622;
+}
+.custom-style-form {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.custom-style-form label {
+  font-weight: 600;
+  font-size: 13px;
+}
+.custom-style-form input,
+.custom-style-form textarea {
+  width: 100%;
+  max-width: 100%;
+}
+.custom-style-form textarea {
+  resize: vertical;
+  min-height: 84px;
+  font: inherit;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.style-byte-count {
+  font-size: 12px;
+  color: #606c7e;
+}
+.form-error {
+  margin: 0;
+  color: #982e29;
+  font-size: 12px;
+}

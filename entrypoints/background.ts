@@ -6,6 +6,7 @@ import { ProviderAccess } from '../src/runtime/provider-access';
 import { ProviderTestService } from '../src/runtime/provider-test-service';
 import { createSettingsWorker } from '../src/runtime/settings-worker';
 import { createTrustedStorage } from '../src/runtime/trusted-storage';
+import { installShortcutTestService } from '../src/runtime/shortcut-test-service';
 import { installUniversalInvocation } from '../src/runtime/universal-invocation';
 import { SettingsStore } from '../src/settings/settings-store';
 
@@ -26,8 +27,16 @@ export default defineBackground(() => {
     providerAccess,
     hasSiteGrant,
     providerTests,
+    browser.permissions,
   );
 
   browser.runtime.onConnect.addListener(connect);
+  const shortcutTest = installShortcutTestService({
+    extensionId: browser.runtime.id,
+    origin: 'chrome-extension://' + browser.runtime.id,
+    optionsUrl,
+  });
+  browser.runtime.onConnect.addListener(shortcutTest.connect);
+  browser.commands.onCommand.addListener((command) => shortcutTest.dispatch(command));
   installUniversalInvocation(store, providerAccess);
 });

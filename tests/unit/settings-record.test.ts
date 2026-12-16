@@ -1,31 +1,32 @@
 import { describe, expect, it } from 'vitest';
 
-import { readSettingsRecord } from '../../src/settings/settings-record';
+import { readSettingsRecord } from '../../src/settings/settings-migrations';
+import { validateSettingsRecord } from '../../src/settings/settings-record';
 import { newProviderSchema, summarizeProvider } from '../../src/settings/provider-record';
 import { canonicalTargetLanguage } from '../../src/settings/translation-preferences';
 
+const freshPreferences = {
+  uiLocale: 'en',
+  universalMode: true,
+  discordEnabled: false,
+  instagramEnabled: false,
+  targetLanguage: null,
+  mode: 'instant-replace',
+  styleId: 'natural',
+  customStyles: [],
+  contextLimits: { messageCount: 10, estimatedTokens: 2_000 },
+  selectionTranslation: false,
+  experimentalContextEnabled: false,
+};
+
 describe('settings records', () => {
-  it('starts in English with optional translation modes disabled', () => {
+  it('starts in English with Universal Mode on by default', () => {
     expect(readSettingsRecord(undefined)).toEqual({
       state: 'ready',
       record: {
-        schemaVersion: 9,
+        schemaVersion: 10,
         revision: 0,
-        preferences: {
-          uiLocale: 'en',
-          universalMode: false,
-          discordEnabled: false,
-          instagramEnabled: false,
-          targetLanguage: null,
-          mode: 'instant-replace',
-          styleId: 'natural',
-          customGuidance: null,
-          contextLimits: { messageCount: 10, estimatedTokens: 2_000 },
-          translatePageShortcut: null,
-          undoPageShortcut: null,
-          selectionTranslation: false,
-          experimentalContextEnabled: false,
-        },
+        preferences: freshPreferences,
         providers: [],
         defaultProviderId: null,
         providerDisclosures: {},
@@ -38,23 +39,9 @@ describe('settings records', () => {
     expect(readSettingsRecord(stored)).toEqual({
       state: 'ready',
       record: {
-        schemaVersion: 9,
+        schemaVersion: 10,
         revision: 2,
-        preferences: {
-          uiLocale: 'zh-CN',
-          universalMode: false,
-          discordEnabled: false,
-          instagramEnabled: false,
-          targetLanguage: null,
-          mode: 'instant-replace',
-          styleId: 'natural',
-          customGuidance: null,
-          contextLimits: { messageCount: 10, estimatedTokens: 2_000 },
-          translatePageShortcut: null,
-          undoPageShortcut: null,
-          selectionTranslation: false,
-          experimentalContextEnabled: false,
-        },
+        preferences: { ...freshPreferences, uiLocale: 'zh-CN', universalMode: false },
         providers: [],
         defaultProviderId: null,
         providerDisclosures: {},
@@ -63,32 +50,36 @@ describe('settings records', () => {
     expect(stored.preferences).not.toHaveProperty('universalMode');
   });
 
-  it('retains an explicitly stored boolean', () => {
-    const stored = {
+  it('retains explicitly stored universal mode booleans from older records', () => {
+    const enabled = {
       schemaVersion: 1,
       revision: 5,
       preferences: { uiLocale: 'en', universalMode: true },
     };
-    expect(readSettingsRecord(stored)).toMatchObject({
+    expect(readSettingsRecord(enabled)).toMatchObject({
       state: 'ready',
-      record: {
-        schemaVersion: 9,
-        revision: 5,
-        preferences: {
-          universalMode: true,
-          discordEnabled: false,
-          instagramEnabled: false,
-          targetLanguage: null,
-          selectionTranslation: false,
-          experimentalContextEnabled: false,
-        },
-      },
+      record: { schemaVersion: 10, revision: 5, preferences: { universalMode: true } },
     });
+    for (const schemaVersion of [1, 2] as const) {
+      const stored = {
+        schemaVersion,
+        revision: 6,
+        ...(schemaVersion === 2 && { providers: [], defaultProviderId: null }),
+        preferences: {
+          uiLocale: 'en',
+          universalMode: false,
+          ...(schemaVersion === 2 && { targetLanguage: null, mode: 'instant-replace' }),
+        },
+      };
+      expect(readSettingsRecord(stored)).toMatchObject({
+        state: 'ready',
+        record: { preferences: { universalMode: false } },
+      });
+    }
   });
 
   it.each([
     null,
-    { schemaVersion: 2, revision: 0, preferences: { uiLocale: 'en' } },
     { schemaVersion: 1, revision: -1, preferences: { uiLocale: 'en' } },
     { schemaVersion: 1, revision: 1.5, preferences: { uiLocale: 'en' } },
     { schemaVersion: 1, revision: Number.MAX_SAFE_INTEGER + 1, preferences: { uiLocale: 'en' } },
@@ -129,16 +120,14 @@ it('migrates v2 credentials and preferences without assuming disclosure', () => 
     state: 'ready',
     record: {
       ...previous,
-      schemaVersion: 9,
+      schemaVersion: 10,
       preferences: {
         ...previous.preferences,
         discordEnabled: false,
         instagramEnabled: false,
         styleId: 'natural',
-        customGuidance: null,
+        customStyles: [],
         contextLimits: { messageCount: 10, estimatedTokens: 2_000 },
-        translatePageShortcut: null,
-        undoPageShortcut: null,
         selectionTranslation: false,
         experimentalContextEnabled: false,
       },
@@ -163,7 +152,7 @@ it('canonicalizes the target separately from the interface language', () => {
   }
 });
 
-it('migrates v4 without changing the prior provider or translation preferences', () => {
+it('migrates v4 custom guidance into an unnamed custom style without changing other preferences', () => {
   const provider = { ...localProvider, id: crypto.randomUUID(), revision: 2 };
   const previous = {
     schemaVersion: 4,
@@ -181,23 +170,78 @@ it('migrates v4 without changing the prior provider or translation preferences',
       contextLimits: { messageCount: 2, estimatedTokens: 500 },
     },
   };
-  expect(readSettingsRecord(previous)).toEqual({
-    state: 'ready',
-    record: {
-      ...previous,
-      schemaVersion: 9,
-      preferences: {
-        ...previous.preferences,
-        discordEnabled: false,
-        instagramEnabled: false,
-        translatePageShortcut: null,
-        undoPageShortcut: null,
-        selectionTranslation: false,
-        experimentalContextEnabled: false,
-      },
+  const migrated = readSettingsRecord(previous);
+  if (migrated.state !== 'ready') throw new Error('Expected a migrated record.');
+  const { styleId, customStyles } = migrated.record.preferences;
+  expect(customStyles).toHaveLength(1);
+  expect(customStyles[0]).toEqual({
+    id: styleId,
+    name: null,
+    guidance: 'Prefer concise replies.',
+  });
+  expect(styleId).toMatch(/^[0-9a-f-]{36}$/u);
+  expect(migrated.record).toEqual({
+    ...previous,
+    schemaVersion: 10,
+    preferences: {
+      uiLocale: 'zh-CN',
+      universalMode: true,
+      discordEnabled: false,
+      instagramEnabled: false,
+      targetLanguage: 'ja',
+      mode: 'preview-before-replace',
+      styleId,
+      customStyles,
+      contextLimits: { messageCount: 2, estimatedTokens: 500 },
+      selectionTranslation: false,
+      experimentalContextEnabled: false,
     },
   });
   expect(previous.preferences).not.toHaveProperty('discordEnabled');
+  expect(previous.preferences).not.toHaveProperty('customStyles');
+});
+
+it('drops legacy guidance for built-in styles and rejects old custom selection without guidance', () => {
+  const base = {
+    schemaVersion: 4,
+    revision: 1,
+    providers: [],
+    defaultProviderId: null,
+    providerDisclosures: {},
+    preferences: {
+      uiLocale: 'en',
+      universalMode: true,
+      targetLanguage: null,
+      mode: 'instant-replace',
+      styleId: 'friendly',
+      customGuidance: 'Warm but brief.',
+      contextLimits: { messageCount: 10, estimatedTokens: 2_000 },
+    },
+  };
+  expect(readSettingsRecord(base)).toMatchObject({
+    state: 'ready',
+    record: { preferences: { styleId: 'friendly', customStyles: [] } },
+  });
+  const withCustom = readSettingsRecord({
+    ...base,
+    preferences: { ...base.preferences, styleId: 'custom' },
+  });
+  if (withCustom.state !== 'ready') throw new Error('Expected a migrated custom style.');
+  expect(withCustom.record.preferences.customStyles).toEqual([
+    { id: withCustom.record.preferences.styleId, name: null, guidance: 'Warm but brief.' },
+  ]);
+  expect(
+    readSettingsRecord({
+      ...base,
+      preferences: { ...base.preferences, styleId: 'custom', customGuidance: '\u200b \t' },
+    }),
+  ).toEqual({ state: 'error', code: 'SETTINGS_RECOVERY_REQUIRED' });
+  expect(
+    readSettingsRecord({
+      ...base,
+      preferences: { ...base.preferences, customGuidance: '\u200b \t' },
+    }),
+  ).toEqual({ state: 'error', code: 'SETTINGS_RECOVERY_REQUIRED' });
 });
 
 it.each([
@@ -232,5 +276,7 @@ it('rejects duplicate or orphaned Provider identities in the persisted envelope'
   const record = { ...initial.record, providers: [provider], defaultProviderId: provider.id };
   expect(readSettingsRecord(record)).toEqual({ state: 'ready', record });
   expect(readSettingsRecord({ ...record, providers: [] }).state).toBe('error');
-  expect(readSettingsRecord({ ...record, providers: [provider, provider] }).state).toBe('error');
+  expect(validateSettingsRecord({ ...record, providers: [provider, provider] }).state).toBe(
+    'error',
+  );
 });

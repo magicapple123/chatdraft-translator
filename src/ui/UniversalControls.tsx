@@ -25,6 +25,20 @@ export type UniversalPanel =
 /** Finished notices close themselves; Preview and in-flight work still wait for the user. */
 export const universalNoticeLifetimeMs = 6_000;
 
+const hostIsolationCss = [
+  'all: initial !important',
+  'position: fixed !important',
+  'inset: 0 auto auto 0 !important',
+  'width: 0 !important',
+  'height: 0 !important',
+  'z-index: 2147483647 !important',
+  'pointer-events: none !important',
+  'opacity: 1 !important',
+  'transform: none !important',
+  'filter: none !important',
+  'contain: none !important',
+].join('; ');
+
 export function outcomeMessage(
   result:
     | Extract<TaskTerminalState, { kind: 'failed' | 'cancelled' }>
@@ -227,6 +241,8 @@ function Panel({
 /** The isolated document owns the panel. Its preview text stays inside a closed shadow tree. */
 export function createUniversalControls(document: Document) {
   const host = document.createElement('div');
+  host.setAttribute('data-chatdraft-universal-host', '');
+  host.style.cssText = hostIsolationCss;
   const shadow = host.attachShadow({ mode: 'closed' });
   const style = new CSSStyleSheet();
   style.replaceSync(css);
@@ -235,15 +251,7 @@ export function createUniversalControls(document: Document) {
   shadow.append(mount);
   const root = createRoot(mount);
   let owner: HTMLElement | undefined;
-  let fromEditor = false;
-  shadow.addEventListener('focusin', (event) => {
-    if (!(event instanceof FocusEvent)) return;
-    if (!(event.relatedTarget instanceof Node) || !shadow.contains(event.relatedTarget)) {
-      fromEditor = event.relatedTarget === owner;
-    }
-  });
-  const ownsFocus = (editor: HTMLElement) =>
-    owner === editor && fromEditor && document.activeElement === host;
+  const ownsFocus = (editor: HTMLElement) => owner === editor && document.activeElement === host;
   return {
     show(
       editor: HTMLElement | undefined,
@@ -251,12 +259,10 @@ export function createUniversalControls(document: Document) {
       locale: UiLocale,
       close: () => void,
     ) {
-      if (owner !== editor || !host.isConnected) {
-        fromEditor = false;
-        owner = editor;
-        if (editor?.isConnected) editor.after(host);
-        else document.body.append(host);
+      if (host.parentNode !== document.documentElement) {
+        document.documentElement.append(host);
       }
+      if (owner !== editor) owner = editor;
       if (
         state.kind === 'status' &&
         editor?.isConnected &&

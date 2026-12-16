@@ -6,14 +6,19 @@ import {
   type ProviderMutation,
 } from './provider-record';
 import {
-  readSettingsRecord,
   sameSettingsRecord,
   validateSettingsRecord,
   type ProviderDisclosure,
   type SettingsRecord,
   type SettingsRecordResult,
 } from './settings-record';
-import { hasValidSelectedStyle } from './translation-customization';
+import { readSettingsRecord } from './settings-migrations';
+import {
+  applyCustomStyleChange,
+  customStyleChangeSchema,
+  type CustomStyleChange,
+} from './custom-styles';
+import { hasValidStyleSelection } from './translation-customization';
 import {
   canonicalTargetLanguage,
   preferencesPatchSchema,
@@ -55,10 +60,7 @@ export class SettingsStore {
         targetLanguage,
         mode,
         styleId,
-        customGuidance,
         contextLimits,
-        translatePageShortcut,
-        undoPageShortcut,
         selectionTranslation,
         experimentalContextEnabled,
       } = parsed.data;
@@ -73,17 +75,10 @@ export class SettingsStore {
               : (canonicalTargetLanguage(targetLanguage) ?? null),
         mode: mode ?? record.preferences.mode,
         styleId: styleId ?? record.preferences.styleId,
-        customGuidance:
-          customGuidance === undefined ? record.preferences.customGuidance : customGuidance,
+        customStyles: record.preferences.customStyles,
         contextLimits: contextLimits ?? record.preferences.contextLimits,
         discordEnabled: discordEnabled ?? record.preferences.discordEnabled,
         instagramEnabled: instagramEnabled ?? record.preferences.instagramEnabled,
-        translatePageShortcut:
-          translatePageShortcut === undefined
-            ? record.preferences.translatePageShortcut
-            : translatePageShortcut,
-        undoPageShortcut:
-          undoPageShortcut === undefined ? record.preferences.undoPageShortcut : undoPageShortcut,
         selectionTranslation:
           selectionTranslation === undefined
             ? record.preferences.selectionTranslation
@@ -93,12 +88,27 @@ export class SettingsStore {
             ? record.preferences.experimentalContextEnabled
             : experimentalContextEnabled,
       };
-      return hasValidSelectedStyle(preferences) &&
-        (preferences.translatePageShortcut === null ||
-          preferences.undoPageShortcut === null ||
-          preferences.translatePageShortcut !== preferences.undoPageShortcut)
-        ? { ...record, preferences }
-        : undefined;
+      return hasValidStyleSelection(preferences) ? { ...record, preferences } : undefined;
+    });
+  }
+
+  updateCustomStyle(
+    change: CustomStyleChange,
+    expectedRevision: number,
+  ): Promise<SettingsMutation> {
+    return this.change(expectedRevision, (record) => {
+      const parsed = customStyleChangeSchema.safeParse(change);
+      if (!parsed.success) return undefined;
+      const updated = applyCustomStyleChange(record.preferences, parsed.data);
+      if (!updated) return undefined;
+      return {
+        ...record,
+        preferences: {
+          ...record.preferences,
+          styleId: updated.styleId,
+          customStyles: updated.customStyles,
+        },
+      };
     });
   }
 

@@ -467,3 +467,19 @@ Next gate: update the Discord-only release listing/checklist/candidate statement
 | Task | Status | Evidence and next gate |
 | --- | --- | --- |
 | P9-05 | DONE | Recorded owner rule in `AGENTS.md`, change map in `docs/agent/CONTEXT.md`, and contributor/PR-template guidance: automation must be updated in the same change as affected behavior, tests, commands, gates, workflow or browser setup. Added job-scoped gate, `check:*` registry and both-job scenario-proof checks plus three deliberate-drift tests; 237 unit / 24 files; post-rule preload 6,603 B / 1,467 `cl100k_base` tokens. Hosted run [49643492409](https://github.com/magicapple123/chatdraft-translator/actions/runs/49643492409) passed both jobs on 1d71f77 (25/25 scenarios, 310/310 executions per artifact). No production or release change. |
+
+## Issue batch Q-01–Q-09 · 2026-12-17
+
+| Task | Status | Evidence and next gate |
+| --- | --- | --- |
+| Q-01 | DONE | Popup shortcut settings with read-only Provider summary and options destination links; E2E coverage in `popup-layout.spec.ts`; evidence in `.workbuddy/handoff/evidence/Q-01/`. |
+| Q-02 | DONE | Named custom styles with schema v10 migration and Options dialog/list plus Popup selection; unit/integration/E2E coverage; evidence in `.workbuddy/handoff/evidence/Q-02/`. |
+| Q-03 | DONE | Provider card layout/placeholders, local host icons, `/models` discovery protocol with exact-origin permission checks; fixture E2E plus real DeepSeek `/models` and chat API evidence; real-browser native permission prompt remains a manual check. |
+| Q-04 | DONE | Page shortcuts removed; read-only browser shortcuts with browser detection, open/copy fallback and 3-second inline recognition test service; fixture E2E; evidence in `.workbuddy/handoff/evidence/Q-04/`. |
+| Q-05 | DONE | Neutral context copy and `.context-support` role=img row with shared site marks; updated `context-settings.spec.ts`; evidence in `.workbuddy/handoff/evidence/Q-05/`. |
+| Q-06 | DONE | Shared 24×24 `SiteMark` on Sites and Context pages; style/DOM assertions and 360px checks; evidence in `.workbuddy/handoff/evidence/Q-06/`. |
+| Q-07 | DONE | Universal Mode defaults on for new installs while explicit false and legacy missing-field records stay off; fresh-profile, migration and E2E coverage; evidence in `.workbuddy/handoff/evidence/Q-07/`. |
+| Q-08 | DONE | Overlay mounted on `document.documentElement` with inline isolation and clipped/faded/transformed host fixture; live Discord/Instagram logged-in pages remain manual due locked desktop; evidence in `.workbuddy/handoff/evidence/Q-08/`. |
+| Q-09 | DONE | 39-language device-language source samples with `lang`/`dir="auto"` and same-language note; unit/E2E coverage; evidence in `.workbuddy/handoff/evidence/Q-09/`. |
+
+Verification: `pnpm verify:agent` passes 290 unit, 81 integration and 320 fixture E2E tests (160 per project); detailed results, limits and manual steps are in `.workbuddy/handoff/FINAL_REPORT.md`. The frozen 0.1.0 release and live privacy policy remain untouched; online privacy policy updates are required before the next version submission.

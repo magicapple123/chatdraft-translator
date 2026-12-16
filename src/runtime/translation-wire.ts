@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import { uiLocaleSchema } from '../settings/translation-preferences';
-import { pageShortcutSchema } from '../settings/page-shortcuts';
 import type { TaskTerminalState } from '../translation/task-contract';
 
 export const translationPortName = 'chatdraft.translation';
@@ -140,19 +139,6 @@ export const universalScopeSchema = z.strictObject({
   documentId: z.string().min(1).max(128),
   url: z.string().min(1).max(8192),
 });
-const pageShortcutsSchema = z
-  .strictObject({
-    translate: pageShortcutSchema.nullable(),
-    undo: pageShortcutSchema.nullable(),
-  })
-  .refine(({ translate, undo }) => translate === null || undo === null || translate !== undo)
-  .default({ translate: null, undo: null });
-export const universalShortcutRequestSchema = z.strictObject({
-  kind: z.literal('universal.shortcut'),
-  scope: universalScopeSchema,
-  action: z.enum(['translate', 'undo']),
-});
-export type UniversalShortcutRequest = z.infer<typeof universalShortcutRequestSchema>;
 const setup = z.enum(['ready', 'target', 'provider', 'permission']);
 const candidate = {
   composerId: id,
@@ -166,7 +152,6 @@ export const universalMessageSchema = z.discriminatedUnion('kind', [
     locale: uiLocaleSchema,
     setup,
     paths: z.array(path).min(1).max(2),
-    pageShortcuts: pageShortcutsSchema,
     selectionTranslation: z.boolean().default(false),
     contextMessageLimit: z.number().int().min(0).max(maxContextMessages),
   }),

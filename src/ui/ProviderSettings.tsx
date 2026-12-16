@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { browser } from 'wxt/browser';
 
 import type { MessageKey } from '../i18n/en';
 import type { ProviderTestHandle } from '../runtime/settings-client';
@@ -38,6 +39,7 @@ export function ProviderSettings({
 }: ProviderSettingsProps) {
   const [editor, setEditor] = useState<Editor>();
   const [confirmingRemoval, setConfirmingRemoval] = useState(false);
+  const [temporaryOrigins, setTemporaryOrigins] = useState<string[]>([]);
   const { providers, defaultProviderId } = settings;
   const savedProvider = editor?.provider;
 
@@ -46,15 +48,39 @@ export function ProviderSettings({
     setEditor({ provider, revision });
   }
 
-  function closeEditor(): void {
+  async function releaseOrigins(origins: string[]): Promise<void> {
+    const savedOrigins = new Set(
+      providers.flatMap(({ endpoint }) => {
+        try {
+          const url = new URL(endpoint);
+          return [`${url.protocol}//${url.hostname}/*`];
+        } catch {
+          return [];
+        }
+      }),
+    );
+    for (const origin of origins) {
+      if (savedOrigins.has(origin)) continue;
+      try {
+        await browser.permissions.remove({ origins: [origin] });
+      } catch {
+        // Permission removal is best-effort after cancelling the form.
+      }
+    }
+  }
+
+  function closeEditor(saved = false): void {
+    const origins = temporaryOrigins;
+    setTemporaryOrigins([]);
     setConfirmingRemoval(false);
     setEditor(undefined);
+    if (!saved && origins.length > 0) void releaseOrigins(origins);
   }
 
   async function removeProvider(): Promise<void> {
     if (!editor?.provider) return;
     const ok = await save({ operation: 'delete', id: editor.provider.id }, editor.revision);
-    if (ok) closeEditor();
+    if (ok) closeEditor(true);
   }
 
   return (
@@ -99,6 +125,9 @@ export function ProviderSettings({
           />
         ))}
       </ul>
+      {providers.length > 0 && (
+        <p className="provider-list-note setting-note">{text('providerTestNotice')}</p>
+      )}
       <SettingsDialog
         open={editor !== undefined}
         title={text(savedProvider ? 'providerManage' : 'providerAdd')}
@@ -114,10 +143,15 @@ export function ProviderSettings({
               provider={savedProvider ?? null}
               text={text}
               disabled={disabled}
-              cancel={closeEditor}
+              cancel={() => closeEditor()}
+              onGrantedOrigin={(origin) =>
+                setTemporaryOrigins((current) =>
+                  current.includes(origin) ? current : [...current, origin],
+                )
+              }
               save={async (change) => {
                 const ok = await save(change, editor.revision);
-                if (ok) closeEditor();
+                if (ok) closeEditor(true);
                 return ok;
               }}
             />

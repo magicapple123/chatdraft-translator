@@ -81,6 +81,19 @@ async function receiveProviderRequest(
       );
     return;
   }
+  if (request.method === 'GET' && request.url === '/v1/models') {
+    if (mode() === 'unauthorized') {
+      response.writeHead(401, { 'Content-Type': 'application/json' }).end('{"error":"private"}');
+      return;
+    }
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(
+      JSON.stringify({
+        object: 'list',
+        data: [{ id: 'fixture-model' }, { id: 'fixture-model-2' }],
+      }),
+    );
+    return;
+  }
   if (request.method !== 'POST' || request.url !== '/v1/chat/completions') {
     response.writeHead(404).end();
     return;

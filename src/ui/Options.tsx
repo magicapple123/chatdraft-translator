@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 
 import type { MessageKey } from '../i18n/en';
-import { localeLabelKeys } from '../i18n/messages';
 import type { SettingsClient } from '../runtime/settings-client';
 import type { ReadShortcutAssignments } from '../runtime/shortcut-assignments';
-import type { SettingsView } from '../runtime/settings-protocol';
-import { isUiLocale, uiLocales } from '../settings/preferences';
+import type { OptionsSettingsView, SettingsView } from '../runtime/settings-protocol';
+import { isUiLocale } from '../settings/preferences';
 import { ContextSettings } from './ContextSettings';
+import { DisplayLanguageSetting } from './DisplayLanguageSetting';
 import { ProviderSettings } from './ProviderSettings';
 import { SettingsFeedback } from './settings/SettingsFeedback';
-import { SettingGroup, SettingRow } from './settings/settings-controls';
 import { SettingsShell } from './settings/SettingsShell';
 import type { SettingsCategory } from './settings/SettingsNav';
 import { SetupGuidance } from './SetupGuidance';
@@ -26,13 +25,14 @@ export function Options({
   client: SettingsClient;
   readAssignments: ReadShortcutAssignments;
 }) {
-  const { locale, view, text } = useSettings(client, 'settingsDocumentTitle');
+  const { locale, view, text } = useSettings<OptionsSettingsView>(client, 'settingsDocumentTitle');
   const [active, setActive] = useState<SettingsCategory>('language');
   const [pending, setPending] = useState<Partial<Record<SettingsCategory, boolean>>>({});
   const [toast, setToast] = useState<{ id: number; message: MessageKey }>();
   const [localError, setLocalError] = useState<MessageKey>();
   const [saving, setSaving] = useState(false);
   const [focusRequest, setFocusRequest] = useState<{ id: string; nonce: number }>();
+  const [revealCustom, setRevealCustom] = useState<number>();
   const writePending = useRef(false);
   const nextToastId = useRef(0);
   const readyRevision = view?.state === 'ready' ? view.revision : 0;
@@ -57,10 +57,20 @@ export function Options({
 
   useEffect(() => {
     if (!focusRequest) return;
-    const frame = requestAnimationFrame(() => {
+    let attempts = 0;
+    let frame = 0;
+    const tryFocus = () => {
       const target = document.getElementById(focusRequest.id);
-      if (target instanceof HTMLElement) target.focus();
-    });
+      if (target instanceof HTMLElement) {
+        target.focus();
+        return;
+      }
+      if (attempts < 6) {
+        attempts += 1;
+        frame = requestAnimationFrame(tryFocus);
+      }
+    };
+    frame = requestAnimationFrame(tryFocus);
     return () => cancelAnimationFrame(frame);
   }, [active, focusRequest, ready]);
 
@@ -74,6 +84,21 @@ export function Options({
     window.scrollTo(0, 0);
     setFocusRequest({ id: targetId, nonce: Date.now() });
   }, []);
+
+  useEffect(() => {
+    function applyHash(): void {
+      const hash = window.location.hash;
+      if (hash === '#providers') {
+        navigateAndFocus('providers', 'add-provider');
+      } else if (hash === '#custom-style') {
+        setRevealCustom(Date.now());
+        navigateAndFocus('language', 'custom-style-create');
+      }
+    }
+    applyHash();
+    window.addEventListener('hashchange', applyHash);
+    return () => window.removeEventListener('hashchange', applyHash);
+  }, [navigateAndFocus]);
 
   const markLanguagePending = useCallback((dirty: boolean): void => {
     setPending((previous) =>
@@ -168,12 +193,17 @@ export function Options({
               save={(patch) => save(() => client.updatePreferences(patch, readyRevision))}
             />
             <TranslationCustomization
+              key={'custom-style-' + (revealCustom ?? 0)}
               preferences={translation.preferences}
               disabled={disabled}
               text={text}
               save={(patch, confirmation) =>
                 save(() => client.updatePreferences(patch, readyRevision), confirmation)
               }
+              customStyle={(change) =>
+                save(() => client.updateCustomStyle(change, readyRevision), 'styleSaved')
+              }
+              revealCustom={revealCustom}
               onPendingChange={markLanguagePending}
             />
             <DisplayLanguageSetting
@@ -223,14 +253,7 @@ export function Options({
             aria-labelledby="settings-page-title"
             hidden={active !== 'shortcuts'}
           >
-            <ShortcutSettings
-              readAssignments={readAssignments}
-              preferences={translation.preferences}
-              disabled={disabled}
-              text={text}
-              error={dialogError}
-              save={(patch) => save(() => client.updatePreferences(patch, readyRevision))}
-            />
+            <ShortcutSettings readAssignments={readAssignments} text={text} />
           </section>
           <section
             id="settings-panel-experiments"
@@ -253,43 +276,5 @@ export function Options({
         </>
       )}
     </SettingsShell>
-  );
-}
-
-function DisplayLanguageSetting({
-  locale,
-  text,
-  disabled,
-  busy = false,
-  onChange,
-}: {
-  locale: string;
-  text(key: MessageKey): string;
-  disabled: boolean;
-  busy?: boolean;
-  onChange(event: ChangeEvent<HTMLSelectElement>): void;
-}) {
-  return (
-    <SettingGroup id="interface-heading" title={text('interfaceHeading')} icon="grid">
-      <SettingRow
-        htmlFor="display-language"
-        label={text('languageLabel')}
-        control={
-          <select
-            id="display-language"
-            value={locale}
-            disabled={disabled}
-            aria-disabled={busy || undefined}
-            onChange={onChange}
-          >
-            {uiLocales.map((value) => (
-              <option key={value} value={value} lang={value}>
-                {text(localeLabelKeys[value])}
-              </option>
-            ))}
-          </select>
-        }
-      />
-    </SettingGroup>
   );
 }

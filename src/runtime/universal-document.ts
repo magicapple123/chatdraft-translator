@@ -24,17 +24,15 @@ import {
   universalMessageSchema,
   type TranslationPath,
   type UniversalMessage,
+  type UniversalScope,
 } from './translation-wire';
-import {
-  installPageShortcutListener,
-  sendPageShortcutMessage,
-  type ActivePageShortcutState,
-} from './page-shortcut-listener';
 import { createResultRenderer } from './universal-result-renderer';
 
 type Prepare = Extract<UniversalMessage, { kind: 'universal.prepare' }>;
 type Translate = Extract<UniversalMessage, { kind: 'universal.translate' }>;
-interface Visit extends ActivePageShortcutState {
+interface Visit {
+  readonly scope: UniversalScope;
+  readonly lifetime: AbortController;
   readonly fields: Map<HTMLElement, Field>;
   readonly contextMessageLimit: number;
   readonly selectionTranslation: boolean;
@@ -48,7 +46,6 @@ export function installUniversalDocument(document: Document): void {
   let locale: UiLocale = 'en';
   let panel: ReturnType<typeof createUniversalControls> | undefined;
   let shown: { field: Field | undefined; state: UniversalPanel } | undefined;
-  installPageShortcutListener(document, () => visit, sendPageShortcutMessage);
 
   const live = (current: Visit) =>
     visit === current && !current.lifetime.signal.aborted && document.URL === current.scope.url;
@@ -92,10 +89,6 @@ export function installUniversalDocument(document: Document): void {
         scope: message.scope,
         lifetime: new AbortController(),
         fields: new Map(),
-        translate: message.pageShortcuts.translate,
-        undo: message.pageShortcuts.undo,
-        canHandleEditor: (element) =>
-          focusedInvocationEditor(document, message.paths)?.element === element,
         contextMessageLimit: message.contextMessageLimit,
         selectionTranslation: message.selectionTranslation,
         timer: undefined,

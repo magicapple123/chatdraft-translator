@@ -104,7 +104,11 @@
       "tests": [
         {
           "file": "tests/e2e/customization-settings.spec.ts",
-          "title": "saves bounded style and retained custom guidance in both locales"
+          "title": "manages named custom styles and saves style selection in both locales"
+        },
+        {
+          "file": "tests/e2e/customization-settings.spec.ts",
+          "title": "selects saved custom styles from the popup without exposing guidance"
         },
         {
           "file": "tests/e2e/customization-settings.spec.ts",
@@ -541,6 +545,10 @@
         {
           "file": "tests/e2e/popup-layout.spec.ts",
           "title": "keeps the toolbar popup readable when its initial viewport is narrow"
+        },
+        {
+          "file": "tests/e2e/popup-layout.spec.ts",
+          "title": "reads and saves popup preferences and routes to settings destinations"
         }
       ]
     },
@@ -550,12 +558,17 @@
       "requirements": [
         "FR-007",
         "FR-016",
-        "NFR-001"
+        "NFR-001",
+        "FR-020"
       ],
       "tests": [
         {
           "file": "tests/e2e/provider-settings.spec.ts",
           "title": "tests each saved Provider with a fixed sample and shows safe outcomes in both locales"
+        },
+        {
+          "file": "tests/e2e/provider-settings.spec.ts",
+          "title": "fetches real model IDs from the configured service and falls back to manual entry"
         }
       ]
     },
@@ -684,11 +697,7 @@
       "tests": [
         {
           "file": "tests/e2e/shortcut-settings.spec.ts",
-          "title": "sets and tests page shortcuts by keyboard in English and Simplified Chinese"
-        },
-        {
-          "file": "tests/e2e/shortcut-settings.spec.ts",
-          "title": "routes page shortcuts on an explicitly armed synthetic editor without submitting"
+          "title": "shows read-only browser shortcuts with inline testing in English and Simplified Chinese"
         }
       ]
     },
@@ -917,6 +926,28 @@
         {
           "file": "tests/e2e/universal-layout.spec.ts",
           "title": "auto-dismisses a finished translation notice while preserving shortcut Undo"
+        },
+        {
+          "file": "tests/e2e/universal-layout.spec.ts",
+          "title": "keeps the panel visible and clickable inside clipped, faded and transformed hosts"
+        }
+      ]
+    },
+    {
+      "id": "style-samples-device-language",
+      "title": "Device-language style samples, RTL direction and same-language notes",
+      "requirements": [
+        "FR-005",
+        "FR-013"
+      ],
+      "tests": [
+        {
+          "file": "tests/e2e/style-samples.spec.ts",
+          "title": "shows device-language source samples with lang and direction attributes"
+        },
+        {
+          "file": "tests/e2e/style-samples.spec.ts",
+          "title": "uses the device language for the popup preview and same-language note"
         }
       ]
     }

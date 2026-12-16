@@ -24,6 +24,27 @@ async function button(page: Page, session: CDPSession, name: string) {
   await page.mouse.click((left + right) / 2, (top + bottom) / 2);
 }
 
+async function focusControl(page: Page, session: CDPSession, name: string) {
+  const node = await accessible(session, name);
+  if (!node?.backendDOMNodeId || node.role?.value !== 'button') {
+    throw new Error('Missing accessible control.');
+  }
+  const { object } = await session.send('DOM.resolveNode', {
+    backendNodeId: node.backendDOMNodeId,
+  });
+  if (!object.objectId) throw new Error('Missing control object.');
+  for (let press = 0; press < 10; press += 1) {
+    await page.keyboard.press('Tab');
+    const { result } = await session.send('Runtime.callFunctionOn', {
+      objectId: object.objectId,
+      functionDeclaration: 'function () { return this.getRootNode().activeElement === this; }',
+      returnByValue: true,
+    });
+    if (result.value === true) return;
+  }
+  throw new Error('Keyboard could not reach control: ' + name);
+}
+
 async function openSource(context: BrowserContext, source: string) {
   const page = await context.newPage();
   await page.goto(source);
@@ -73,7 +94,7 @@ test('prepares a fresh editor and requires explicit confirmation, with one-use U
   await expect(page.locator('#first')).toHaveValue('Draft A 🙂');
   expect(await page.locator('body').textContent()).not.toContain('Partial complete');
   await page.screenshot({ path: info.outputPath('universal-preview.png'), caret: 'initial' });
-  await page.keyboard.press('Tab');
+  await focusControl(page, session, 'Replace draft');
   await page.keyboard.press('Enter');
   await expect(page.locator('#first')).toHaveValue('Partial complete');
   await status(session, 'Draft translated.');
@@ -192,14 +213,7 @@ test('preserves the draft through cancellation and same-origin navigation', asyn
   const [cancelled] = packaged.requests;
   if (!cancelled) throw new Error('Missing cancellable request.');
   await status(session, 'Translating…');
-  await page.keyboard.press('Tab');
-  await expect
-    .poll(async () =>
-      (await accessible(session, 'Cancel'))?.properties?.some(
-        ({ name, value }) => name === 'focused' && value.value === true,
-      ),
-    )
-    .toBe(true);
+  await focusControl(page, session, 'Cancel');
   await page.keyboard.press('Enter');
   await expect.poll(() => cancelled.aborted).toBe(true);
   await status(session, 'Translation cancelled.');

@@ -47,3 +47,7 @@ The same Provider module passed a separate MV3 worker fixture in the installed C
 ## Settings connection test · 2026-12-15
 
 The approved Settings check reuses this transport with a constant synthetic request and the selected saved Provider revision. It requires the same endpoint confirmation and current optional host permission as translation. It does not use Translation Core prompts, user drafts or chat context. A full validated stream is required for success. The UI receives only a sanitized outcome category. Unit, integration and packaged Settings tests cover success, authentication refusal, interruption and cancellation using controlled test services. No live user credential is included in this evidence.
+
+## Addendum · 2026-12-17 (Q-03)
+
+The Provider settings surface adds an Options-only model-list discovery request (`/models` derived from the validated base URL prefix) distinct from translation and connection testing: bearer key + JSON accept only, no draft/context, no redirects, bounded response, IDs only, no logging of key or body. The model field remains manually editable and a successful list is optional convenience; see [API contracts](../API_CONTRACTS.md#issue-batch-2026-12-17-settings-v10-popup-writes-model-lists-and-shortcut-tests).

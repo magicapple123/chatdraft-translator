@@ -63,9 +63,14 @@ describe.each(['chrome-mv3', 'edge-mv3'])('%s package', (target) => {
     const directory = resolve('.output', target, 'assets');
     const cssFiles = (await readdir(directory)).filter((file) => file.endsWith('.css'));
     expect(cssFiles.length).toBeGreaterThan(0);
-    const optionsFile = cssFiles.find((file) => file.startsWith('options-'));
-    expect(optionsFile).toBeDefined();
-    const optionsCss = await readFile(resolve(directory, optionsFile ?? ''), 'utf8');
+    const optionsHtml = await readFile(resolve(directory, '..', 'options.html'), 'utf8');
+    const linkedFiles = [...optionsHtml.matchAll(/href="\/assets\/([^"]+\.css)"/gu)].map(
+      (match) => match[1] ?? '',
+    );
+    expect(linkedFiles.length).toBeGreaterThan(0);
+    const optionsCss = (
+      await Promise.all(linkedFiles.map((file) => readFile(resolve(directory, file), 'utf8')))
+    ).join('\n');
     expect(optionsCss).toContain('.settings-dialog');
     expect(optionsCss).toContain('.provider-page-toolbar');
     expect(optionsCss).toContain('.styles');

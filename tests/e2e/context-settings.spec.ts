@@ -13,6 +13,12 @@ test('shows site access and keeps conversation context off by default', async ({
 
   await openSettingsCategory(options, 'sites');
   const sites = options.locator('#settings-panel-sites');
+  await expect(options.getByRole('switch', { name: 'Universal Mode' })).toBeChecked();
+  await expect(options.locator('#site-note')).toHaveText(
+    'Universal Mode excludes context and sensitive fields.',
+  );
+  await options.getByRole('switch', { name: 'Universal Mode' }).click();
+  await expect(options.locator('#settings-toast')).toHaveText('Changes saved.');
   await expect(sites.getByRole('switch', { name: 'Discord' })).not.toBeChecked();
   await expect(sites.getByText('Discord', { exact: true })).toBeVisible();
   await expect(sites.getByRole('switch', { name: 'Instagram' })).not.toBeChecked();
@@ -20,6 +26,8 @@ test('shows site access and keeps conversation context off by default', async ({
   await expect(sites.getByText('Translate drafts in Instagram direct messages.')).toBeVisible();
   await expect(sites.locator('.sites-settings .row').nth(0).locator('svg')).toBeVisible();
   await expect(sites.locator('.sites-settings .row').nth(1).locator('svg')).toBeVisible();
+  await expect(sites.locator('.site-mark[data-site="discord"]')).toBeVisible();
+  await expect(sites.locator('.site-mark[data-site="instagram"]')).toBeVisible();
   await expect(options.locator('#site-note')).toHaveText(
     'Enable at least one site option to use translation.',
   );
@@ -28,6 +36,21 @@ test('shows site access and keeps conversation context off by default', async ({
   await openSettingsCategory(options, 'experiments');
   const context = options.getByRole('region', { name: 'Conversation context' });
   await expect(context.getByText('Experimental', { exact: true })).toBeVisible();
+  const description = context.locator('#context-description');
+  expect(await description.textContent()).not.toContain('Discord');
+  expect(await description.textContent()).not.toContain('Instagram');
+  const support = context.getByRole('img', {
+    name: 'Supported sites: Discord server channels, Instagram direct messages',
+  });
+  await expect(support).toBeVisible();
+  await expect(support.locator('.site-mark[data-site="discord"]')).toHaveAttribute(
+    'title',
+    'Discord · Server channels',
+  );
+  await expect(support.locator('.site-mark[data-site="instagram"]')).toHaveAttribute(
+    'title',
+    'Instagram · Direct messages',
+  );
   const toggle = context.getByRole('switch', { name: 'Include recent messages' });
   const count = context.getByLabel('Recent messages', { exact: true });
   const tokens = context.getByLabel('Token limit', { exact: true });
@@ -84,6 +107,17 @@ test('shows site access and keeps conversation context off by default', async ({
   await openSettingsCategory(options, 'experiments');
   const localizedContext = options.getByRole('region', { name: '对话上下文' });
   await expect(localizedContext.getByText('实验性', { exact: true })).toBeVisible();
+  await expect(localizedContext.locator('#context-description')).not.toContainText('Discord');
+  await expect(localizedContext.locator('#context-description')).not.toContainText('Instagram');
+  await expect(
+    localizedContext.getByRole('img', {
+      name: '支持的站点：Discord 服务器频道、Instagram 私信',
+    }),
+  ).toBeVisible();
+  await expect(localizedContext.locator('.site-mark[data-site="discord"]')).toHaveAttribute(
+    'title',
+    'Discord · 服务器频道',
+  );
   await expect(localizedContext.getByRole('switch', { name: '参考最近消息' })).toBeChecked();
   await expect(options.getByLabel('最近消息数', { exact: true })).toHaveValue('4');
   await expect(options.getByLabel('Token 上限', { exact: true })).toHaveValue('700');

@@ -13,9 +13,12 @@ export const settingsErrorKeys = {
   SETTINGS_WRITE_UNCONFIRMED: 'settingsWriteUnconfirmed',
 } as const satisfies Record<SettingsErrorCode, MessageKey>;
 
-export function useSettings(client: SettingsClient, title: MessageKey) {
+export function useSettings<View extends SettingsView = SettingsView>(
+  client: SettingsClient,
+  title: MessageKey,
+) {
   const [state, setState] = useState<{
-    view?: SettingsView;
+    view?: View;
     locale: typeof defaultPreferences.uiLocale;
   }>({
     locale: defaultPreferences.uiLocale,
@@ -24,7 +27,7 @@ export function useSettings(client: SettingsClient, title: MessageKey) {
   useEffect(() => {
     const unsubscribe = client.subscribe((view) => {
       setState((previous) => ({
-        view,
+        view: view as View,
         locale: view.state === 'ready' ? view.uiLocale : previous.locale,
       }));
     });

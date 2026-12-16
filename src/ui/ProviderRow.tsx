@@ -5,8 +5,7 @@ import type { ProviderMutation, ProviderSummary } from '../settings/provider-rec
 import type { ProviderDisclosure } from '../settings/settings-record';
 import { ProviderAccess } from './ProviderAccess';
 import { ProviderConnectionTest } from './ProviderConnectionTest';
-import { SettingRow } from './settings/settings-controls';
-import { SettingsIcon } from './settings/settings-icons';
+import { ProviderIcon } from './provider-icons';
 
 interface ProviderRowProps {
   readonly provider: ProviderSummary;
@@ -38,77 +37,77 @@ export function ProviderRow({
       aria-label={provider.name}
       id={isDefault ? 'default-provider' : undefined}
       tabIndex={isDefault ? -1 : undefined}
-      className="provider-item"
+      className="provider-item provider-card"
     >
-      <SettingRow
-        leading={
-          <span className="tile">
-            <SettingsIcon name="box" />
-          </span>
-        }
-        label={provider.name}
-        description={provider.model}
-        control={
-          isDefault ? (
-            <strong className="provider-default-badge">{text('providerDefaultService')}</strong>
-          ) : (
+      <div className="provider-head">
+        <ProviderIcon baseUrl={provider.baseUrl} />
+        <div className="provider-id">
+          <div className="provider-name-line">
+            <strong className="provider-name">{provider.name}</strong>
+            {isDefault && (
+              <span className="badge-default provider-default-badge">
+                {text('providerDefaultService')}
+              </span>
+            )}
+          </div>
+          <p className="provider-model">{provider.model}</p>
+        </div>
+        <div className="provider-head-actions">
+          {!isDefault && (
             <button
               type="button"
-              className="inline-action"
+              className="text-action"
               disabled={disabled}
               onClick={() => void save({ operation: 'select', id: provider.id }, revision)}
             >
               {text('providerUseDefault')}
             </button>
-          )
-        }
-      />
-      <SettingRow
-        label={text('providerDestination')}
-        control={
-          <code className="provider-endpoint" dir="ltr">
-            {provider.endpoint}
-          </code>
-        }
-      />
-      {access ? (
-        <ProviderAccess
-          key={provider.revision}
-          provider={provider}
-          access={access}
-          disabled={disabled}
-          acknowledge={(disclosure) => acknowledge(disclosure, revision)}
-          text={text}
-        />
-      ) : (
-        <SettingRow
-          label={text('providerAccessHeading')}
-          control={
-            <span role="status" className="provider-access-unavailable">
-              {text('providerAccessUnavailable')}
-            </span>
-          }
-        />
-      )}
-      <div className="row provider-action-row">
-        <div className="provider-test-slot">
-          {access?.state === 'allowed' && (
-            <ProviderConnectionTest
-              providerId={provider.id}
-              providerRevision={provider.revision}
-              disabled={disabled}
-              text={text}
-              start={startTest}
-            />
           )}
-        </div>
-        <div className="provider-manage">
-          <button type="button" disabled={disabled} onClick={edit}>
+          <button type="button" className="secondary-button" disabled={disabled} onClick={edit}>
             {text('providerManage')}
           </button>
         </div>
       </div>
-      <p className="setting-note provider-test-note">{text('providerTestNotice')}</p>
+      <div className="provider-meta">
+        <div className="meta-row">
+          <span className="meta-label">{text('providerDestination')}</span>
+          <span className="meta-value">
+            <code className="provider-endpoint" dir="ltr">
+              {provider.endpoint}
+            </code>
+          </span>
+        </div>
+        {access ? (
+          <ProviderAccess
+            key={provider.revision}
+            provider={provider}
+            access={access}
+            disabled={disabled}
+            acknowledge={(disclosure) => acknowledge(disclosure, revision)}
+            text={text}
+            testSlot={
+              access.state === 'allowed' ? (
+                <ProviderConnectionTest
+                  providerId={provider.id}
+                  providerRevision={provider.revision}
+                  disabled={disabled}
+                  text={text}
+                  start={startTest}
+                />
+              ) : undefined
+            }
+          />
+        ) : (
+          <div className="meta-row">
+            <span className="meta-label">{text('providerAccessHeading')}</span>
+            <span className="meta-value">
+              <span role="status" className="provider-access-unavailable">
+                {text('providerAccessUnavailable')}
+              </span>
+            </span>
+          </div>
+        )}
+      </div>
     </li>
   );
 }

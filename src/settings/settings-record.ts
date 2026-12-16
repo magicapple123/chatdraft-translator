@@ -1,32 +1,32 @@
 import { z } from 'zod';
 
-import { defaultPreferences } from './preferences';
-import { defaultTranslationCustomization } from './translation-customization';
 import {
-  describeProviderEndpoint,
+  defaultTranslationPreferences,
+  translationPreferencesSchema,
+  uiLocaleSchema,
+  legacyTranslationPreferencesSchema,
+  versionFivePreferencesSchema,
+  versionFourPreferencesSchema,
+  versionNinePreferencesSchema,
+  versionSevenPreferencesSchema,
+  versionSixPreferencesSchema,
+  versionEightPreferencesSchema,
+} from './translation-preferences';
+import {
   maxProviders,
   providerIdSchema,
   providerRecordSchema,
   revisionSchema,
 } from './provider-record';
-import {
-  defaultTranslationPreferences,
-  legacyTranslationPreferencesSchema,
-  translationPreferencesSchema,
-  uiLocaleSchema,
-  versionFourPreferencesSchema,
-  versionFivePreferencesSchema,
-  versionSixPreferencesSchema,
-  versionSevenPreferencesSchema,
-  versionEightPreferencesSchema,
-} from './translation-preferences';
+import { describeProviderEndpoint } from './provider-record';
 
-const legacyRecordSchema = z.strictObject({
+// Legacy v1 records without an explicit value keep Universal Mode off.
+export const legacyRecordSchema = z.strictObject({
   schemaVersion: z.literal(1),
   revision: revisionSchema,
   preferences: z.strictObject({
     uiLocale: uiLocaleSchema,
-    universalMode: z.boolean().default(defaultPreferences.universalMode),
+    universalMode: z.boolean().default(false),
   }),
 });
 
@@ -36,7 +36,7 @@ const recordFields = {
   defaultProviderId: providerIdSchema.nullable(),
 };
 
-function hasValidProviderIds({
+export function hasValidProviderIds({
   providers,
   defaultProviderId,
 }: {
@@ -49,7 +49,7 @@ function hasValidProviderIds({
   );
 }
 
-const versionTwo = z
+export const versionTwo = z
   .strictObject({
     schemaVersion: z.literal(2),
     ...recordFields,
@@ -88,7 +88,7 @@ function hasValidDisclosures({
   });
 }
 
-const versionThree = z
+export const versionThree = z
   .strictObject({
     schemaVersion: z.literal(3),
     ...disclosedFields,
@@ -96,7 +96,7 @@ const versionThree = z
   })
   .refine(hasValidProviderIds)
   .refine(hasValidDisclosures);
-const versionFour = z
+export const versionFour = z
   .strictObject({
     schemaVersion: z.literal(4),
     ...disclosedFields,
@@ -104,7 +104,7 @@ const versionFour = z
   })
   .refine(hasValidProviderIds)
   .refine(hasValidDisclosures);
-const versionFiveRecordSchema = z
+export const versionFiveRecordSchema = z
   .strictObject({
     schemaVersion: z.literal(5),
     ...disclosedFields,
@@ -112,7 +112,7 @@ const versionFiveRecordSchema = z
   })
   .refine(hasValidProviderIds)
   .refine(hasValidDisclosures);
-const versionSixRecordSchema = z
+export const versionSixRecordSchema = z
   .strictObject({
     schemaVersion: z.literal(6),
     ...disclosedFields,
@@ -120,7 +120,7 @@ const versionSixRecordSchema = z
   })
   .refine(hasValidProviderIds)
   .refine(hasValidDisclosures);
-const versionSevenRecordSchema = z
+export const versionSevenRecordSchema = z
   .strictObject({
     schemaVersion: z.literal(7),
     ...disclosedFields,
@@ -128,7 +128,7 @@ const versionSevenRecordSchema = z
   })
   .refine(hasValidProviderIds)
   .refine(hasValidDisclosures);
-const versionEightRecordSchema = z
+export const versionEightRecordSchema = z
   .strictObject({
     schemaVersion: z.literal(8),
     ...disclosedFields,
@@ -136,9 +136,20 @@ const versionEightRecordSchema = z
   })
   .refine(hasValidProviderIds)
   .refine(hasValidDisclosures);
-const settingsRecordSchema = z
+export const versionNineRecordSchema = z
   .strictObject({
     schemaVersion: z.literal(9),
+    ...disclosedFields,
+    preferences: versionNinePreferencesSchema,
+  })
+  .refine(hasValidProviderIds)
+  .refine(hasValidDisclosures);
+
+export const settingsSchemaVersion = 10;
+
+export const settingsRecordSchema = z
+  .strictObject({
+    schemaVersion: z.literal(settingsSchemaVersion),
     ...disclosedFields,
     preferences: translationPreferencesSchema,
   })
@@ -151,9 +162,9 @@ export type SettingsRecordResult =
   | { state: 'ready'; record: SettingsRecord }
   | { state: 'error'; code: 'SETTINGS_RECOVERY_REQUIRED' };
 
-function initialRecord(): SettingsRecord {
+export function initialRecord(): SettingsRecord {
   return {
-    schemaVersion: 9,
+    schemaVersion: settingsSchemaVersion,
     revision: 0,
     preferences: { ...defaultTranslationPreferences },
     providers: [],
@@ -167,104 +178,6 @@ export function validateSettingsRecord(value: unknown): SettingsRecordResult {
   return parsed.success
     ? { state: 'ready', record: parsed.data }
     : { state: 'error', code: 'SETTINGS_RECOVERY_REQUIRED' };
-}
-
-export function readSettingsRecord(value: unknown): SettingsRecordResult {
-  if (value === undefined) return { state: 'ready', record: initialRecord() };
-  const legacy = legacyRecordSchema.safeParse(value);
-  if (legacy.success) {
-    return {
-      state: 'ready',
-      record: {
-        ...initialRecord(),
-        revision: legacy.data.revision,
-        preferences: { ...defaultTranslationPreferences, ...legacy.data.preferences },
-      },
-    };
-  }
-  const v8 = versionEightRecordSchema.safeParse(value);
-  if (v8.success) {
-    return validateSettingsRecord({
-      ...v8.data,
-      schemaVersion: 9,
-      preferences: { ...v8.data.preferences, instagramEnabled: false },
-    });
-  }
-  const v7 = versionSevenRecordSchema.safeParse(value);
-  if (v7.success) {
-    return validateSettingsRecord({
-      ...v7.data,
-      schemaVersion: 9,
-      preferences: {
-        ...v7.data.preferences,
-        instagramEnabled: false,
-        experimentalContextEnabled: false,
-      },
-    });
-  }
-  const v6 = versionSixRecordSchema.safeParse(value);
-  if (v6.success) {
-    return validateSettingsRecord({
-      ...v6.data,
-      schemaVersion: 9,
-      preferences: {
-        ...v6.data.preferences,
-        instagramEnabled: false,
-        selectionTranslation: false,
-        experimentalContextEnabled: false,
-      },
-    });
-  }
-  const v5 = versionFiveRecordSchema.safeParse(value);
-  if (v5.success) {
-    return validateSettingsRecord({
-      ...v5.data,
-      schemaVersion: 9,
-      preferences: {
-        ...v5.data.preferences,
-        instagramEnabled: false,
-        translatePageShortcut: null,
-        undoPageShortcut: null,
-        selectionTranslation: false,
-        experimentalContextEnabled: false,
-      },
-    });
-  }
-  const v4 = versionFour.safeParse(value);
-  if (v4.success) {
-    return validateSettingsRecord({
-      ...v4.data,
-      schemaVersion: 9,
-      preferences: {
-        ...v4.data.preferences,
-        instagramEnabled: false,
-        discordEnabled: false,
-        translatePageShortcut: null,
-        undoPageShortcut: null,
-        selectionTranslation: false,
-        experimentalContextEnabled: false,
-      },
-    });
-  }
-  const v2 = versionTwo.safeParse(value);
-  const v3 = v2.success
-    ? { ...v2.data, providerDisclosures: {} }
-    : versionThree.safeParse(value).data;
-  if (!v3) return validateSettingsRecord(value);
-  return validateSettingsRecord({
-    ...v3,
-    schemaVersion: 9,
-    preferences: {
-      ...v3.preferences,
-      ...defaultTranslationCustomization,
-      instagramEnabled: false,
-      discordEnabled: false,
-      translatePageShortcut: null,
-      undoPageShortcut: null,
-      selectionTranslation: false,
-      experimentalContextEnabled: false,
-    },
-  });
 }
 
 /** Validated records use the same schema-defined field order. */

@@ -12,8 +12,6 @@ export function readUniversalConfiguration(record: SettingsRecord) {
     preferences.contextLimits,
     preferences.mode,
     preferences.targetLanguage,
-    preferences.translatePageShortcut,
-    preferences.undoPageShortcut,
     preferences.selectionTranslation,
     preferences.experimentalContextEnabled,
     provider?.id,

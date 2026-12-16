@@ -1,11 +1,10 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { browser } from 'wxt/browser';
 
 import type { MessageKey } from '../i18n/en';
 import type { ProviderAccessView } from '../runtime/settings-protocol';
 import type { ProviderSummary } from '../settings/provider-record';
 import type { ProviderDisclosure } from '../settings/settings-record';
-import { SettingRow } from './settings/settings-controls';
 
 interface ProviderAccessProps {
   readonly provider: ProviderSummary;
@@ -13,6 +12,7 @@ interface ProviderAccessProps {
   readonly disabled: boolean;
   acknowledge(disclosure: ProviderDisclosure): Promise<boolean>;
   text(key: MessageKey): string;
+  testSlot?: ReactNode;
 }
 
 export function ProviderAccess({
@@ -21,6 +21,7 @@ export function ProviderAccess({
   disabled,
   acknowledge,
   text,
+  testSlot,
 }: ProviderAccessProps) {
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState<MessageKey>();
@@ -52,43 +53,42 @@ export function ProviderAccess({
     }
   }
 
-  const status =
-    access.state === 'allowed'
-      ? text('providerAccessAllowedShort')
-      : access.state === 'unavailable'
-        ? text('providerAccessUnavailable')
-        : pending
-          ? text('providerAccessPending')
-          : text('providerAccessNotAuthorized');
-
   if (access.state === 'allowed' || access.state === 'unavailable') {
+    const allowed = access.state === 'allowed';
     return (
-      <SettingRow
-        label={text('providerAccessHeading')}
-        control={
+      <div className="meta-row">
+        <span className="meta-label">{text('providerAccessHeading')}</span>
+        <span className="meta-value">
           <strong
             className={
-              access.state === 'allowed' ? 'provider-access-allowed' : 'provider-access-unavailable'
+              allowed
+                ? 'access-status allowed provider-access-allowed'
+                : 'provider-access-unavailable'
             }
-            title={access.state === 'allowed' ? text('providerAccessAllowed') : undefined}
+            title={allowed ? text('providerAccessAllowed') : undefined}
             role="status"
           >
-            {status}
+            {text(allowed ? 'providerAccessAllowedShort' : 'providerAccessUnavailable')}
           </strong>
-        }
-      />
+          {testSlot}
+        </span>
+      </div>
     );
   }
 
+  const status = pending ? text('providerAccessPending') : text('providerAccessNotAuthorized');
+
   return (
-    <div className="provider-access">
-      <SettingRow
-        label={text('providerAccessHeading')}
-        control={<strong className="provider-access-needed">{status}</strong>}
-      />
+    <>
+      <div className="meta-row">
+        <span className="meta-label">{text('providerAccessHeading')}</span>
+        <span className="meta-value">
+          <strong className="access-status needed provider-access-needed">{status}</strong>
+        </span>
+      </div>
       <div className="provider-confirm">
-        <p className="setting-note">{text('providerDisclosure')}</p>
-        <p className="setting-note">{text('providerHostPermission')}</p>
+        <p>{text('providerDisclosure')}</p>
+        <p>{text('providerHostPermission')}</p>
         <div className="provider-access-actions">
           <button
             type="button"
@@ -105,6 +105,6 @@ export function ProviderAccess({
           </p>
         )}
       </div>
-    </div>
+    </>
   );
 }

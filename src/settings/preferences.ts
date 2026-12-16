@@ -8,7 +8,7 @@ export interface Preferences {
 
 export const defaultPreferences: Readonly<Preferences> = {
   uiLocale: 'en',
-  universalMode: false,
+  universalMode: true,
 };
 
 export function isUiLocale(value: unknown): value is UiLocale {

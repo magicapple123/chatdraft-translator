@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
+import { browser } from 'wxt/browser';
 
 import type { MessageKey } from '../i18n/en';
 import {
@@ -7,42 +8,147 @@ import {
   type ProviderMutation,
   type ProviderSummary,
 } from '../settings/provider-record';
+import {
+  requestModelList,
+  settingsPortName,
+  type ModelListHandle,
+  type ModelListOutcome,
+  type SettingsPort,
+} from '../runtime/settings-protocol';
 
 interface ProviderFormProps {
   readonly provider: ProviderSummary | null;
-  readonly text: (key: MessageKey) => string;
+  text(key: MessageKey): string;
   readonly disabled: boolean;
   save(change: ProviderMutation): Promise<boolean>;
   cancel(): void;
+  onGrantedOrigin(origin: string): void;
 }
 
-export function ProviderForm({ provider, text, disabled, save, cancel }: ProviderFormProps) {
+function failureKey(reason: Extract<ModelListOutcome, { state: 'failed' }>['reason']): MessageKey {
+  switch (reason) {
+    case 'access':
+      return 'providerModelFetchAccess';
+    case 'authentication':
+      return 'providerModelFetchAuthentication';
+    case 'rate-limit':
+      return 'providerModelFetchRateLimit';
+    case 'timeout':
+      return 'providerModelFetchTimeout';
+    case 'network':
+      return 'providerModelFetchNetwork';
+    case 'unsupported':
+      return 'providerModelFetchUnsupported';
+    default:
+      return 'providerModelFetchService';
+  }
+}
+
+export function ProviderForm({
+  provider,
+  text,
+  disabled,
+  save,
+  cancel,
+  onGrantedOrigin,
+}: ProviderFormProps) {
+  const [name, setName] = useState(provider?.name ?? '');
   const [baseUrl, setBaseUrl] = useState(provider?.baseUrl ?? '');
+  const [model, setModel] = useState(provider?.model ?? '');
+  const [apiKey, setApiKey] = useState('');
   const [invalid, setInvalid] = useState(false);
+  const [fetching, setFetching] = useState(false);
+  const [models, setModels] = useState<string[]>([]);
+  const [modelMode, setModelMode] = useState<'input' | 'select'>('input');
+  const [fetchMessage, setFetchMessage] = useState<{ key: MessageKey; error: boolean }>();
+  const handleRef = useRef<ModelListHandle | null>(null);
   const endpoint = describeProviderEndpoint(baseUrl.trim());
+
+  async function fetchModels(): Promise<void> {
+    if (fetching || disabled) return;
+    setFetchMessage(undefined);
+    const trimmedBase = baseUrl.trim();
+    const resolved = describeProviderEndpoint(trimmedBase);
+    if (!resolved) {
+      setFetchMessage({ key: 'providerModelFetchInvalidUrl', error: true });
+      return;
+    }
+    if (!apiKey) {
+      setFetchMessage({ key: 'providerModelFetchMissingKey', error: true });
+      return;
+    }
+    const url = new URL(resolved);
+    const origin = `${url.protocol}//${url.hostname}/*`;
+    try {
+      const granted = await browser.permissions.contains({ origins: [origin] });
+      if (!granted) {
+        const requested = await browser.permissions.request({ origins: [origin] });
+        if (!requested) {
+          setFetchMessage({ key: 'providerModelFetchPermissionDenied', error: true });
+          return;
+        }
+        onGrantedOrigin(origin);
+      }
+    } catch {
+      setFetchMessage({ key: 'providerModelFetchPermissionFailed', error: true });
+      return;
+    }
+    setFetching(true);
+    let handle: ModelListHandle;
+    try {
+      handle = requestModelList(
+        () => browser.runtime.connect({ name: settingsPortName }) as unknown as SettingsPort,
+        trimmedBase,
+        apiKey,
+      );
+    } catch {
+      setFetching(false);
+      setFetchMessage({ key: 'providerModelFetchService', error: true });
+      return;
+    }
+    handleRef.current = handle;
+    const outcome = await handle.result;
+    handleRef.current = null;
+    setFetching(false);
+    if (outcome.state === 'succeeded') {
+      setModels(outcome.models);
+      setModelMode(outcome.models.length > 0 ? 'select' : 'input');
+      setFetchMessage({ key: 'providerModelFetchSuccess', error: false });
+      return;
+    }
+    if (outcome.state === 'cancelled') {
+      setFetchMessage({ key: 'providerModelFetchCancelled', error: true });
+      return;
+    }
+    setFetchMessage({ key: failureKey(outcome.reason), error: true });
+  }
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     if (disabled) return;
-    const form = event.currentTarget;
-    const fields = new FormData(form);
-    const key = String(fields.get('apiKey') ?? '');
-    const data = { name: fields.get('name'), baseUrl, model: fields.get('model') };
+    const data = { name, baseUrl, model };
     const change = providerMutationSchema.safeParse(
       provider
         ? {
             operation: 'edit',
             id: provider.id,
-            fields: { ...data, ...(key && { apiKey: key }) },
+            fields: { ...data, ...(apiKey && { apiKey }) },
           }
-        : { operation: 'add', fields: { ...data, apiKey: key } },
+        : { operation: 'add', fields: { ...data, apiKey } },
     );
     setInvalid(!change.success);
     if (!change.success) return;
-    void save(change.data);
-    const keyField = form.elements.namedItem('apiKey');
-    if (keyField instanceof HTMLInputElement) keyField.value = '';
+    void save(change.data).then((ok) => {
+      if (ok) setApiKey('');
+    });
   }
+
+  const successText =
+    fetchMessage && !fetchMessage.error
+      ? text(fetchMessage.key).replace('{count}', String(models.length))
+      : fetchMessage
+        ? text(fetchMessage.key)
+        : '';
 
   return (
     <form
@@ -63,7 +169,9 @@ export function ProviderForm({ provider, text, disabled, save, cancel }: Provide
             maxLength={100}
             autoFocus
             data-autofocus
-            defaultValue={provider?.name}
+            value={name}
+            placeholder={text('providerNamePlaceholder')}
+            onChange={(event) => setName(event.currentTarget.value)}
           />
         </label>
         <label>
@@ -76,13 +184,68 @@ export function ProviderForm({ provider, text, disabled, save, cancel }: Provide
             spellCheck={false}
             dir="ltr"
             value={baseUrl}
+            placeholder={text('providerBaseUrlPlaceholder')}
             onChange={(event) => setBaseUrl(event.currentTarget.value)}
           />
         </label>
-        <label>
-          {text('providerModel')}
-          <input name="model" required maxLength={200} defaultValue={provider?.model} />
-        </label>
+        <div className="model-field">
+          <label>
+            {text('providerModel')}
+            {modelMode === 'select' ? (
+              <select
+                name="model"
+                aria-label={text('providerModelSelectAria')}
+                value={models.includes(model) ? model : ''}
+                onChange={(event) => setModel(event.currentTarget.value)}
+              >
+                <option value="" disabled>
+                  {text('providerModel')}
+                </option>
+                {models.map((id) => (
+                  <option key={id} value={id}>
+                    {id}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                name="model"
+                required
+                maxLength={200}
+                value={model}
+                placeholder={text('providerModelPlaceholder')}
+                onChange={(event) => setModel(event.currentTarget.value)}
+              />
+            )}
+          </label>
+          <div className="model-field-actions">
+            <button
+              type="button"
+              className="fetch-models-button"
+              disabled={fetching}
+              onClick={() => void fetchModels()}
+            >
+              {text(fetching ? 'providerFetchingModels' : 'providerFetchModels')}
+            </button>
+            {modelMode === 'select' && (
+              <button type="button" className="link-button" onClick={() => setModelMode('input')}>
+                {text('providerManualModel')}
+              </button>
+            )}
+          </div>
+          {fetchMessage && (
+            <p
+              className={
+                fetchMessage.error
+                  ? 'form-error model-fetch-feedback'
+                  : 'setting-note model-fetch-feedback'
+              }
+              role={fetchMessage.error ? 'alert' : 'status'}
+            >
+              {successText}
+            </p>
+          )}
+        </div>
         <label>
           {text('providerKey')}
           <input
@@ -91,7 +254,10 @@ export function ProviderForm({ provider, text, disabled, save, cancel }: Provide
             required={!provider}
             maxLength={4096}
             autoComplete="new-password"
+            value={apiKey}
             aria-describedby={provider ? 'provider-keep-key' : undefined}
+            placeholder={text(provider ? 'providerKeyKeepPlaceholder' : 'providerKeyPlaceholder')}
+            onChange={(event) => setApiKey(event.currentTarget.value)}
           />
         </label>
         {provider && (

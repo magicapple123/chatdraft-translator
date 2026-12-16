@@ -35,7 +35,32 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-
 ## Brand marks
 
 The Discord name and mark are used only to identify the supported site in Settings. Discord is a trademark of Discord Inc. The Instagram name and mark are used only to identify the supported site. Instagram is a trademark of Meta Platforms, Inc. The site marks are based on the Simple Icons Discord and Instagram glyphs; Simple Icons is published under CC0 1.0. The README uses local copies of those marks under assets/sites/.
+
+### Provider icons (next version)
+
+The Options provider card inlines local SVG glyphs for the following services; no remote assets are loaded at runtime. Glyph paths come from Simple Icons (`https://simpleicons.org`, npm package `simple-icons`, latest release at build time), which publishes the path data under CC0 1.0. All product names, logos, and brands are trademarks or registered trademarks of their respective owners and are used only to identify the corresponding service; inclusion does not imply endorsement.
+
+| Icon id        | Service                    | Source                      | Trademark owner |
+| -------------- | -------------------------- | --------------------------- | --------------- |
+| `deepseek`     | DeepSeek                   | Simple Icons `deepseek`     | DeepSeek        |
+| `openai`       | OpenAI                     | Simple Icons `openai`       | OpenAI          |
+| `anthropic`    | Anthropic / Claude         | Simple Icons `anthropic`    | Anthropic       |
+| `googlegemini` | Google Gemini              | Simple Icons `googlegemini` | Google          |
+| `x`            | xAI                        | Simple Icons `x`            | X Corp.         |
+| `mistralai`    | Mistral AI                 | Simple Icons `mistralai`    | Mistral AI      |
+| `openrouter`   | OpenRouter                 | Simple Icons `openrouter`   | OpenRouter      |
+| `perplexity`   | Perplexity                 | Simple Icons `perplexity`   | Perplexity AI   |
+| `moonshotai`   | Moonshot AI / Kimi         | Simple Icons `moonshotai`   | Moonshot AI     |
+| `qwen`         | Qwen                       | Simple Icons `qwen`         | Alibaba Group   |
+| `minimax`      | MiniMax                    | Simple Icons `minimax`      | MiniMax         |
+| `alibabacloud` | Alibaba Cloud / DashScope  | Simple Icons `alibabacloud` | Alibaba Group   |
+| `baidu`        | Baidu Qianfan              | Simple Icons `baidu`        | Baidu           |
+| `bytedance`    | ByteDance / Volcengine Ark | Simple Icons `bytedance`    | ByteDance       |
+| `ollama`       | Ollama                     | Simple Icons `ollama`       | Ollama          |
+| `lmstudio`     | LM Studio                  | Simple Icons `lmstudio`     | Element Labs    |
+| `nvidia`       | NVIDIA NIM                 | Simple Icons `nvidia`       | NVIDIA          |
+
+Hosts without an entry in this table (for example Groq, SiliconFlow, Zhipu, and Tencent Hunyuan, whose marks are not distributed by Simple Icons) fall back to the generic cube glyph drawn in `src/ui/provider-icons.tsx`. The generic cube is original artwork created for this project. Matching uses only the validated endpoint hostname; the user-entered service name never selects an icon. The DeepSeek and Ollama glyphs shown in the design preview originate from the same Simple Icons dataset.

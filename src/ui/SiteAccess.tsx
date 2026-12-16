@@ -2,8 +2,8 @@ import { useState } from 'react';
 
 import type { DedicatedSiteId } from '../dedicated-sites';
 import { requestSiteGrant } from '../runtime/site-access';
+import { SiteMark } from './site-mark';
 import { SettingRow, SettingsSwitch } from './settings/settings-controls';
-import { SettingsIcon } from './settings/settings-icons';
 
 interface SiteAccessProps {
   readonly site: DedicatedSiteId;
@@ -63,11 +63,7 @@ export function SiteAccess({
   return (
     <SettingRow
       htmlFor={`${site}-access`}
-      leading={
-        <span className="tile">
-          <SettingsIcon name={site} />
-        </span>
-      }
+      leading={<SiteMark site={site} className="tile" />}
       label={heading}
       description={<span id={`${site}-description`}>{description}</span>}
       control={

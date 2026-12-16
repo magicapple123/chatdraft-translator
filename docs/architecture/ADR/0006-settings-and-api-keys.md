@@ -57,3 +57,7 @@ Version four adds the validated customization fields and preserves prior prefere
 ## Version-six page shortcut preferences · 2026-12-15
 
 Version six adds nullable page-local Translate and Undo shortcuts to the validated global preferences. A v5 migration preserves Providers, credentials, disclosures and existing preferences, and leaves both shortcuts unset. Revision-checked writes reject malformed or duplicate chords. Unit and integration coverage passes. Existing user profiles and branded extension update migration have not been exercised in this task. [Migration and implementation verification](../../development/SETTINGS_TEST_CONTROLS_PLAN.md)
+
+## Addendum · 2026-12-17 batch (Q-01/Q-02/Q-04)
+
+The Popup is now a limited settings participant rather than read-only: it may call `settings.get`, `settings.update` restricted to `targetLanguage`/`styleId`, and `settings.provider` with `select` only; all other Popup requests disconnect. The worker projects a redacted Popup view (no API keys, no custom guidance; custom styles are id + name). Options remains the sole writer for Provider disclosure, host permission requests, connection tests, custom-style add/edit/delete and model-list fetches. Settings schema v10 adds named custom styles and removes legacy `customGuidance` plus page-local shortcut fields in one lazy migration. See [API contracts](../API_CONTRACTS.md#issue-batch-2026-12-17-settings-v10-popup-writes-model-lists-and-shortcut-tests).
