@@ -266,7 +266,7 @@ export const en = {
   replySuggestionsHeading: 'Reply suggestions',
   replySuggestionsToggle: 'Enable reply suggestions',
   replySuggestionsDescription:
-    'Type a request in a Discord or Instagram chat composer (for example, “How should I reply?”) and press the shortcut to generate a reply suggestion in your target language. Conversation context must be on.',
+    'Type a request in a chat composer (for example, “How should I reply?”) and press the shortcut to generate a reply suggestion in your target language. Conversation context must be on.',
   replySuggestionsNeedsContext:
     'Turn on conversation context first, with an enabled, authorized Discord or Instagram site and non-zero message and token limits.',
   replySuggestionMode: 'Presentation',

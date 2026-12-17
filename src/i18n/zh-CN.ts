@@ -272,7 +272,7 @@ export const zhCN = {
   replySuggestionsHeading: '回复建议',
   replySuggestionsToggle: '启用回复建议',
   replySuggestionsDescription:
-    '在 Discord 或 Instagram 聊天输入框中输入要求（例如“我该如何回复？”）后按快捷键生成回复建议，并使用当前目标语言。需要先开启对话上下文。',
+    '在聊天输入框中输入要求（例如“我该如何回复？”）后按快捷键生成回复建议，并使用当前目标语言。需要先开启对话上下文。',
   replySuggestionsNeedsContext:
     '请先在“对话上下文”中开启参考，并启用、授权 Discord 或 Instagram，且消息数和 Token 上限大于 0。',
   replySuggestionMode: '呈现方式',

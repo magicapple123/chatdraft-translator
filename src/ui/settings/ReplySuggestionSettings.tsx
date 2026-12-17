@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { MessageKey } from '../../i18n/en';
 import type { TranslationSettingsView } from '../../runtime/settings-protocol';
 import type { PreferencesPatch } from '../../settings/translation-preferences';
+import { SiteSupport } from '../site-mark';
 import { contextStatus } from './context-status';
 import { SettingGroup, SettingRow, SettingsSwitch } from './settings-controls';
 
@@ -55,7 +56,10 @@ export function ReplySuggestionSettings({
         htmlFor="reply-suggestions-enabled"
         label={text('replySuggestionsToggle')}
         description={
-          <span id="reply-suggestions-description">{text('replySuggestionsDescription')}</span>
+          <span id="reply-suggestions-description">
+            <span>{text('replySuggestionsDescription')}</span>
+            <SiteSupport text={text} />
+          </span>
         }
         control={
           <SettingsSwitch

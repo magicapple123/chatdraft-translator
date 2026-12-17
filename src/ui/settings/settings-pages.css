@@ -159,7 +159,7 @@ textarea {
   width: 14px;
   height: 14px;
 }
-.context-support {
+.site-support {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -167,6 +167,6 @@ textarea {
   font-size: 12px;
   color: var(--muted);
 }
-.context-support-label {
+.site-support-label {
   margin-right: 2px;
 }

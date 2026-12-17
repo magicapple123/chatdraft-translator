@@ -8,7 +8,7 @@ import { maximumContextLimits } from '../translation/context-budget';
 import { contextStatus } from './settings/context-status';
 import { ReplySuggestionSettings } from './settings/ReplySuggestionSettings';
 import { SettingGroup, SettingRow, SettingsSwitch } from './settings/settings-controls';
-import { SiteMark } from './site-mark';
+import { SiteSupport } from './site-mark';
 
 interface ContextSettingsProps {
   readonly preferences: TranslationSettingsView['preferences'];
@@ -89,15 +89,7 @@ export function ContextSettings({
           description={
             <span id="context-description">
               <span>{text('contextDescription')}</span>
-              <span
-                className="context-support"
-                role="img"
-                aria-label={text('contextSupportedSitesAria')}
-              >
-                <span className="context-support-label">{text('contextSupportedSitesLabel')}</span>
-                <SiteMark site="discord" title={text('contextSiteDiscordTitle')} />
-                <SiteMark site="instagram" title={text('contextSiteInstagramTitle')} />
-              </span>
+              <SiteSupport text={text} />
             </span>
           }
           control={

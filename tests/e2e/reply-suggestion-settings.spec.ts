@@ -15,6 +15,21 @@ test('keeps reply suggestions off and disabled until conversation context is ava
   const section = options.getByRole('region', { name: 'Reply suggestions' });
   await expect(section).toBeVisible();
   await expect(section.getByText('Experimental', { exact: true })).toBeVisible();
+  const description = section.locator('#reply-suggestions-description');
+  expect(await description.textContent()).not.toContain('Discord');
+  expect(await description.textContent()).not.toContain('Instagram');
+  const support = section.getByRole('img', {
+    name: 'Supported sites: Discord server channels, Instagram direct messages',
+  });
+  await expect(support).toBeVisible();
+  await expect(support.locator('.site-mark[data-site="discord"]')).toHaveAttribute(
+    'title',
+    'Discord · Server channels',
+  );
+  await expect(support.locator('.site-mark[data-site="instagram"]')).toHaveAttribute(
+    'title',
+    'Instagram · Direct messages',
+  );
   const toggle = section.getByRole('switch', { name: 'Enable reply suggestions' });
   const mode = section.getByLabel('Presentation', { exact: true });
   const unavailable = section.locator('#reply-suggestions-unavailable');
@@ -40,6 +55,21 @@ test('keeps reply suggestions off and disabled until conversation context is ava
   await openSettingsCategory(options, 'experiments');
   const zh = options.getByRole('region', { name: '回复建议' });
   await expect(zh.getByText('实验性', { exact: true })).toBeVisible();
+  const zhDescription = zh.locator('#reply-suggestions-description');
+  await expect(zhDescription).not.toContainText('Discord');
+  await expect(zhDescription).not.toContainText('Instagram');
+  const zhSupport = zh.getByRole('img', {
+    name: '支持的站点：Discord 服务器频道、Instagram 私信',
+  });
+  await expect(zhSupport).toBeVisible();
+  await expect(zhSupport.locator('.site-mark[data-site="discord"]')).toHaveAttribute(
+    'title',
+    'Discord · 服务器频道',
+  );
+  await expect(zhSupport.locator('.site-mark[data-site="instagram"]')).toHaveAttribute(
+    'title',
+    'Instagram · 私信',
+  );
   await expect(zh.getByRole('switch', { name: '启用回复建议' })).toBeDisabled();
   await expect(zh.locator('#reply-suggestions-unavailable')).toHaveText(
     '请先在“对话上下文”中开启参考，并启用、授权 Discord 或 Instagram，且消息数和 Token 上限大于 0。',

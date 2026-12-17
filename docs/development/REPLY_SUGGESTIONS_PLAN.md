@@ -83,3 +83,8 @@ Not run for this feature: hosted CI, installed-browser branded E2E, dependency a
 - Made Escape dismiss the candidate panel even while focus remains in the composer (document-level trusted keydown listener); E2E presses Escape with the composer focused.
 - Tightened suggestion parsing to reject invisible-only direct or candidate output and gave custom reply styles reply-specific default-tone guidance; unit tests extended.
 - No new permission, dependency, storage key, egress destination or send path was added; public privacy policy, store status and 0.1.0 frozen artifacts remain untouched.
+
+### Supported-sites row follow-up · 2026-12-17
+
+- Extracted the Conversation context supported-sites row into shared `SiteSupport` (`src/ui/site-mark.tsx`) and reused it in the Reply suggestions description; site names were removed from that description in en-US and zh-CN, matching the Conversation context copy pattern.
+- `reply-suggestion-settings.spec.ts` asserts the accessible `Supported sites` role=img row, Discord/Instagram `SiteMark` titles and absence of site names in both locales; `.site-support` styles replace the context-specific class name.
