@@ -27,6 +27,10 @@ const domainIcons: readonly (readonly [readonly string[], keyof typeof providerI
   [['baidubce.com'], 'baidu'],
   [['volces.com', 'volcengine.com'], 'bytedance'],
   [['integrate.api.nvidia.com'], 'nvidia'],
+  [['groq.com'], 'groq'],
+  [['siliconflow.cn', 'siliconflow.com'], 'siliconcloud'],
+  [['bigmodel.cn', 'zhipuai.cn'], 'zhipu'],
+  [['hunyuan.cloud.tencent.com', 'hunyuan.tencent.com'], 'hunyuan'],
 ];
 
 const loopbackHosts = new Set(['localhost', '127.0.0.1', '[::1]']);

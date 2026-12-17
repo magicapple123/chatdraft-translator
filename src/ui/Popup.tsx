@@ -7,9 +7,10 @@ import type { PopupSettingsView } from '../runtime/settings-protocol';
 import { isBuiltInStyleId } from '../settings/custom-styles';
 import type { PreferencesPatch } from '../settings/translation-preferences';
 import type { BuiltInStyleId } from '../translation/styles';
+import { PopupStyleSection } from './PopupStyleSection';
 import { SettingRow } from './settings/settings-controls';
 import { settingsDestinationUrl, type SettingsDestination } from './settings/settings-destination';
-import { styleChoices, styleLabels, type StyleChoice } from './settings/style-choices';
+import type { StyleChoice } from './settings/style-choices';
 import { resolveStyleSample, styleSample } from './settings/style-samples';
 import { TARGET_LANGUAGES } from './settings/target-languages';
 import { settingsErrorKeys, useSettings } from './use-settings';
@@ -38,20 +39,21 @@ export function Popup({ client, openOptions }: PopupProps) {
     : 'natural';
   const choice = chosenChoice ?? savedChoice;
   const selectedCustomId =
-    chosenCustomId ??
-    (preferences
-      ? savedIsCustom
-        ? preferences.styleId
-        : (preferences.customStyles[0]?.id ?? '')
-      : '');
+    chosenCustomId ?? (preferences && savedIsCustom ? preferences.styleId : '');
+  const styleDirty =
+    chosenChoice !== null && chosenChoice !== 'custom' && chosenChoice !== savedChoice;
 
-  async function apply(patch: PreferencesPatch): Promise<void> {
-    if (saving || view?.state !== 'ready') return;
+  async function apply(patch: PreferencesPatch): Promise<boolean> {
+    if (saving || view?.state !== 'ready') return false;
     setSaving(true);
     setError(undefined);
     const result = await client.updatePreferences(patch, view.revision);
     setSaving(false);
-    if (result.state === 'error') setError(settingsErrorKeys[result.code]);
+    if (result.state === 'error') {
+      setError(settingsErrorKeys[result.code]);
+      return false;
+    }
+    return true;
   }
 
   async function selectProvider(providerId: string): Promise<void> {
@@ -84,17 +86,36 @@ export function Popup({ client, openOptions }: PopupProps) {
   }
 
   function chooseStyle(next: StyleChoice): void {
-    setChosenChoice(next);
+    setChosenCustomId(null);
     if (next !== 'custom') {
-      void apply({ styleId: next });
+      setChosenChoice(next);
       return;
     }
-    if (selectedCustomId) void apply({ styleId: selectedCustomId });
+    setChosenChoice('custom');
   }
 
-  function chooseCustomStyle(id: string): void {
+  async function chooseCustomStyle(id: string): Promise<void> {
+    if (!id) return;
     setChosenCustomId(id);
-    void apply({ styleId: id });
+    if (id === preferences?.styleId) return;
+    const ok = await apply({ styleId: id });
+    if (ok) {
+      setChosenChoice(null);
+      setChosenCustomId(null);
+    } else {
+      setChosenCustomId(null);
+    }
+  }
+
+  async function saveStyle(): Promise<void> {
+    if (!styleDirty || chosenChoice === null) return;
+    const ok = await apply({ styleId: chosenChoice });
+    if (ok) setChosenChoice(null);
+  }
+
+  function discardStyle(): void {
+    setChosenChoice(null);
+    setChosenCustomId(null);
   }
 
   const names = new Intl.DisplayNames([locale], { type: 'language' });
@@ -146,69 +167,22 @@ export function Popup({ client, openOptions }: PopupProps) {
               }
             />
           </section>
-          <section className="popup-section">
-            <h2>{text('translationStyle')}</h2>
-            <div className="styles popup-styles" role="group" aria-label={text('translationStyle')}>
-              {styleChoices.map((label) => (
-                <button
-                  key={label}
-                  id={'popup-style-option-' + label}
-                  type="button"
-                  aria-pressed={choice === label}
-                  disabled={saving}
-                  onClick={() => chooseStyle(label)}
-                >
-                  {text(styleLabels[label])}
-                </button>
-              ))}
-            </div>
-            {choice === 'custom' && (
-              <div className="popup-custom-style">
-                {customStyles.length === 0 ? (
-                  <p className="custom-style-empty">{text('popupNoCustomStyles')}</p>
-                ) : (
-                  <select
-                    id="popup-custom-style"
-                    aria-label={text('popupChooseCustomStyle')}
-                    value={selectedCustomId}
-                    disabled={saving}
-                    onChange={(event) => chooseCustomStyle(event.currentTarget.value)}
-                  >
-                    {customStyles.map((style) => (
-                      <option key={style.id} value={style.id}>
-                        {style.name ?? text('customStyleUntitled')}
-                      </option>
-                    ))}
-                  </select>
-                )}
-                <button
-                  type="button"
-                  className="link-button"
-                  onClick={() => void openDestination('custom-style')}
-                >
-                  {text('customStyleCreate')}
-                </button>
-              </div>
-            )}
-            <div className="preview popup-preview" hidden={builtInChoice === undefined}>
-              <div className="bubble" lang={resolvedSample.language} dir="auto">
-                {resolvedSample.text}
-              </div>
-              <span aria-hidden="true">→</span>
-              <div className="bubble preview-output" lang={targetLanguage ?? undefined} dir="auto">
-                {builtInChoice ?? ''}
-              </div>
-            </div>
-            <small id="popup-style-note" className="popup-note">
-              {builtInChoice !== undefined && resolvedSample.sameLanguage
-                ? text('styleNoteSameLanguage')
-                : builtInChoice !== undefined
-                  ? text('styleNoteSample')
-                  : choice === 'custom'
-                    ? text('styleNoteCustom')
-                    : text('styleNoteUnavailable')}
-            </small>
-          </section>
+          <PopupStyleSection
+            choice={choice}
+            customStyles={customStyles}
+            selectedCustomId={selectedCustomId}
+            targetLanguage={targetLanguage}
+            builtInChoice={builtInChoice}
+            resolvedSample={resolvedSample}
+            styleDirty={styleDirty}
+            saving={saving}
+            text={text}
+            onChoose={chooseStyle}
+            onChooseCustom={(id) => void chooseCustomStyle(id)}
+            onSave={() => void saveStyle()}
+            onDiscard={discardStyle}
+            onCreateCustom={() => void openDestination('custom-style')}
+          />
           <section className="popup-section">
             <h2>{text('popupProviderHeading')}</h2>
             {translation.providers.length === 0 ? (

@@ -52,13 +52,14 @@ export function TranslationCustomization({
   const dirty =
     choice === 'custom' ? selectedCustomId !== preferences.styleId : choice !== savedChoice;
   const invalid = choice === 'custom' && customStyles.length === 0;
-  const note = invalid
-    ? text('styleNoteUnavailable')
-    : selectedSample !== undefined && resolvedSample.sameLanguage
-      ? text('styleNoteSameLanguage')
-      : selectedSample !== undefined
-        ? text('styleNoteSample')
-        : text('styleNoteUnavailable');
+  const note =
+    choice === 'custom'
+      ? text(customStyles.length === 0 ? 'styleNoteUnavailable' : 'styleNoteCustom')
+      : selectedSample !== undefined && resolvedSample.sameLanguage
+        ? text('styleNoteSameLanguage')
+        : selectedSample !== undefined
+          ? text('styleNoteSample')
+          : text('styleNoteUnavailable');
   const disabledForSave = disabled || saving || !dirty || invalid;
 
   useEffect(() => {

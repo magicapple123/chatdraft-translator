@@ -483,3 +483,15 @@ Next gate: update the Discord-only release listing/checklist/candidate statement
 | Q-09 | DONE | 39-language device-language source samples with `lang`/`dir="auto"` and same-language note; unit/E2E coverage; evidence in `.workbuddy/handoff/evidence/Q-09/`. |
 
 Verification: `pnpm verify:agent` passes 290 unit, 81 integration and 320 fixture E2E tests (160 per project); detailed results, limits and manual steps are in `.workbuddy/handoff/FINAL_REPORT.md`. The frozen 0.1.0 release and live privacy policy remain untouched; online privacy policy updates are required before the next version submission.
+
+## Audit rework · 2026-12-17
+
+| Task | Status | Evidence and next gate |
+| --- | --- | --- |
+| Q-01 Popup style Save/Discard | DONE | Built-in style selections stay pending with Save style / Undo changes; custom selections still save immediately; Popup controls split to `PopupStyleSection.tsx`; live Edge check and E2E added. |
+| Q-03 model fetch cancel | DONE | Closing/cancelling the add-provider dialog aborts the in-flight model-list request; loopback fixture waiting mode + E2E assert the closed response. |
+| Q-03 icon coverage | DONE | Added Groq, SiliconFlow, Zhipu/BigModel and Tencent Hunyuan mappings with boundary tests and MIT/Simple Icons notices. |
+| Q-08 live sites / Q-04 physical key | DONE (live) | Installed Edge with logged-in Discord/Instagram and physical shortcuts verified; overlay panel visible on both sites; Options shortcut test success. |
+| Manual remainder | PENDING | Native optional-host permission prompt for a brand-new origin; owner release/privacy decisions. |
+
+Final gate: `pnpm verify:agent` exit 0 with 294 unit / 81 integration / 320 E2E. See `.workbuddy/handoff/AUDIT_REPORT.md`.

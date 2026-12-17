@@ -40,6 +40,9 @@ test('manages named custom styles and saves style selection in both locales', as
   await expect(dialog).toBeHidden();
   const polite = options.locator('.custom-style-item').filter({ hasText: 'Polite' });
   await expect(polite.locator('input[type="radio"]')).toBeChecked();
+  await expect(options.locator('#style-note')).toHaveText(
+    'Custom instructions apply during translation.',
+  );
   await expect(save).toBeDisabled();
 
   await options.locator('#custom-style-create').click();

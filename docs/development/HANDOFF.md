@@ -418,3 +418,9 @@ All nine owner-confirmed checklist items are implemented in the working branch w
 
 - **Next bounded task.** Owner review of the local commits, then manual real-device checks that need a logged-in desktop: native optional-host permission prompt and real Provider translation, logged-in Discord/Instagram overlay visibility, physical shortcut capture and Edge `edge://extensions/shortcuts` opening. Before the next release submission, update the online privacy policy and store copy as noted in `docs/security/PRIVACY.md`.
 - **Not done / out of scope.** No push, tag, release package, store update, live privacy-policy change or frozen 0.1.0 artifact modification. The 31 non-UI languages only supply device-language source sentences for style previews, not full UI localization.
+
+## Audit rework handoff · 2026-12-17
+
+An independent review after the batch commit covered four acceptance gaps (Popup style Save/Discard, model-list cancel on close, missing first-wave Provider icons, wrong custom-style helper note), aligned the API/interaction/PRD/changelog docs, and added live evidence that the earlier record listed as manual: real Discord and Instagram translations with visible panels, physical shortcut recognition in Options, real DeepSeek model discovery in the Options UI, and live Popup Save/Discard. Evidence is in `.workbuddy/handoff/evidence/live-audit/`; findings and results are in `.workbuddy/handoff/AUDIT_REPORT.md`.
+
+- **Remaining owner actions:** review/commit results; decide push/release and update the live online privacy policy/store copy before the next submission; manually confirm the native optional-host permission prompt for a brand-new origin; delete or protect the out-of-repo settings backup `C:\Users\DELL\AppData\Local\Temp\chatdraft-edge-settings-backup-audit\` (contains secrets).

@@ -71,6 +71,25 @@ test('reads and saves popup preferences and routes to settings destinations', as
 
   await popup.locator('#popup-target-language').selectOption('ja');
   await popup.locator('#popup-style-option-friendly').click();
+  await expect(popup.getByRole('button', { name: 'Save style' })).toBeVisible();
+  await popup.locator('#popup-style-option-casual').click();
+  await expect(popup.locator('#popup-style-option-friendly')).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await popup.getByRole('button', { name: 'Discard changes' }).click();
+  await expect(popup.locator('#popup-style-option-natural')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(popup.getByRole('button', { name: 'Save style' })).toHaveCount(0);
+  await popup.locator('#popup-style-option-friendly').click();
+  await popup.getByRole('button', { name: 'Save style' }).click();
+  await expect(popup.locator('#popup-style-option-friendly')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(popup.getByRole('button', { name: 'Save style' })).toHaveCount(0);
   await popup.reload();
   await expect(popup.locator('#popup-target-language')).toHaveValue('ja');
   await expect(popup.locator('#popup-style-option-friendly')).toHaveAttribute(

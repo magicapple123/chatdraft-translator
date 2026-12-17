@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { browser } from 'wxt/browser';
 
 import type { MessageKey } from '../i18n/en';
@@ -63,6 +63,15 @@ export function ProviderForm({
   const [fetchMessage, setFetchMessage] = useState<{ key: MessageKey; error: boolean }>();
   const handleRef = useRef<ModelListHandle | null>(null);
   const endpoint = describeProviderEndpoint(baseUrl.trim());
+
+  useEffect(
+    () => () => {
+      const handle = handleRef.current;
+      handleRef.current = null;
+      handle?.cancel();
+    },
+    [],
+  );
 
   async function fetchModels(): Promise<void> {
     if (fetching || disabled) return;

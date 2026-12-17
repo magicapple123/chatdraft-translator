@@ -105,3 +105,18 @@ Stage b (fetch models):
 | 2026-12-17 | Q-02/Q-04 | Participant/options URL checks ignore the fragment through `matchesExtensionPageUrl`            | `options.html#providers` opened in a new tab must still count as the Options surface                            |
 | 2026-12-17 | Q-08      | Root-host overlay focus ownership requires `document.activeElement === host`; no `fromEditor`    | After mounting on `document.documentElement`, Tab enters the overlay through other controls; keep keyboard reachability |
 | 2026-12-17 | Q-03      | Real `api.deepseek.com` evidence splits direct Provider API calls from Edge UI card/icon checks  | Headless Edge cannot accept the native optional-host permission dialog that `/models` requires                  |
+| 2026-12-17 | Audit     | Popup built-in styles use pending selection + Save style / Undo changes; custom style selections save immediately | Q-01 checklist point 6 and the owner-approved popup preview require preserved built-in save/discard; Q-02 point 7 keeps custom selection immediate |
+| 2026-12-17 | Audit     | Added Groq, SiliconFlow, Zhipu/BigModel and Tencent Hunyuan icon mappings using LobeHub Icons (MIT) / Simple Icons `tencenthy` paths, with notices | Q-03 requires the first-wave named providers to resolve by host rather than falling back for those four brands |
+| 2026-12-17 | Audit     | `ProviderForm` cancels active model-list handle on unmount; Options custom-style hint restored to `styleNoteCustom` | Cancel/close the dialog must abort the discovery request; the prior refactor left an unused handle and showed the wrong note for saved custom styles |
+
+## Audit rework record · 2026-12-17
+
+Independent review after the batch commit replaced four acceptance gaps and aligned three stale docs. Changed files:
+
+- `src/ui/Popup.tsx`, new `src/ui/PopupStyleSection.tsx`, `src/ui/settings/settings-custom-style.css`, `tests/e2e/popup-layout.spec.ts` — Q-01 built-in style pending selection, Save style, Undo changes; custom saved-style selection still saves immediately; E2E covers save and discard.
+- `src/ui/ProviderForm.tsx`, `tests/e2e/provider-server-fixture.ts`, `tests/e2e/provider-settings.spec.ts` — Q-03 model-list request aborts when the add dialog closes/cancels; fixture waiting mode and E2E assert the closed response.
+- `src/ui/TranslationCustomization.tsx`, `tests/e2e/customization-settings.spec.ts` — restore `styleNoteCustom` note for an existing custom style.
+- `src/ui/provider-icons-data.ts`, `src/ui/provider-icons.tsx`, `tests/unit/provider-icons.test.ts`, `docs/release/THIRD_PARTY_NOTICES.md` — first-wave host icons for Groq, SiliconFlow, Zhipu/BigModel and Tencent Hunyuan with label-boundary regression cases and source/trademark notices.
+- `docs/design/INTERACTION_SPEC.md`, `docs/architecture/API_CONTRACTS.md`, `docs/product/PRD.md`, `docs/development/CHANGELOG.md` — realign Popup style save/discard, overlay no-opacity transition, model-list wire fields and icon sources.
+
+Live re-verification on the installed Edge profile after rebuild: real Discord channel and Instagram DM synthetic drafts translated and undone through the physical browser shortcuts, with the status/Undo panel visible in the bottom-right on both sites (Instagram panel no longer clipped); real Options model-fetch returned `deepseek-flash` / `deepseek-v4-pro` from DeepSeek; physical `Ctrl+Shift+9` during Options shortcut Test reported success; all synthetic drafts cleared and settings unchanged (schema 9 migrated in memory only; no new Provider saved). Evidence is under `.workbuddy/handoff/evidence/live-audit/` and summarized in `.workbuddy/handoff/AUDIT_REPORT.md`.

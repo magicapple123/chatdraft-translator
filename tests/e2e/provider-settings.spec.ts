@@ -102,4 +102,16 @@ test('fetches real model IDs from the configured service and falls back to manua
   await expect(options.getByLabel('Model', { exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(dialog).toBeHidden();
+
+  const closedBefore = providerServer.closedResponses();
+  providerServer.setMode('waiting');
+  await options.locator('#add-provider').click();
+  await options.getByLabel('Name', { exact: true }).fill('Cancelled fixture');
+  await options.getByLabel('API base URL').fill(providerServer.baseUrl);
+  await options.getByLabel('API key', { exact: true }).fill('synthetic-e2e-key');
+  await options.getByRole('button', { name: 'Fetch models' }).click();
+  await expect(dialog.getByRole('button', { name: 'Fetching models…' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toBeHidden();
+  await expect.poll(() => providerServer.closedResponses()).toBeGreaterThan(closedBefore);
 });

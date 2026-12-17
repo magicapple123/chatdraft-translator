@@ -86,6 +86,14 @@ async function receiveProviderRequest(
       response.writeHead(401, { 'Content-Type': 'application/json' }).end('{"error":"private"}');
       return;
     }
+    if (mode() === 'waiting') {
+      response.writeHead(200, { 'Content-Type': 'application/json' }).flushHeaders();
+      response.on('close', () => {
+        if (!response.writableEnded) onClose();
+      });
+      response.write('{"object":"list","data":[');
+      return;
+    }
     response.writeHead(200, { 'Content-Type': 'application/json' }).end(
       JSON.stringify({
         object: 'list',

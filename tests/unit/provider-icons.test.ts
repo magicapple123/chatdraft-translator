@@ -22,6 +22,10 @@ describe('provider icon host mapping', () => {
     ['https://ark.cn-beijing.volces.com/api/v3', 'bytedance'],
     ['https://integrate.api.nvidia.com/v1', 'nvidia'],
     ['https://api.minimax.chat/v1', 'minimax'],
+    ['https://api.groq.com/openai/v1', 'groq'],
+    ['https://open.bigmodel.cn/api/paas/v4', 'zhipu'],
+    ['https://api.siliconflow.cn/v1', 'siliconcloud'],
+    ['https://api.hunyuan.cloud.tencent.com/v1', 'hunyuan'],
   ])('maps %s to %s by validated host', (baseUrl, id) => {
     expect(providerIconFor(baseUrl)?.id).toBe(id);
   });
@@ -39,12 +43,12 @@ describe('provider icon host mapping', () => {
     'https://api.deepseek.com.evil.test',
     'https://notdeepseek.com',
     'https://deepseek.com.evil.test/v1',
-    'https://api.groq.com/openai/v1',
-    'https://open.bigmodel.cn/api/paas/v4',
-    'https://api.siliconflow.cn/v1',
     'http://localhost:8080/v1',
     'http://127.0.0.1:9999',
     'https://example.test/v1',
+    'https://api.groq.com.evil.test/openai/v1',
+    'https://notbigmodel.cn/api/paas/v4',
+    'https://siliconflow.cn.evil.test/v1',
   ])('falls back for unknown hosts or wrong label boundaries: %s', (baseUrl) => {
     expect(providerIconFor(baseUrl)).toBeUndefined();
   });

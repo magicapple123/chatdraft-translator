@@ -62,5 +62,9 @@ The Options provider card inlines local SVG glyphs for the following services; n
 | `ollama`       | Ollama                     | Simple Icons `ollama`       | Ollama          |
 | `lmstudio`     | LM Studio                  | Simple Icons `lmstudio`     | Element Labs    |
 | `nvidia`       | NVIDIA NIM                 | Simple Icons `nvidia`       | NVIDIA          |
+| `groq`         | Groq                       | LobeHub Icons `groq`          | Groq            |
+| `siliconcloud` | SiliconFlow / SiliconCloud | LobeHub Icons `siliconcloud`  | SiliconFlow     |
+| `zhipu`        | Zhipu AI / BigModel        | LobeHub Icons `chatglm`       | Zhipu AI        |
+| `hunyuan`      | Tencent Hunyuan            | Simple Icons `tencenthy`      | Tencent         |
 
-Hosts without an entry in this table (for example Groq, SiliconFlow, Zhipu, and Tencent Hunyuan, whose marks are not distributed by Simple Icons) fall back to the generic cube glyph drawn in `src/ui/provider-icons.tsx`. The generic cube is original artwork created for this project. Matching uses only the validated endpoint hostname; the user-entered service name never selects an icon. The DeepSeek and Ollama glyphs shown in the design preview originate from the same Simple Icons dataset.
+Groq, SiliconCloud, and ChatGLM/Zhipu glyph paths come from `@lobehub/icons-static-svg` (LobeHub Icons, MIT License, Copyright (c) LobeHub), used here only to identify the corresponding service. Hosts without an entry in this table fall back to the generic cube glyph drawn in `src/ui/provider-icons.tsx`. The generic cube is original artwork created for this project. Matching uses only the validated endpoint hostname; the user-entered service name never selects an icon. The DeepSeek and Ollama glyphs shown in the design preview originate from the same Simple Icons dataset.

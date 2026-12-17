@@ -52,6 +52,18 @@ body.popup-page {
   width: 100%;
   max-width: 100%;
 }
+.popup-style-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+.popup-style-actions button {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
 .popup-note {
   display: block;
   margin-top: 6px;
