@@ -549,6 +549,10 @@
         {
           "file": "tests/e2e/popup-layout.spec.ts",
           "title": "reads and saves popup preferences and routes to settings destinations"
+        },
+        {
+          "file": "tests/e2e/popup-layout.spec.ts",
+          "title": "fits the Chinese popup with provider, preview and style actions without scrolling"
         }
       ]
     },

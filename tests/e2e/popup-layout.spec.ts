@@ -1,11 +1,22 @@
 import type { browser } from 'wxt/browser';
 
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 import { test } from './provider-server-fixture';
-import { addProvider } from './settings-helpers';
+import { addProvider, selectDisplayLanguage } from './settings-helpers';
 
 declare const chrome: Pick<typeof browser, 'storage'>;
+
+async function expectPopupFits(page: Page): Promise<void> {
+  const viewport = await page.evaluate(() => ({
+    scrollHeight: document.documentElement.scrollHeight,
+    clientHeight: document.documentElement.clientHeight,
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(viewport.scrollHeight).toBeLessThanOrEqual(viewport.clientHeight);
+  expect(viewport.scrollWidth).toBeLessThanOrEqual(viewport.clientWidth);
+}
 
 test('keeps the toolbar popup readable when its initial viewport is narrow', async ({
   extension,
@@ -58,7 +69,7 @@ test('reads and saves popup preferences and routes to settings destinations', as
   await expect(options.locator('#settings-toast')).toHaveText('Changes saved.');
 
   const popup = await context.newPage();
-  await popup.setViewportSize({ width: 360, height: 760 });
+  await popup.setViewportSize({ width: 360, height: 600 });
   await popup.goto(loopbackExtension.origin + '/popup.html');
   await expect(popup.locator('#popup-provider-select')).toHaveValue(/./u);
   await expect(popup.locator('#popup-provider-select option:checked')).toContainText(
@@ -72,6 +83,7 @@ test('reads and saves popup preferences and routes to settings destinations', as
   await popup.locator('#popup-target-language').selectOption('ja');
   await popup.locator('#popup-style-option-friendly').click();
   await expect(popup.getByRole('button', { name: 'Save style' })).toBeVisible();
+  await expectPopupFits(popup);
   await popup.locator('#popup-style-option-casual').click();
   await expect(popup.locator('#popup-style-option-friendly')).toHaveAttribute(
     'aria-pressed',
@@ -90,6 +102,7 @@ test('reads and saves popup preferences and routes to settings destinations', as
     'true',
   );
   await expect(popup.getByRole('button', { name: 'Save style' })).toHaveCount(0);
+  await expectPopupFits(popup);
   await popup.reload();
   await expect(popup.locator('#popup-target-language')).toHaveValue('ja');
   await expect(popup.locator('#popup-style-option-friendly')).toHaveAttribute(
@@ -128,5 +141,42 @@ test('reads and saves popup preferences and routes to settings destinations', as
   await expect(openedCustom.locator('#settings-panel-language')).toBeVisible();
   await expect(openedCustom.locator('#custom-style-create')).toBeVisible();
   await expect(openedCustom.locator('#custom-style-create')).toBeFocused();
+  await options.close();
+});
+
+test('fits the Chinese popup with provider, preview and style actions without scrolling', async ({
+  loopbackExtension,
+  providerServer,
+}, info) => {
+  const context = loopbackExtension.context;
+  const options = await context.newPage();
+  await options.goto(loopbackExtension.origin + '/options.html');
+  await addProvider(options, 'ds', providerServer.baseUrl, 'synthetic-e2e-key');
+  await options
+    .getByRole('listitem', { name: 'ds' })
+    .getByRole('button', { name: 'Set as default' })
+    .click();
+  await expect(options.locator('#settings-toast')).toHaveText('Changes saved.');
+  await selectDisplayLanguage(options, 'zh-CN');
+
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 360, height: 600 });
+  await popup.goto(loopbackExtension.origin + '/popup.html');
+  await popup.locator('#popup-target-language').selectOption('en');
+  await popup.locator('#popup-style-option-friendly').click();
+  await expect(popup.getByRole('button', { name: '保存风格' })).toBeVisible();
+  await expect(popup.locator('.popup-preview')).toBeVisible();
+  await expectPopupFits(popup);
+  await popup.screenshot({ path: info.outputPath('popup-zh-actions.png') });
+
+  await popup.getByRole('button', { name: '保存风格' }).click();
+  await expect(popup.getByRole('button', { name: '保存风格' })).toHaveCount(0);
+  await expectPopupFits(popup);
+  await popup.screenshot({ path: info.outputPath('popup-zh-saved.png') });
+
+  await popup.locator('#popup-style-option-custom').click();
+  await expect(popup.getByText('暂无已保存的自定义风格。')).toBeVisible();
+  await expectPopupFits(popup);
+  await popup.screenshot({ path: info.outputPath('popup-zh-custom.png') });
   await options.close();
 });

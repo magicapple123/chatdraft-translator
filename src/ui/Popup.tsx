@@ -184,7 +184,17 @@ export function Popup({ client, openOptions }: PopupProps) {
             onCreateCustom={() => void openDestination('custom-style')}
           />
           <section className="popup-section">
-            <h2>{text('popupProviderHeading')}</h2>
+            <div className="popup-section-head">
+              <h2>{text('popupProviderHeading')}</h2>
+              <button
+                type="button"
+                className="link-button"
+                id="popup-add-provider"
+                onClick={() => void openDestination('providers')}
+              >
+                {text('popupAddProvider')}
+              </button>
+            </div>
             {translation.providers.length === 0 ? (
               <p className="popup-note">{text('providerEmpty')}</p>
             ) : (
@@ -215,14 +225,6 @@ export function Popup({ client, openOptions }: PopupProps) {
                 )}
               </p>
             )}
-            <button
-              type="button"
-              className="link-button"
-              id="popup-add-provider"
-              onClick={() => void openDestination('providers')}
-            >
-              {text('popupAddProvider')}
-            </button>
           </section>
         </>
       ) : (
