@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+
 import type { MessageKey } from '../i18n/en';
 import { renderMessage } from '../i18n/messages';
 import type { UiLocale } from '../settings/preferences';
@@ -14,6 +16,18 @@ export function SuggestionChoices({
   placement: PreviewPlacement;
 }) {
   const text = (key: MessageKey) => renderMessage(locale, key);
+  useEffect(() => {
+    const view = globalThis.document?.defaultView;
+    if (!view) return undefined;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape' || !event.isTrusted || event.isComposing) return;
+      event.preventDefault();
+      event.stopPropagation();
+      state.cancel();
+    };
+    view.addEventListener('keydown', onKeyDown, true);
+    return () => view.removeEventListener('keydown', onKeyDown, true);
+  }, [state]);
   return (
     <section
       className="panel preview choices"
@@ -25,12 +39,6 @@ export function SuggestionChoices({
         width: placement.width,
         maxHeight: placement.maxHeight,
         translate: placement.above ? '0 -100%' : undefined,
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && event.nativeEvent.isTrusted) {
-          event.stopPropagation();
-          state.cancel();
-        }
       }}
     >
       <h2 id="suggestion-title" role="status">

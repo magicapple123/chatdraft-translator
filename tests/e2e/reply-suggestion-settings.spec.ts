@@ -14,6 +14,7 @@ test('keeps reply suggestions off and disabled until conversation context is ava
 
   const section = options.getByRole('region', { name: 'Reply suggestions' });
   await expect(section).toBeVisible();
+  await expect(section.getByText('Experimental', { exact: true })).toBeVisible();
   const toggle = section.getByRole('switch', { name: 'Enable reply suggestions' });
   const mode = section.getByLabel('Presentation', { exact: true });
   const unavailable = section.locator('#reply-suggestions-unavailable');
@@ -38,6 +39,7 @@ test('keeps reply suggestions off and disabled until conversation context is ava
   await selectDisplayLanguage(options, 'zh-CN');
   await openSettingsCategory(options, 'experiments');
   const zh = options.getByRole('region', { name: '回复建议' });
+  await expect(zh.getByText('实验性', { exact: true })).toBeVisible();
   await expect(zh.getByRole('switch', { name: '启用回复建议' })).toBeDisabled();
   await expect(zh.locator('#reply-suggestions-unavailable')).toHaveText(
     '请先在“对话上下文”中开启参考，并启用、授权 Discord 或 Instagram，且消息数和 Token 上限大于 0。',
@@ -122,6 +124,7 @@ packagedTest(
     await selectDisplayLanguage(options, 'zh-CN');
     await openSettingsCategory(options, 'experiments');
     const zh = options.getByRole('region', { name: '回复建议' });
+    await expect(zh.getByText('实验性', { exact: true })).toBeVisible();
     await expect(zh.getByRole('switch', { name: '启用回复建议' })).toBeChecked();
     const zhMode = zh.getByLabel('呈现方式', { exact: true });
     await expect(zhMode).toHaveValue('direct-replace');

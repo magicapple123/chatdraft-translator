@@ -51,6 +51,7 @@ describe('reply suggestion parsing', () => {
     ['duplicates after trim', candidatesJson(['Same', ' Same ', 'Other'])],
     ['a non-string item', candidatesJson([three[0], 42, three[2]])],
     ['an empty item', candidatesJson([three[0], '   ', three[2]])],
+    ['an invisible-only item', candidatesJson([three[0], '\u200B\u200C', three[2]])],
     ['an overlong item', candidatesJson([three[0], 'a'.repeat(4097), three[2]])],
     ['an extra key', JSON.stringify({ suggestions: three, extra: true })],
     ['a missing key', JSON.stringify({ replies: three })],
@@ -64,6 +65,7 @@ describe('reply suggestion parsing', () => {
     expect(parseDirectSuggestion('  Yes, Friday works. \n')).toBe('Yes, Friday works.');
     expect(parseReplySuggestion('  Yes.  ', 'suggestion-direct')).toBe('Yes.');
     expect(() => parseDirectSuggestion(' \n\t ')).toThrow('PROVIDER_INVALID_RESPONSE');
+    expect(() => parseDirectSuggestion('\u200B\uFEFF')).toThrow('PROVIDER_INVALID_RESPONSE');
     expect(() => parseDirectSuggestion('')).toThrow('PROVIDER_INVALID_RESPONSE');
     expect(() => parseDirectSuggestion('a'.repeat(1_048_577))).toThrow('PROVIDER_INVALID_RESPONSE');
     expect(parseDirectSuggestion('a'.repeat(1_048_576))).toHaveLength(1_048_576);

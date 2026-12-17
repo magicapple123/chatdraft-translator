@@ -93,6 +93,8 @@ describe('reply suggestion prompt composition', () => {
     });
     expect(custom.messages[0].content).toContain('Answer like a calm nurse.');
     expect(custom.messages[0].content).toContain('Custom style guidance');
+    expect(custom.messages[0].content).toContain('default tone for the reply suggestion');
+    expect(custom.messages[0].content).not.toContain('whole translation');
   });
 
   it('validates the request, target language, style and length', () => {

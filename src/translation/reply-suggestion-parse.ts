@@ -5,6 +5,7 @@ export const suggestionCandidateCount = 3;
 export const maxSuggestionLength = 4096;
 export const maxDirectSuggestionLength = 1_048_576;
 export type SuggestionCandidates = readonly [string, string, string];
+const usableText = /[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u;
 
 function invalidResponse(): ProviderError {
   return new ProviderError('PROVIDER_INVALID_RESPONSE');
@@ -22,7 +23,7 @@ function stripSingleFence(raw: string): string {
 
 export function parseDirectSuggestion(raw: string): string {
   const text = raw.trim();
-  if (text.length === 0 || text.length > maxDirectSuggestionLength) throw invalidResponse();
+  if (!usableText.test(text) || text.length > maxDirectSuggestionLength) throw invalidResponse();
   return text;
 }
 
@@ -46,7 +47,7 @@ export function parseSuggestionCandidates(raw: string): SuggestionCandidates {
   for (const item of list) {
     if (typeof item !== 'string') throw invalidResponse();
     const value = item.trim();
-    if (value.length === 0 || value.length > maxSuggestionLength) throw invalidResponse();
+    if (!usableText.test(value) || value.length > maxSuggestionLength) throw invalidResponse();
     cleaned.push(value);
   }
   const [first, second, third] = cleaned;

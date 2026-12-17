@@ -1,9 +1,9 @@
+import { suggestReplyCommand } from './translation-wire';
+
 interface BrowserCommand {
   readonly name?: string;
   readonly shortcut?: string;
 }
-
-import { suggestReplyCommand } from './translation-wire';
 
 export type ShortcutAssignments =
   | {

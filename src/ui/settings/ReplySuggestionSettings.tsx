@@ -49,6 +49,7 @@ export function ReplySuggestionSettings({
       id="reply-suggestions-heading"
       title={text('replySuggestionsHeading')}
       icon="chat"
+      badge={text('experimentalBadge')}
     >
       <SettingRow
         htmlFor="reply-suggestions-enabled"

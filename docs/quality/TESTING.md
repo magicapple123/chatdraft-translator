@@ -441,12 +441,12 @@ Owner request (FR-021): experimental, default-off reply suggestions for dedicate
 | --- | --- |
 | `pnpm format:check`, `pnpm lint`, `pnpm typecheck` | Passed. |
 | `pnpm check:sizes`, `pnpm check:imports`, `pnpm check:docs`, `pnpm check:agent` | Passed; source sizes remain within the 300-line warning and 500-line hard limits. |
-| `pnpm test` | 32 files, 333 unit cases passed. |
+| `pnpm test` | 32 files, 334 unit cases passed. |
 | `pnpm test:integration` | 14 files, 88 integration cases passed. |
 | `pnpm build:chrome`, `pnpm build:edge` | Both MV3 packages passed with unchanged permission sets. |
-| `pnpm exec playwright test --workers=2 "--reporter=line,json"` | 344 cases passed (172 per Chrome/Edge target, 3.0m). |
+| `pnpm exec playwright test --workers=2 "--reporter=line,json"` | 346 cases passed (173 per Chrome/Edge target, 3.0m). |
 | `pnpm verify:agent` | Passed (exit 0); see `.workbuddy/handoff/evidence/reply-suggestions/verify-agent.log`. |
-| `pnpm verify:scenarios` (explicit `--results test-results/playwright-results.json --label ... --out ...`) | PASS, 344/344 executions across the updated 29-scenario / 172-selector manifest. |
+| `pnpm verify:scenarios` (explicit `--results test-results/playwright-results.json --label ... --out ...`) | PASS, 346/346 executions across the updated 29-scenario / 173-selector manifest. |
 
 New coverage:
 
@@ -454,5 +454,6 @@ New coverage:
 - Integration `tests/integration/reply-suggestion-settings.test.ts` and updated settings suites: schema v11 (`replySuggestionsEnabled` default false, `replySuggestionMode` default `choose-candidates`), v1–v10 migration, missing/invalid-field rejection, save/conflict paths and localized Options views.
 - Packaged E2E `reply-suggestion-settings.spec.ts`, `reply-suggestions.spec.ts`, `reply-suggestion-failures.spec.ts`: dependency-disabled default-off settings and persistence in both locales; Discord three-candidate pick-only replacement and Cancel preservation; direct replacement, second-press rephrase carrying `previousSuggestion` (asserted at the fixture server request body), edit invalidation and Undo; Instagram DM context suggestions with zero sends; gate refusals without Provider egress (reply off, context off, No context), malformed replies preserving the request with retry, in-flight cancel, and no trigger in Universal Mode or on ordinary pages.
 - Existing settings, shortcut, setup, popup, translation-runtime and locale specs were adapted to schema v11, protocol v3 and the third browser-command shortcut row `suggest-reply` (default `Ctrl+Shift+7`).
+- Independent review rework (2026-12-17 evening): added the Experimental badge assertion to the Reply suggestions Experiments group in both locales; added an active Slate-selection regression proving reply suggestions still use the entire composer request; documented and covered whole-composer selection handling; Escape now dismisses an open candidate panel while focus stays in the composer (covered in the Discord candidate E2E); parser rejects invisible-only direct/candidate output; custom reply styles use reply-specific default-tone guidance.
 
 Live evidence (installed Microsoft Edge 159.0.4402.55 with the rebuilt unpacked `.output/edge-mv3`, signed-in Discord server channel and Instagram 1:1 DM, real DeepSeek `deepseek-flash` provider) is kept untracked under `.workbuddy/handoff/evidence/reply-suggestions/` with `NOTES.md` and `ACCEPTANCE.md`. It covers Options zh-CN/en-US dependency guidance, enabling/switching/persistence, Discord candidate pick/replace/Undo, Discord direct replacement and rephrase, Instagram DM candidates/replace/Undo, gate hints with context or reply suggestions off, and full settings restoration with empty composers and no messages sent. Request-body-level assertions and all failure/race/Universal Mode boundaries remain fixture E2E evidence; the live run covers one Discord channel and one Instagram thread with synthetic request drafts only. Chrome live, IME, screen-reader and release-artifact checks were not repeated for this experimental feature.

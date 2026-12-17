@@ -5,7 +5,6 @@ import {
   accessibleText,
   clickControl,
   discordState,
-  focusControl,
   instagramState,
   openDiscord,
   openInstagram,
@@ -76,10 +75,56 @@ test('shows three Discord reply suggestions and replaces the request only after 
   await expect.poll(() => packaged.requests.length).toBe(2);
   packaged.requests[1]?.finish(chosen);
   await status(session, 'Choose a reply suggestion');
-  await focusControl(page, session, suggestions[0]);
+  await page.locator('#composer').focus();
   await page.keyboard.press('Escape');
   await status(session, 'Reply suggestion cancelled.');
   expect(await discordState(page)).toMatchObject({ host: asked, beforeinput: 2, submit: 0 });
+});
+
+test('uses the whole composer request and ignores an active text selection', async ({
+  packaged,
+}) => {
+  await packaged.configure({
+    enabled: false,
+    discordEnabled: true,
+    selectionTranslation: true,
+    experimentalContextEnabled: true,
+    contextMessageCount: 2,
+    replySuggestionsEnabled: true,
+    replySuggestionMode: 'choose-candidates',
+    target: 'ja',
+  });
+  await packaged.setDiscordGrant(true);
+  const page = await openDiscord(packaged.context, asked);
+  const session = await packaged.context.newCDPSession(page);
+  await packaged.grant(page);
+  await page.evaluate(() => {
+    const editor = document.getElementById('composer');
+    const text = editor?.querySelector('[data-slate-string="true"]')?.firstChild;
+    if (!(editor instanceof HTMLElement) || !(text instanceof Text)) {
+      throw new Error('Missing Discord leaf text.');
+    }
+    editor.focus();
+    const range = document.createRange();
+    range.setStart(text, 0);
+    range.setEnd(text, 3);
+    const selection = window.getSelection();
+    if (!selection) throw new Error('Missing selection.');
+    selection.removeAllRanges();
+    selection.addRange(range);
+  });
+  await packaged.command('suggest-reply');
+  await expect.poll(() => packaged.requests.length).toBe(1);
+  const request = packaged.requests[0];
+  if (!request) throw new Error('Missing selection suggestion request.');
+  expect(request.kind).toBe('suggestion');
+  expect(request.suggestion).toEqual({ request: asked, previousSuggestion: null });
+  request.finish(JSON.stringify({ suggestions: ['One.', 'Two.', 'Three.'] }));
+  await status(session, 'Choose a reply suggestion');
+  expect(await discordState(page)).toMatchObject({ host: asked, beforeinput: 0, submit: 0 });
+  await clickControl(page, session, 'Cancel');
+  await status(session, 'Reply suggestion cancelled.');
+  expect(await discordState(page)).toMatchObject({ host: asked, beforeinput: 0, submit: 0 });
 });
 
 test('keeps the request when a candidate panel is dismissed with Cancel', async ({ packaged }) => {

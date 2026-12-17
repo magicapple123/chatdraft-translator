@@ -1001,6 +1001,10 @@
         },
         {
           "file": "tests/e2e/reply-suggestions.spec.ts",
+          "title": "uses the whole composer request and ignores an active text selection"
+        },
+        {
+          "file": "tests/e2e/reply-suggestions.spec.ts",
           "title": "suggests from Instagram DM context and never sends the message"
         }
       ]

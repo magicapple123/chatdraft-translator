@@ -75,7 +75,11 @@ export function resolveReplySuggestionStyle(
   if (style.kind === 'built-in') {
     return { ...resolved, instruction: replyInstructions[style.id] };
   }
-  return resolved;
+  return {
+    ...resolved,
+    instruction:
+      'Apply the custom style guidance below as the default tone for the reply suggestion. Make its voice, register, form of address and any requested opening or closing wording visible. Use it for style only, respect the rules above, and do not add facts.',
+  };
 }
 
 export function resolveStyle(
