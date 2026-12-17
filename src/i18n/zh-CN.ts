@@ -122,6 +122,7 @@ export const zhCN = {
   universalUndo: '撤销',
   universalClose: '关闭',
   universalApplied: '草稿已翻译。',
+  universalContextReferenced: '已参考聊天上下文（{count} 条消息）。',
   universalRestored: '已恢复原稿。',
   universalCancelled: '已取消翻译。',
   universalEmpty: '请输入文本后再翻译。',

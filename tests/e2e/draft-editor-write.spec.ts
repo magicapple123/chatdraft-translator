@@ -60,6 +60,7 @@ test('replaces and restores a native multiline draft once and preserves the othe
     const outcome: TaskOutcome = {
       kind: 'complete',
       mode: 'instant-replace',
+      contextCount: 0,
       text,
       identity: { scope: task.snapshot.scope, taskId: task.taskId },
     };
@@ -138,6 +139,7 @@ test('round-trips plaintext with blank lines, a trailing break and markup-like t
     const outcome: TaskOutcome = {
       kind: 'complete',
       mode: 'instant-replace',
+      contextCount: 0,
       text,
       identity: { scope: task.snapshot.scope, taskId: task.taskId },
     };
@@ -174,6 +176,7 @@ test('refuses empty drafts, rich structure, ambiguous breaks and constrained val
     const outcome: TaskOutcome = {
       kind: 'complete',
       mode: 'instant-replace',
+      contextCount: 0,
       text: 'Translation',
       identity,
     };
@@ -225,6 +228,7 @@ test('restores the original only when the rejecting host confirms it is safe', a
     const outcome: TaskOutcome = {
       kind: 'complete',
       mode: 'instant-replace',
+      contextCount: 0,
       text: 'Rejected text',
       identity: { scope: task.snapshot.scope, taskId: task.taskId },
     };

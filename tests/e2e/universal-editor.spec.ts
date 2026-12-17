@@ -68,9 +68,10 @@ for (const [id, source, translated] of [
           const { binding, capture, task, identity } = prepared;
           const initialReads = fixture.reads();
           const duplicate = binding.capture();
+          const instant = { kind: 'complete', mode: 'instant-replace', contextCount: 0 } as const;
           const applied = await binding.transaction.commit(
             task,
-            { identity, kind: 'complete', mode: 'instant-replace', text: translated },
+            { ...instant, identity, text: translated },
             'instant',
           );
           if (applied.kind === 'applied') binding.undo.remember(applied.write);
@@ -114,9 +115,10 @@ test('verifies a React-controlled input after Preview Confirm and a host rerende
     const prepared = fixture.prepare('controlled');
     if (!prepared) throw new Error('Expected a controlled editor');
     const { binding, task, identity } = prepared;
+    const instant = { kind: 'complete', mode: 'instant-replace', contextCount: 0 } as const;
     const rejected = await binding.transaction.commit(
       task,
-      { identity, kind: 'complete', mode: 'instant-replace', text: 'Unexpected\nline' },
+      { ...instant, identity, text: 'Unexpected\nline' },
       'instant',
     );
     const outcome = {
@@ -223,11 +225,8 @@ for (const loss of ['mode', 'grant', 'document', 'navigation'] as const) {
       fixture.setAccess({ enabled: true });
       const completed = fixture.prepare('plain');
       if (!completed) throw new Error('Expected a first authorized editor');
-      const outcome = {
-        kind: 'complete',
-        text: 'Previously translated',
-        mode: 'instant-replace',
-      } as const;
+      const instant = { kind: 'complete', mode: 'instant-replace', contextCount: 0 } as const;
+      const outcome = { ...instant, text: 'Previously translated' } as const;
       const done = await completed.binding.transaction.commit(
         completed.task,
         { ...outcome, identity: completed.identity },
@@ -277,6 +276,7 @@ test('rejects cancellation and screens newly sensitive metadata again before rea
     const prepared = fixture.prepare('plain');
     if (!prepared) throw new Error('Expected an authorized editor');
     const { binding, task, identity } = prepared;
+    const instant = { kind: 'complete', mode: 'instant-replace', contextCount: 0 } as const;
     fixture.resetReads();
     const cancelled = await binding.transaction.commit(
       task,
@@ -286,7 +286,7 @@ test('rejects cancellation and screens newly sensitive metadata again before rea
     document.getElementById('plain')?.setAttribute('autocomplete', 'one-time-code');
     const blocked = await binding.transaction.commit(
       task,
-      { identity, kind: 'complete', mode: 'instant-replace', text: 'Blocked' },
+      { ...instant, identity, text: 'Blocked' },
       'instant',
     );
     return { cancelled: cancelled.kind, blocked: blocked.kind, reads: fixture.reads() };

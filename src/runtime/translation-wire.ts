@@ -4,7 +4,7 @@ import { uiLocaleSchema } from '../settings/translation-preferences';
 import type { TaskTerminalState } from '../translation/task-contract';
 
 export const translationPortName = 'chatdraft.translation';
-export const translationProtocolVersion = 1;
+export const translationProtocolVersion = 2;
 export const translationAdmissionTimeoutMs = 10_000;
 export const translateDraftCommand = 'translate-draft';
 export const undoTranslationCommand = 'undo-translation';
@@ -95,7 +95,11 @@ const taskFailureCode = z.custom<TaskFailureCode>(
 );
 const complete = { kind: z.literal('complete'), text: z.string().min(1).max(1_048_576) };
 const terminal = z.union([
-  z.strictObject({ ...complete, mode: z.literal('instant-replace') }),
+  z.strictObject({
+    ...complete,
+    mode: z.literal('instant-replace'),
+    contextCount: z.number().int().min(0).max(maxContextMessages),
+  }),
   z.strictObject({
     ...complete,
     mode: z.literal('preview-before-replace'),

@@ -128,6 +128,7 @@ test('sends recent visible Instagram messages only after context opt-in', async 
   });
   await packaged.setInstagramGrant(true);
   const page = await openInstagram(packaged.context);
+  const session = await packaged.context.newCDPSession(page);
   // Instagram's React tree is deep (>32 levels); keep a regression fixture for that depth.
   await page.evaluate(() => {
     let list = document.querySelector('[data-pagelet="IGDMessagesList"]');
@@ -158,6 +159,8 @@ test('sends recent visible Instagram messages only after context opt-in', async 
   expect(sent).not.toContain('Non-message article sentinel');
   request.finish('Context translated');
   await expect.poll(async () => (await hostState(page)).host).toBe('Context translated');
+  await status(session, 'Draft translated.');
+  await status(session, 'Chat context referenced (3 messages).');
 });
 
 test('requires an enabled, granted Instagram site before dispatching', async ({ packaged }) => {

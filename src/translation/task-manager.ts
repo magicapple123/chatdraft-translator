@@ -102,7 +102,7 @@ export class TranslationTaskManager {
         task,
         mode === 'preview-before-replace'
           ? { ...completion, mode, context }
-          : { ...completion, mode },
+          : { ...completion, mode, contextCount: context.length },
       );
     } catch (error) {
       if (!this.canContinue(key, task)) return;

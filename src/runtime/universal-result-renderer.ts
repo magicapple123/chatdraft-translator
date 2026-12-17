@@ -32,6 +32,7 @@ export function createResultRenderer<Current>(context: ResultRendererContext<Cur
     } else if (result.kind === 'applied') {
       context.show(field, {
         kind: 'applied',
+        contextCount: result.contextCount,
         undo: () => void context.finish(current, field, run, 'undo'),
       });
     } else {

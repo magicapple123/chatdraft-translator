@@ -20,7 +20,7 @@ export type UniversalPanel =
       confirm(): void;
       cancel(): void;
     }
-  | { readonly kind: 'applied'; undo(): void };
+  | { readonly kind: 'applied'; readonly contextCount: number; undo(): void };
 
 /** Finished notices close themselves; Preview and in-flight work still wait for the user. */
 export const universalNoticeLifetimeMs = 6_000;
@@ -219,11 +219,18 @@ function Panel({
           : state.streaming
             ? 'universalReceiving'
             : 'universalTranslating';
+  const contextNote =
+    state.kind === 'applied' && state.contextCount > 0
+      ? text('universalContextReferenced').replace('{count}', String(state.contextCount))
+      : undefined;
   return (
     <div className="panel body" lang={locale}>
-      <p className="status" role="status">
-        {text(status)}
-      </p>
+      <div className="message">
+        <p className="status" role="status">
+          {text(status)}
+        </p>
+        {contextNote && <p className="status-detail">{contextNote}</p>}
+      </div>
       {state.kind === 'working' ? (
         <Control action={state.cancel}>{text('universalCancel')}</Control>
       ) : (

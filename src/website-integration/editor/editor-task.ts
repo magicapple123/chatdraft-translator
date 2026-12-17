@@ -35,8 +35,10 @@ export interface EditorTaskChannel {
 }
 
 type PreviewResult = Extract<TaskOutcome, { kind: 'complete'; mode: 'preview-before-replace' }>;
+type InstantResult = Extract<TaskOutcome, { kind: 'complete'; mode: 'instant-replace' }>;
 type TaskResult =
-  | { readonly kind: DraftWriteResult['kind'] | 'disconnected' }
+  | { readonly kind: 'applied'; readonly contextCount: number }
+  | { readonly kind: 'refused' | 'unconfirmed' | 'disconnected' }
   | {
       readonly kind: 'preview';
       readonly original: string;
@@ -118,7 +120,9 @@ export class EditorTask {
       lost();
       return outcome;
     }
-    if (outcome.mode === 'instant-replace') return this.commit(active, outcome, 'instant');
+    if (outcome.mode === 'instant-replace') {
+      return this.commit(active, outcome, 'instant', outcome.contextCount);
+    }
     active.preview = outcome;
     return {
       kind: 'preview',
@@ -133,7 +137,7 @@ export class EditorTask {
     if (!active?.preview) return { kind: 'refused' };
     const outcome = active.preview;
     delete active.preview;
-    return this.commit(active, outcome, 'confirm');
+    return this.commit(active, outcome, 'confirm', outcome.context.length);
   }
 
   async undo(): Promise<DraftWriteResult['kind']> {
@@ -162,8 +166,9 @@ export class EditorTask {
 
   private async commit(
     active: CurrentTask,
-    outcome: TaskOutcome,
+    outcome: InstantResult | PreviewResult,
     intent: 'instant' | 'confirm',
+    contextCount: number,
   ): Promise<TaskResult> {
     const { binding, task } = active;
     const result = await binding.transaction.commit(task, outcome, intent);
@@ -175,6 +180,6 @@ export class EditorTask {
         this.clear();
       }
     }
-    return { kind: result.kind };
+    return result.kind === 'applied' ? { kind: 'applied', contextCount } : { kind: result.kind };
   }
 }

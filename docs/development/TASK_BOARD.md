@@ -495,3 +495,10 @@ Verification: `pnpm verify:agent` passes 290 unit, 81 integration and 320 fixtur
 | Manual remainder | PENDING | Native optional-host permission prompt for a brand-new origin; owner release/privacy decisions. |
 
 Final gate: `pnpm verify:agent` exit 0 with 294 unit / 81 integration / 320 E2E. See `.workbuddy/handoff/AUDIT_REPORT.md`.
+
+## Context reference notice · 2026-12-17
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Translation success context notice | DONE (fixture verified) | Shows referenced message count on verified replacement only when the context setting was enabled and effective context was non-empty; protocol v2 `contextCount`; hidden for off/Universal Mode/selection. Unit + packaged E2E pass. |
+| Local gate flaky note | OPEN (environment) | `pnpm verify:agent` default-parallel E2E hit Edge startup timeouts on unrelated settings specs; full suite passes 322/322 with `--workers=2` and failed specs pass individually. No source failure attributable to this change. |

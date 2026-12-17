@@ -54,6 +54,11 @@ async function status(session: CDPSession, name: string) {
   await expect.poll(async () => !!(await accessible(session, name))).toBe(true);
 }
 
+async function expectNoAccessibleText(session: CDPSession, text: string) {
+  const { nodes } = await session.send('Accessibility.getFullAXTree');
+  expect(nodes.some((node) => (node.name?.value ?? '').includes(text))).toBe(false);
+}
+
 async function clickControl(page: Page, session: CDPSession, name: string) {
   const node = await accessible(session, name);
   if (!node?.backendDOMNodeId) throw new Error('Missing accessible Discord control.');
@@ -107,6 +112,7 @@ test('previews the sent context and verifies replace and Undo in the packaged Di
 
   await clickControl(page, session, 'Replace draft');
   await status(session, 'Draft translated.');
+  await status(session, 'Chat context referenced (2 messages).');
   expect(await hostState(page)).toMatchObject({ host: translated, beforeinput: 1, submit: 0 });
   await packaged.command('undo-translation');
   await status(session, 'Original draft restored.');
@@ -173,9 +179,14 @@ test('requires explicit site enablement and a site grant, and aborts on revocati
 test('uses draft-only Universal Mode for an eligible field beside the Discord composer', async ({
   packaged,
 }) => {
-  await packaged.configure({ enabled: true, discordEnabled: true });
+  await packaged.configure({
+    enabled: true,
+    discordEnabled: true,
+    experimentalContextEnabled: true,
+  });
   await packaged.setDiscordGrant(true);
   const page = await openDiscord(packaged.context);
+  const session = await packaged.context.newCDPSession(page);
   await page.locator('#nearby').focus();
   await packaged.grant(page);
   await packaged.command();
@@ -186,6 +197,8 @@ test('uses draft-only Universal Mode for an eligible field beside the Discord co
   expect(request.context).toEqual([]);
   request.finish('Independent draft');
   await expect(page.locator('#nearby')).toHaveValue('Independent draft');
+  await status(session, 'Draft translated.');
+  await expectNoAccessibleText(session, 'Chat context referenced');
   expect(await hostState(page)).toMatchObject({ host: draft, beforeinput: 0, submit: 0 });
 });
 
@@ -212,6 +225,7 @@ test('uses default Instant Replace and one-use Undo in the packaged Discord path
       submit: 0,
     });
   await status(session, 'Draft translated.');
+  await expectNoAccessibleText(session, 'Chat context referenced');
   await packaged.command('undo-translation');
   await status(session, 'Original draft restored.');
   expect(await hostState(page)).toMatchObject({ host: draft, beforeinput: 2, submit: 0 });

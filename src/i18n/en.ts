@@ -103,6 +103,7 @@ export const en = {
   universalUndo: 'Undo',
   universalClose: 'Close',
   universalApplied: 'Draft translated.',
+  universalContextReferenced: 'Chat context referenced ({count} messages).',
   universalRestored: 'Original draft restored.',
   universalCancelled: 'Translation cancelled.',
   universalEmpty: 'Enter some text before translating.',

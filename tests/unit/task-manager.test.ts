@@ -97,11 +97,32 @@ describe('scoped translation tasks', () => {
       mode: 'instant-replace',
       identity: { scope, taskId: 'task-2' },
       text: '再见',
+      contextCount: 0,
     });
     expect(newObserver).toHaveBeenCalledExactlyOnceWith({
       kind: 'progress',
       identity: { scope, taskId: 'task-2' },
       textDelta: '再',
+    });
+  });
+
+  it('reports the effective context message count on an instant success', async () => {
+    const { manager, call } = controllableProvider();
+    const context = {
+      kind: 'available' as const,
+      messages: [
+        { id: 'message-1', order: 1, role: 'other' as const, text: 'Earlier message' },
+        { id: 'message-2', order: 2, role: 'self' as const, text: 'Newest message' },
+      ],
+    };
+    const task = manager.start({ ...base, context });
+    call(0).complete('Translated');
+    await expect(task).resolves.toEqual({
+      kind: 'complete',
+      mode: 'instant-replace',
+      identity: { scope, taskId: base.taskId },
+      text: 'Translated',
+      contextCount: 2,
     });
   });
 
@@ -151,6 +172,7 @@ describe('scoped translation tasks', () => {
               kind: 'complete',
               mode: 'instant-replace',
               text: 'result ' + String(index),
+              contextCount: 0,
             }),
       })),
     );

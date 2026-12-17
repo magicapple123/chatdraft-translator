@@ -18,6 +18,7 @@ ChatDraft Translator translates an unsent draft inside the chat composer you alr
 
 - Translate a draft in place, with guarded replacement and one-use Undo.
 - Preview the original, complete translation, and any available conversation context before replacing.
+- After a verified replacement, a brief success notice reports how many chat context messages were referenced, only when conversation context is enabled and actually used.
 - Choose a target language, six built-in styles (Natural, Casual, Friendly, Playful, Professional, Literal), or save up to 20 named custom styles and pick one in Settings or the quick-settings Popup. Style preview source sentences follow your device language across 39 languages.
 - Use your own OpenAI-compatible Provider and API key. Test each saved Provider from Settings, and fetch model IDs from the configured service with one click (or enter them manually).
 - View the browser-managed Translate draft / Undo translation shortcuts in Settings, open your Chrome or Edge shortcut page (with copy-address fallback) and run a three-second recognition test for each assigned command.

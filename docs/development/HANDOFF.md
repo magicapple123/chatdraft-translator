@@ -424,3 +424,9 @@ All nine owner-confirmed checklist items are implemented in the working branch w
 An independent review after the batch commit covered four acceptance gaps (Popup style Save/Discard, model-list cancel on close, missing first-wave Provider icons, wrong custom-style helper note), aligned the API/interaction/PRD/changelog docs, and added live evidence that the earlier record listed as manual: real Discord and Instagram translations with visible panels, physical shortcut recognition in Options, real DeepSeek model discovery in the Options UI, and live Popup Save/Discard. Evidence is in `.workbuddy/handoff/evidence/live-audit/`; findings and results are in `.workbuddy/handoff/AUDIT_REPORT.md`.
 
 - **Remaining owner actions:** review/commit results; decide push/release and update the live online privacy policy/store copy before the next submission; manually confirm the native optional-host permission prompt for a brand-new origin; delete or protect the out-of-repo settings backup `C:\Users\DELL\AppData\Local\Temp\chatdraft-edge-settings-backup-audit\` (contains secrets).
+
+## Context reference notice handoff · 2026-12-17
+
+- **Delivered:** applied success notice for referenced chat context (`contextCount` on translation protocol v2, applied result plumbing, overlay UI/CSS, en/zh copy, README pair, contracts, changelog and test coverage). New plan record: [CONTEXT_REFERENCE_NOTICE_PLAN.md](CONTEXT_REFERENCE_NOTICE_PLAN.md).
+- **Verification:** unit 295, integration 81, full fixture E2E 322 with `--workers=2`, static gates and both builds green. Local `pnpm verify:agent` default-parallel E2E step flaked on unrelated Edge settings startup timeouts; reruns passed.
+- **Owner actions unchanged:** review/commit; decide push or later release; before any later store submission update the live privacy policy and listing copy. 0.1.0 artifacts and live policy remain frozen.

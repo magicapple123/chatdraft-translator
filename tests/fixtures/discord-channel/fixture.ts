@@ -220,6 +220,7 @@ const fixture = {
         kind: 'complete',
         identity: { taskId: task.taskId, scope: task.snapshot.scope },
         mode: 'instant-replace',
+        contextCount: 0,
         text,
       },
       'instant',

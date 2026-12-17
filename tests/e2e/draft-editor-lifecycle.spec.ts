@@ -56,6 +56,7 @@ test('refuses stale tasks, other scopes, cancellation and incomplete results', a
     const complete: TaskOutcome = {
       kind: 'complete',
       mode: 'instant-replace',
+      contextCount: 0,
       text: 'Finished',
       identity,
     };
@@ -138,6 +139,7 @@ for (const disturbance of [
       const outcome: TaskOutcome = {
         kind: 'complete',
         mode: 'instant-replace',
+        contextCount: 0,
         text: 'Stale translation',
         identity: { scope: task.snapshot.scope, taskId: task.taskId },
       };
@@ -165,6 +167,7 @@ test('refuses a previous snapshot during and after an IME composition', async ({
     const outcome: TaskOutcome = {
       kind: 'complete',
       mode: 'instant-replace',
+      contextCount: 0,
       text: 'Overwritten IME',
       identity: { scope: task.snapshot.scope, taskId: task.taskId },
     };
@@ -195,6 +198,7 @@ test('invalidates Undo when user input restores the exact translated text', asyn
     const outcome: TaskOutcome = {
       kind: 'complete',
       mode: 'instant-replace',
+      contextCount: 0,
       text,
       identity: { scope: task.snapshot.scope, taskId: task.taskId },
     };
@@ -221,6 +225,7 @@ test('keeps a user edit made while host verification is pending', async ({ page 
     const outcome: TaskOutcome = {
       kind: 'complete',
       mode: 'instant-replace',
+      contextCount: 0,
       text: 'Unconfirmed',
       identity: { scope: task.snapshot.scope, taskId: task.taskId },
     };
@@ -249,6 +254,7 @@ test('rejects a second write while a host verification stalls and releases the t
     const complete = (task: typeof first, text: string): TaskOutcome => ({
       kind: 'complete',
       mode: 'instant-replace',
+      contextCount: 0,
       text,
       identity: { scope: task.snapshot.scope, taskId: task.taskId },
     });

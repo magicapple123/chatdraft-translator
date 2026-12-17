@@ -51,6 +51,22 @@
   flex: 1 1 140px;
   overflow-wrap: anywhere;
 }
+.message {
+  flex: 1 1 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+.message .status {
+  flex: none;
+}
+.status-detail {
+  margin: 0;
+  color: #4d5869;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
 button {
   background: transparent;
   color: inherit;

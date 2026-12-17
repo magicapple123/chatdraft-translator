@@ -37,7 +37,7 @@ export interface TaskProgress {
 export type ObserveTaskProgress = (progress: TaskProgress) => void;
 
 type TaskCompletion = { readonly kind: 'complete'; readonly text: string } & (
-  | { readonly mode: 'instant-replace' }
+  | { readonly mode: 'instant-replace'; readonly contextCount: number }
   | { readonly mode: 'preview-before-replace'; readonly context: EffectiveContext }
 );
 
