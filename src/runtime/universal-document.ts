@@ -11,11 +11,14 @@ import {
 import { editorHasFocus } from '../website-integration/editor/editor-contract';
 import { HostEditLeases } from '../website-integration/editor/host-edit';
 import { isRegularEditorDocument } from '../website-integration/universal/eligibility';
+import { focusedInvocationEditor } from './universal-action';
 import {
+  claimInvocationField,
   createInvocationField,
-  focusedInvocationEditor,
   type InvocationField as Field,
-} from './universal-action';
+} from './universal-field';
+import { createDocumentEmoji } from './emoji-document';
+import { installEmojiCompanion } from './emoji-companion-controller';
 import {
   preparationLifetimeMs,
   universalMessageSchema,
@@ -27,6 +30,7 @@ import { createResultRenderer } from './universal-result-renderer';
 import { createTaskRunner } from './universal-runner';
 
 type Prepare = Extract<UniversalMessage, { kind: 'universal.prepare' }>;
+type EmojiTicket = Extract<UniversalMessage, { kind: 'universal.emoji' }>;
 interface Visit {
   readonly scope: UniversalScope;
   readonly lifetime: AbortController;
@@ -48,6 +52,8 @@ export function installUniversalDocument(document: Document): void {
     visit === current && !current.lifetime.signal.aborted && document.URL === current.scope.url;
 
   function hide(): void {
+    emoji.close(false);
+    emoji.clearUndo();
     panel?.dispose();
     panel = undefined;
     shown = undefined;
@@ -68,18 +74,52 @@ export function installUniversalDocument(document: Document): void {
   }
 
   function show(field: Field | undefined, state: UniversalPanel): void {
+    emoji.close(false);
+    companion.suspend();
     shown = { field, state };
     panel ??= createUniversalControls(document);
     panel.show(field?.element, state, locale, () => {
       if (field && panel?.ownsFocus(field.element)) field.element.focus({ preventScroll: true });
+      emoji.clearUndo();
       hide();
+      companion.probeFocused();
     });
+  }
+
+  const emoji = createDocumentEmoji({
+    document,
+    leases,
+    ui: {
+      showEmoji(editor, props) {
+        companion.suspend();
+        shown = undefined;
+        panel ??= createUniversalControls(document);
+        panel.showEmoji(editor, props);
+      },
+      hideEmoji() {
+        shown = undefined;
+        panel?.hideEmoji();
+      },
+      ownsFocus: (editor) => panel?.ownsFocus(editor) ?? false,
+    },
+    live: () => visit !== undefined && live(visit),
+    scope: () => visit?.scope,
+    locale: () => locale,
+    verify: (path) => (visit ? verify(visit, path) : Promise.resolve(false)),
+    show,
+    status,
+    settled: () => companion.probeFocused(),
+  });
+  const companion = installEmojiCompanion(document);
+
+  function openEmoji(current: Visit, message: EmojiTicket): void {
+    const field = claimInvocationField(document, current, message);
+    if (field) emoji.open(message, field);
   }
 
   function status(field: Field | undefined, message: MessageKey): void {
     show(field, { kind: 'status', message });
   }
-
   function prepare(message: Prepare) {
     if (document.URL !== message.scope.url || !isRegularEditorDocument(document)) return undefined;
     locale = message.locale;
@@ -125,10 +165,14 @@ export function installUniversalDocument(document: Document): void {
         (event) => {
           if (!event.isTrusted) return;
           watched.lastSuggestion = undefined;
+          emoji.fieldInput(watched);
           const kind = shown?.state.kind;
           const cancellable =
             watched.undo ||
-            (shown?.field === watched && (kind === 'preview' || kind === 'suggestion-choices'));
+            (shown?.field === watched &&
+              (kind === 'preview' ||
+                kind === 'suggestion-choices' ||
+                kind === 'emoji-applied'));
           if (!cancellable) return;
           watched.run += 1;
           watched.undo = false;
@@ -150,7 +194,6 @@ export function installUniversalDocument(document: Document): void {
     current.claim = { id: claimId, field, revision: field.readiness.revision };
     return { kind: 'universal.ready', composerId: field.id, claimId, path: field.path };
   }
-
   async function verify(current: Visit, path: TranslationPath): Promise<boolean> {
     if (!live(current)) return false;
     const response: unknown = await browser.runtime
@@ -240,12 +283,16 @@ export function installUniversalDocument(document: Document): void {
         if (field?.undo) void finish(current, field, field.run, 'undo');
         break;
       }
+      case 'universal.emoji':
+        openEmoji(current, message);
+        break;
       case 'universal.clear':
         reset();
         break;
       case 'universal.locale':
         locale = message.locale;
         if (shown) show(shown.field, shown.state);
+        emoji.refresh();
         break;
     }
     reply(true);

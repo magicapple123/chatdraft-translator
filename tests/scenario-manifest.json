@@ -907,6 +907,21 @@
           "title": "does not trigger reply suggestions in Universal Mode or on ordinary pages"
         }
       ]
+    },
+    {
+      "id": "emoji-finder",
+      "title": "Emoji finder panel, companion button and post-insert Undo",
+      "requirements": ["FR-021", "FR-006", "NFR-001"],
+      "tests": [
+        {
+          "file": "tests/e2e/emoji-finder.spec.ts",
+          "title": "finds emoji from the description only, inserts at the caret and undoes once"
+        },
+        {
+          "file": "tests/e2e/emoji-finder.spec.ts",
+          "title": "companion button opens the panel and Escape returns focus without changing the draft"
+        }
+      ]
     }
   ]
 }

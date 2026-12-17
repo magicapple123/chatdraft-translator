@@ -24,7 +24,8 @@ export type UniversalPanel =
       choose(index: number): void;
       cancel(): void;
     }
-  | { readonly kind: 'suggestion-applied'; undo(): void };
+  | { readonly kind: 'suggestion-applied'; undo(): void }
+  | { readonly kind: 'emoji-applied'; readonly emoji: string; undo(): void };
 
 /** Finished notices close themselves; Preview and in-flight work still wait for the user. */
 export const universalNoticeLifetimeMs = 6_000;

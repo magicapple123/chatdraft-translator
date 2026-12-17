@@ -88,6 +88,7 @@ interface SettingsFixture {
   contextMessageCount?: number;
   replySuggestionsEnabled?: boolean;
   replySuggestionMode?: 'choose-candidates' | 'direct-replace';
+  emojiFinderEnabled?: boolean;
   disclosed?: boolean;
   target?: string | null;
   mode?: 'instant-replace' | 'preview-before-replace';
@@ -163,6 +164,7 @@ export const test = base.extend<
           contextMessageCount = 10,
           replySuggestionsEnabled = false,
           replySuggestionMode = 'choose-candidates',
+          emojiFinderEnabled = false,
           disclosed = true,
           target = 'ja',
           mode = 'instant-replace',
@@ -182,6 +184,7 @@ export const test = base.extend<
               contextMessageCount,
               replySuggestionsEnabled,
               replySuggestionMode,
+              emojiFinderEnabled,
               disclosed,
               target,
               mode,
@@ -189,13 +192,21 @@ export const test = base.extend<
             }) =>
               chrome.storage.local.set({
                 'chatdraft.settings': {
-                  schemaVersion: 11,
+                  schemaVersion: 12,
                   revision,
                   preferences: {
                     uiLocale: locale,
                     universalMode: enabled,
                     discordEnabled,
                     instagramEnabled,
+                    telegramEnabled: false,
+                    xEnabled: false,
+                    redditEnabled: false,
+                    tiktokEnabled: false,
+                    facebookEnabled: false,
+                    whatsappEnabled: false,
+                    youtubeEnabled: false,
+                    threadsEnabled: false,
                     selectionTranslation,
                     experimentalContextEnabled,
                     targetLanguage: target,
@@ -205,6 +216,7 @@ export const test = base.extend<
                     contextLimits: { messageCount: contextMessageCount, estimatedTokens: 2_000 },
                     replySuggestionsEnabled,
                     replySuggestionMode,
+                    emojiFinderEnabled,
                   },
                   providers: [
                     {
@@ -235,6 +247,7 @@ export const test = base.extend<
               contextMessageCount,
               replySuggestionsEnabled,
               replySuggestionMode,
+              emojiFinderEnabled,
               disclosed,
               target,
               mode,

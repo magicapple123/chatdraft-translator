@@ -5,10 +5,10 @@ import {
   focusedFieldSelection,
   focusedInvocationEditor,
   runUniversalTask,
-  type InvocationField as Field,
   type InvocationSelection,
   type UniversalResult,
 } from './universal-action';
+import type { InvocationField as Field } from './universal-field';
 import type { TranslationPath, UniversalMessage, UniversalScope } from './translation-wire';
 
 type Translate = Extract<UniversalMessage, { kind: 'universal.translate' }>;

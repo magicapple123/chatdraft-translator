@@ -116,8 +116,8 @@ describe('executable agent contract', () => {
     expect(report.metrics.agentBytes).toBeLessThanOrEqual(5000);
     expect(report.metrics.generatedBytes).toBeLessThanOrEqual(6000);
     expect(report.metrics.preloadBytes).toBeLessThanOrEqual(11000);
-    expect(report.metrics.scenarios).toBe(29);
-    expect(report.metrics.selectors).toBe(173);
+    expect(report.metrics.scenarios).toBe(30);
+    expect(report.metrics.selectors).toBe(175);
   });
 
   it('classifies every agent-facing document and handles optional glob directories', async () => {

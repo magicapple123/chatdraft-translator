@@ -13,6 +13,7 @@ const setup = z.enum([
   'reply-off',
   'reply-context',
   'emoji-off',
+  'site-off',
 ]);
 const candidate = { composerId: id, claimId: id, path };
 
@@ -78,6 +79,32 @@ export const universalVerifySchema = z.strictObject({
 export const universalOpenEmojiSchema = z.strictObject({
   kind: z.literal('universal.open-emoji'),
   scope: universalScopeSchema,
+});
+
+/** Asked when the user focuses a composer to decide whether the companion button may show. */
+export const universalCompanionSchema = z.strictObject({
+  kind: z.literal('universal.companion'),
+  url: z.string().min(1).max(8192),
+});
+
+/** Reply to universal.companion: absent means the feature or site is not ready. */
+export const universalCompanionReplySchema = z.strictObject({
+  scope: universalScopeSchema,
+  paths: z.array(path).min(1).max(2),
+  locale: uiLocaleSchema,
+});
+
+/** A fresh single-use invitation for the next emoji query in the open panel. */
+export const universalEmojiTicketSchema = z.strictObject({
+  kind: z.literal('universal.emoji-ticket'),
+  scope: universalScopeSchema,
+  composerId: id,
+  path,
+});
+
+export const universalTicketSchema = z.strictObject({
+  invocationId: id,
+  taskId: id,
 });
 
 export type UniversalScope = z.infer<typeof universalScopeSchema>;

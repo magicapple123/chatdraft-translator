@@ -20,6 +20,7 @@ const suggestionShape = z.object({
   previousSuggestion: z.string().optional(),
   context: z.array(z.unknown()),
 });
+const emojiShape = z.object({ description: z.string() });
 
 export class ProviderRequest {
   aborted = false;
@@ -31,11 +32,12 @@ export class ProviderRequest {
     readonly authorized: boolean,
     readonly system: string,
     readonly customGuidance: string | null,
-    readonly kind: 'translate' | 'suggestion' = 'translate',
+    readonly kind: 'translate' | 'suggestion' | 'emoji' = 'translate',
     readonly suggestion: {
       readonly request: string;
       readonly previousSuggestion: string | null;
     } | null = null,
+    readonly emoji: { readonly description: string } | null = null,
   ) {
     response.on('close', () => {
       this.aborted = !response.writableEnded;
@@ -76,6 +78,20 @@ export function parseProviderRequest(
         authorized,
         system.content,
         customGuidance,
+      );
+    }
+    if ('description' in payload) {
+      const { description } = emojiShape.parse(payload);
+      return new ProviderRequest(
+        response,
+        '',
+        [],
+        authorized,
+        system.content,
+        null,
+        'emoji',
+        null,
+        { description },
       );
     }
     const { request, previousSuggestion, context } = suggestionShape.parse(payload);

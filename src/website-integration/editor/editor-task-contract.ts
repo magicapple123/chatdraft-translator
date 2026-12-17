@@ -31,7 +31,7 @@ export interface EditorTaskRequest {
   readonly identity: TranslationTaskIdentity;
   readonly draft: string;
   readonly context: ContextCapture;
-  readonly operation: 'translate' | 'suggest-reply';
+  readonly operation: 'translate' | 'suggest-reply' | 'find-emoji';
   readonly request?: string;
   readonly previousSuggestion?: string;
 }

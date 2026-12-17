@@ -1,6 +1,7 @@
 import type { MessageKey } from '../i18n/en';
 import { outcomeMessage, type UniversalPanel } from '../ui/UniversalControls';
-import type { InvocationField as Field, UniversalResult } from './universal-action';
+import type { UniversalResult } from './universal-action';
+import type { InvocationField as Field } from './universal-field';
 
 interface ResultRendererContext<Current> {
   live(current: Current): boolean;

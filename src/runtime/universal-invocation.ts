@@ -1,6 +1,6 @@
 import { browser, type Browser } from 'wxt/browser';
 
-import { readSettingsRecord } from '../settings/settings-migrations';
+import { matchDedicatedSiteUrl } from '../dedicated-sites';
 import type { SettingsStore } from '../settings/settings-store';
 import { resolveSelectedStyle } from '../settings/translation-customization';
 import { OpenAICompatibleProvider } from '../translation/openai/openai-compatible';
@@ -9,7 +9,6 @@ import { allowedTranslationPaths } from './site-access';
 import type { ProviderAccess } from './provider-access';
 import { createTranslationWorker } from './translation-worker';
 import {
-  includesHost,
   matchesDocument,
   replySuggestionAvailable,
   send,
@@ -17,21 +16,19 @@ import {
   universalSetup,
   type Lease,
   type UniversalOperation,
+  type UniversalSetup,
 } from './universal-command';
+import { createCompanionService } from './universal-companion-service';
 import { readUniversalConfiguration } from './universal-configuration';
 import { handleInvocationMessage } from './universal-message-handler';
+import { registerInvocationListeners } from './universal-invocation-listeners';
 import {
-  findEmojiCommand,
   isInvocableTab,
   preparationLifetimeMs,
-  suggestReplyCommand,
-  translateDraftCommand,
-  undoTranslationCommand,
   universalReadySchema,
   universalScriptFile,
   type TranslationPath,
 } from './translation-wire';
-import { settingsKey } from './trusted-storage';
 
 type Tab = Browser.tabs.Tab;
 
@@ -137,15 +134,20 @@ export function installUniversalInvocation(store: SettingsStore, access: Provide
             ? ['dedicated']
             : []
           : allowed;
-      if (paths.length === 0) return;
+      const guidance = paths.length === 0 && operation === 'find-emoji';
+      if (paths.length === 0 && !guidance) return;
+      const discovery: TranslationPath[] = guidance
+        ? matchDedicatedSiteUrl(url)
+          ? ['dedicated']
+          : ['universal']
+        : paths;
       const hostGrant = provider && (await access.describe(result.record));
       if (!current()) return;
-      const setup = universalSetup(
-        preferences,
-        provider,
-        hostGrant?.state === 'allowed',
-        operation,
-      );
+      const setup: UniversalSetup = guidance
+        ? preferences.emojiFinderEnabled
+          ? 'site-off'
+          : 'emoji-off'
+        : universalSetup(preferences, provider, hostGrant?.state === 'allowed', operation);
       const [injection] = await browser.scripting.executeScript({
         target: { tabId, frameIds: [0] },
         files: [universalScriptFile],
@@ -183,7 +185,7 @@ export function installUniversalInvocation(store: SettingsStore, access: Provide
         scope,
         setup,
         locale: preferences.uiLocale,
-        paths,
+        paths: discovery,
         selectionTranslation: preferences.selectionTranslation,
         contextMessageLimit:
           preferences.experimentalContextEnabled && preferences.contextLimits.estimatedTokens > 0
@@ -217,6 +219,14 @@ export function installUniversalInvocation(store: SettingsStore, access: Provide
     }
   }
 
+  const companionService = createCompanionService({
+    leases,
+    store,
+    access,
+    invalidate: (tabId) => worker.invalidate((route) => route.scope.tabId === tabId),
+    invite: (input) => worker.invite(input),
+  });
+
   browser.runtime.onConnect.addListener(worker.connect);
   browser.runtime.onMessage.addListener((payload, sender, reply) =>
     handleInvocationMessage(payload, sender, reply, {
@@ -229,62 +239,11 @@ export function installUniversalInvocation(store: SettingsStore, access: Provide
           .then((tab) => invoke(tab, 'find-emoji'))
           .catch(() => undefined);
       },
+      issueEmojiTicket: (scope, composerId, path) =>
+        companionService.issueEmojiTicket(scope, composerId, path),
+      companion: (sender, url) => companionService.companion(sender, url),
     }),
   );
 
-  browser.commands.onCommand.addListener((name, tab) => {
-    if (!tab) return;
-    if (name === translateDraftCommand) void invoke(tab, 'translate').catch(() => undefined);
-    else if (name === suggestReplyCommand) void invoke(tab, 'suggest-reply').catch(() => undefined);
-    else if (name === findEmojiCommand) void invoke(tab, 'find-emoji').catch(() => undefined);
-    else if (name === undoTranslationCommand && tab.id !== undefined) {
-      const lease = leases.get(tab.id);
-      if (lease && isInvocableTab(tab, lease.scope.url)) {
-        void send(lease.scope, { kind: 'universal.undo', leaseId: lease.scope.leaseId });
-      }
-    }
-  });
-  browser.tabs.onRemoved.addListener(clear);
-  browser.tabs.onUpdated.addListener((tabId, update, tab) => {
-    const lease = leases.get(tabId);
-    if (update.status === 'loading' || (lease && tab.url !== lease.scope.url)) clear(tabId);
-  });
-  browser.permissions.onRemoved.addListener(({ origins }) => {
-    if (!origins?.length) return;
-    pending.clear();
-    for (const [tabId, { scope, destination }] of leases) {
-      const source = new URL(scope.url);
-      if (
-        origins.some(
-          (origin) =>
-            includesHost(origin, source) || (destination && includesHost(origin, destination)),
-        )
-      ) {
-        clear(tabId);
-      }
-    }
-  });
-  browser.storage.onChanged.addListener((changes, area) => {
-    const change = changes[settingsKey];
-    if (area !== 'local' || !change) return;
-    const previous = readSettingsRecord(change.oldValue);
-    const next = readSettingsRecord(change.newValue);
-    if (
-      previous.state !== 'ready' ||
-      next.state !== 'ready' ||
-      readUniversalConfiguration(previous.record).signature !==
-        readUniversalConfiguration(next.record).signature
-    ) {
-      pending.clear();
-      for (const tabId of leases.keys()) clear(tabId);
-    } else if (previous.record.preferences.uiLocale !== next.record.preferences.uiLocale) {
-      for (const { scope } of leases.values()) {
-        void send(scope, {
-          kind: 'universal.locale',
-          leaseId: scope.leaseId,
-          locale: next.record.preferences.uiLocale,
-        });
-      }
-    }
-  });
+  registerInvocationListeners({ leases, pending, invoke, clear });
 }

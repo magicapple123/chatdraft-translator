@@ -34,7 +34,14 @@ export function includesHost(pattern: string, url: URL): boolean {
 
 export type UniversalOperation = 'translate' | 'suggest-reply' | 'find-emoji';
 export type UniversalSetup =
-  'ready' | 'target' | 'provider' | 'permission' | 'reply-off' | 'reply-context' | 'emoji-off';
+  | 'ready'
+  | 'target'
+  | 'provider'
+  | 'permission'
+  | 'reply-off'
+  | 'reply-context'
+  | 'emoji-off'
+  | 'site-off';
 
 type Preferences = SettingsRecord['preferences'];
 

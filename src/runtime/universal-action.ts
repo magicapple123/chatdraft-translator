@@ -2,10 +2,6 @@ import { browser } from 'wxt/browser';
 
 import { matchDedicatedSiteUrl } from '../dedicated-sites';
 import type { ComposerScope } from '../translation/task-contract';
-import { bindDiscordDraft } from '../website-integration/discord/channel-draft';
-import { bindDiscordChannel } from '../website-integration/discord/channel-surface';
-import { bindInstagramDraft } from '../website-integration/instagram/dm-draft';
-import { bindInstagramDirect } from '../website-integration/instagram/dm-surface';
 import { EditorTask, type LastSuggestion } from '../website-integration/editor/editor-task';
 import type { HostEditLeases } from '../website-integration/editor/host-edit';
 import { plaintextEditableAccess } from '../website-integration/editor/plaintext-editable';
@@ -20,7 +16,7 @@ import {
   type TextSelection,
 } from '../website-integration/editor/text-selection';
 import { readSlateSelection } from '../website-integration/discord/slate-selection';
-import { observeComposition } from '../website-integration/universal/composition-readiness';
+import { siteAdapterFor } from '../website-integration/sites/registry';
 import { eligibleFocusedEditor } from '../website-integration/universal/eligibility';
 import { bindFocusedDraft } from '../website-integration/universal/focused-draft';
 import { openTranslationDocument } from './translation-document';
@@ -90,12 +86,7 @@ export function focusedInvocationEditor(
 ): { element: HTMLElement; path: TranslationPath } | undefined {
   if (paths.includes('dedicated')) {
     const site = matchDedicatedSiteUrl(document.URL);
-    const surface =
-      site === 'instagram'
-        ? bindInstagramDirect(document)
-        : site === 'discord'
-          ? bindDiscordChannel(document)
-          : undefined;
+    const surface = site ? siteAdapterFor(site).surface(document) : undefined;
     if (surface) {
       surface.dispose();
       return { element: surface.editor, path: 'dedicated' };
@@ -111,27 +102,6 @@ export function focusedInvocationEditor(
   }
   return undefined;
 }
-
-export function createInvocationField(
-  element: HTMLElement,
-  path: TranslationPath,
-  signal: AbortSignal,
-) {
-  return {
-    id: crypto.randomUUID(),
-    element,
-    path,
-    readiness: observeComposition(element, signal),
-    task: new EditorTask(),
-    run: 0,
-    undo: false,
-    finishing: false,
-    selectionUsed: false,
-    lastSuggestion: undefined as LastSuggestion | undefined,
-  };
-}
-
-export type InvocationField = ReturnType<typeof createInvocationField>;
 
 interface UniversalAction {
   readonly document: Document;
@@ -175,29 +145,18 @@ export async function runUniversalTask(action: UniversalAction): Promise<Univers
     channel.dispose();
     return { kind: 'refused' };
   }
-  const binding =
-    path === 'dedicated'
-      ? matchDedicatedSiteUrl(document.URL) === 'instagram'
-        ? bindInstagramDraft({
-            editor: element,
-            scope,
-            leases: action.leases,
-            channelSignal: channel.signal,
-            messageLimit: action.contextMessageLimit,
-            isCurrent: action.owned,
-            idle: action.idle,
-          })
-        : bindDiscordDraft({
-            editor: element,
-            scope,
-            leases: action.leases,
-            channelSignal: channel.signal,
-            messageLimit: action.contextMessageLimit,
-            ...(action.selection && { selection: action.selection }),
-            isCurrent: action.owned,
-            idle: action.idle,
-          })
-      : bindUniversalAction(action, scope, channel.signal);
+  const binding = bindInvocationBinding({
+    document,
+    element,
+    path,
+    scope,
+    leases: action.leases,
+    channelSignal: channel.signal,
+    contextMessageLimit: action.contextMessageLimit,
+    selection: action.selection,
+    isCurrent: action.owned,
+    idle: action.idle,
+  });
   if (!binding) {
     channel.dispose();
     return { kind: 'refused' };
@@ -219,8 +178,38 @@ export async function runUniversalTask(action: UniversalAction): Promise<Univers
   );
 }
 
-function bindUniversalAction(action: UniversalAction, scope: ComposerScope, signal: AbortSignal) {
-  const { document, element } = action;
+export interface InvocationBindingInput {
+  readonly document: Document;
+  readonly element: HTMLElement;
+  readonly path: TranslationPath;
+  readonly scope: ComposerScope;
+  readonly leases: HostEditLeases;
+  readonly channelSignal: AbortSignal;
+  readonly contextMessageLimit: number;
+  readonly selection?: TextSelection | undefined;
+  isCurrent(): boolean;
+  idle(): boolean;
+}
+
+/** Build the editor binding for the invocation's path without opening a transport. */
+export function bindInvocationBinding(input: InvocationBindingInput) {
+  if (input.path !== 'dedicated') return bindUniversalBinding(input);
+  const site = matchDedicatedSiteUrl(input.document.URL);
+  const adapter = site ? siteAdapterFor(site) : undefined;
+  return adapter?.draft({
+    editor: input.element,
+    scope: input.scope,
+    leases: input.leases,
+    channelSignal: input.channelSignal,
+    messageLimit: input.contextMessageLimit,
+    selection: input.selection,
+    isCurrent: input.isCurrent,
+    idle: input.idle,
+  });
+}
+
+function bindUniversalBinding(input: InvocationBindingInput) {
+  const { document, element, channelSignal: signal } = input;
   const editor = eligibleFocusedEditor(element, document);
   if (!editor) return undefined;
   const read =
@@ -233,11 +222,11 @@ function bindUniversalAction(action: UniversalAction, scope: ComposerScope, sign
     userInitiated: true,
     document,
     element,
-    scope,
-    ...(action.selection && { selection: { kind: editor.kind, range: action.selection } }),
+    scope: input.scope,
+    ...(input.selection && { selection: { kind: editor.kind, range: input.selection } }),
     currentAccess: () => ({
-      ...scope,
-      enabled: action.owned(),
+      ...input.scope,
+      enabled: input.isCurrent(),
       granted: !signal.aborted,
       dedicatedEligible: false,
       document,
@@ -246,10 +235,10 @@ function bindUniversalAction(action: UniversalAction, scope: ComposerScope, sign
       signal.addEventListener('abort', changed, { once: true });
       return () => signal.removeEventListener('abort', changed);
     },
-    compositionIsIdle: action.idle,
-    async verifyHostText(_, text, signal) {
+    compositionIsIdle: input.idle,
+    async verifyHostText(_, text, signalAbort) {
       await afterPaint();
-      return !signal.aborted && read() === text;
+      return !signalAbort.aborted && read() === text;
     },
   });
 }

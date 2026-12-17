@@ -1,7 +1,10 @@
 import { createRoot } from 'react-dom/client';
 
 import type { UiLocale } from '../settings/preferences';
+import { EmojiFinderPanel } from './emoji-finder-panel';
+import type { EmojiFinderPanelProps } from './emoji-finder-panel-types';
 import { Panel, type UniversalPanel } from './universal-panel-view';
+import emojiCss from './emoji-finder-panel.css?inline';
 import css from './universal-panel.css?inline';
 
 export {
@@ -32,7 +35,7 @@ export function createUniversalControls(document: Document) {
   host.style.cssText = hostIsolationCss;
   const shadow = host.attachShadow({ mode: 'closed' });
   const style = new CSSStyleSheet();
-  style.replaceSync(css);
+  style.replaceSync(css + '\n' + emojiCss);
   shadow.adoptedStyleSheets = [style];
   const mount = document.createElement('div');
   shadow.append(mount);
@@ -59,6 +62,19 @@ export function createUniversalControls(document: Document) {
         editor.focus({ preventScroll: true });
       }
       root.render(<Panel editor={editor} state={state} locale={locale} close={close} />);
+    },
+    showEmoji(editor: HTMLElement, props: Omit<EmojiFinderPanelProps, 'editor'>) {
+      if (host.parentNode !== document.documentElement) {
+        document.documentElement.append(host);
+      }
+      owner = editor;
+      root.render(
+        <EmojiFinderPanel key={props.sessionKey} editor={editor} {...props} />,
+      );
+    },
+    hideEmoji() {
+      owner = undefined;
+      root.render(null);
     },
     ownsFocus,
     dispose(): void {

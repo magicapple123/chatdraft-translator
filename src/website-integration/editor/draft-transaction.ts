@@ -79,6 +79,19 @@ export class DraftTransaction {
     return result;
   }
 
+  /** Writes an already composed new draft, such as an emoji inserted at the caret. */
+  async commitText(task: DraftTask, text: string): Promise<DraftWriteResult> {
+    if (!usableText.test(text) || !task.canAccess()) return { kind: 'refused' };
+    const identity: TranslationTaskIdentity = {
+      scope: task.snapshot.scope,
+      taskId: task.taskId,
+    };
+    const canWrite = () => task.canAccess() && task.isCurrent(identity);
+    const result = await this.write(task.snapshot, text, canWrite);
+    if (result.kind === 'applied') this.verified.add(result.write);
+    return result;
+  }
+
   /** Restoration uses the original session and an independently verified post-write snapshot. */
   async restore(write: VerifiedDraftWrite, canAccess: () => boolean): Promise<DraftWriteResult> {
     if (!this.verified.delete(write)) return { kind: 'refused' };

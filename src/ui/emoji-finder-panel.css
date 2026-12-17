@@ -1,0 +1,216 @@
+:host {
+  all: initial;
+}
+.emoji-finder.panel {
+  inset: auto;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  gap: 8px;
+  inline-size: max-content;
+  max-inline-size: min(360px, calc(100vw - 24px));
+  padding: 12px;
+}
+.emoji-finder .emoji-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.emoji-finder .emoji-head h2 {
+  font-size: 13px;
+  font-weight: 650;
+  margin: 0;
+}
+.emoji-finder .emoji-close {
+  border: 0;
+  background: transparent;
+  color: #4d5869;
+  padding: 2px 6px;
+  font-size: 15px;
+  line-height: 1;
+  border-radius: 5px;
+}
+.emoji-finder .emoji-close:hover {
+  background: #edf1f6;
+  color: #171d28;
+  box-shadow: none;
+}
+.emoji-finder .emoji-search {
+  display: flex;
+  gap: 6px;
+}
+.emoji-finder .emoji-search input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  block-size: 32px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 1px solid #cfd8e6;
+  border-radius: 9px;
+  background: #fff;
+  color: #171d28;
+  font: inherit;
+  font-size: 13.5px;
+  outline: 0;
+}
+.emoji-finder .emoji-search input:focus {
+  border-color: #2158ba;
+  box-shadow: 0 0 0 3px #2158ba29;
+}
+.emoji-finder .emoji-search button {
+  border-color: #2158ba;
+  border-radius: 9px;
+  padding: 0 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.emoji-finder .emoji-examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #6b7584;
+}
+.emoji-finder .emoji-examples button {
+  border: 1px solid #dfe5ee;
+  border-radius: 999px;
+  padding: 2px 9px;
+  background: #fbfcfe;
+  color: #3c4655;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.emoji-finder .emoji-examples button:hover {
+  border-color: #2158ba;
+  background: #e9f0ff;
+  box-shadow: none;
+}
+.emoji-finder .emoji-body {
+  min-block-size: 0;
+  overflow: auto;
+  max-block-size: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.emoji-finder .emoji-tip {
+  margin: 0;
+  font-size: 12px;
+  color: #6b7584;
+  overflow-wrap: anywhere;
+}
+.emoji-finder .emoji-working {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 2px;
+  font-size: 13px;
+  color: #3c4655;
+}
+.emoji-finder .emoji-working .spinner {
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 50%;
+  border: 2px solid #cfd8e6;
+  border-top-color: #2158ba;
+  animation: emoji-spin 0.8s linear infinite;
+}
+@keyframes emoji-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .emoji-finder .emoji-working .spinner {
+    animation: none;
+  }
+}
+.emoji-finder .emoji-candidates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.emoji-finder .emoji-candidate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-inline-size: 0;
+  padding: 8px 4px 6px;
+  border: 1px solid #dfe5ee;
+  border-radius: 10px;
+  background: #fbfcfe;
+  text-align: center;
+}
+.emoji-finder .emoji-candidate:hover {
+  border-color: #2158ba;
+  background: #e9f0ff;
+  box-shadow: none;
+}
+.emoji-finder .emoji-glyph {
+  font-size: 26px;
+  line-height: 1.25;
+}
+.emoji-finder .emoji-label {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: #4d5766;
+}
+.emoji-finder .emoji-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: #6b7584;
+}
+.emoji-finder .emoji-status {
+  margin: 0;
+  font-size: 13px;
+  color: #3c4655;
+  overflow-wrap: anywhere;
+}
+.emoji-finder .emoji-retry {
+  display: flex;
+  gap: 6px;
+}
+.emoji-finder .emoji-foot {
+  margin: 0;
+  border-top: 1px solid #eef1f6;
+  padding-top: 8px;
+  font-size: 11px;
+  color: #6b7584;
+  overflow-wrap: anywhere;
+}
+.companion-host {
+  position: fixed;
+  z-index: 2147483646;
+  pointer-events: none;
+}
+.companion-button {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  border: 1px solid #c9d2de;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #171d28;
+  box-shadow: 0 2px 8px #171d2826;
+  font: 15px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.companion-button:hover {
+  border-color: #2158ba;
+  background: #e9f0ff;
+}
+.companion-button:focus-visible {
+  outline: 2px solid #2158ba;
+  outline-offset: 2px;
+}

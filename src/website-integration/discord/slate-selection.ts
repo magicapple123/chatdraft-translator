@@ -148,6 +148,56 @@ export function slateCaretAtEnd(editor: HTMLElement, draft: SlatePlainDraft): bo
   return tail.toString().replaceAll(slateSentinel, '') === '';
 }
 
+function boundaryOffset(
+  document: Document,
+  editor: HTMLElement,
+  draft: SlatePlainDraft,
+  node: Node,
+  offset: number,
+): number | undefined {
+  if (node === editor) {
+    return offset === 0 ? 0 : offset === editor.childNodes.length ? draft.text.length : undefined;
+  }
+  let cursor = 0;
+  let previousBlock: Element | null = null;
+  for (const marker of draft.leaves) {
+    const block = marker.closest('div[data-slate-node="element"]');
+    if (previousBlock && block !== previousBlock) cursor += 1;
+    const zero = marker.matches('[data-slate-zero-width="n"][data-slate-length="0"]');
+    if (!zero && marker.contains(node)) {
+      const prefix = document.createRange();
+      prefix.selectNodeContents(marker);
+      prefix.setEnd(node, offset);
+      return cursor + prefix.toString().replaceAll(slateSentinel, '').length;
+    }
+    cursor += zero ? 0 : (marker.textContent ?? '').length;
+    previousBlock = block;
+  }
+  return undefined;
+}
+
+/** Read the current (possibly collapsed) Slate selection as offsets into the draft text. */
+export function readSlateCaret(
+  editor: HTMLElement,
+  draft = readSlatePlainDraft(editor),
+): SlateTextSelection | undefined {
+  if (!draft) return undefined;
+  const document = editor.ownerDocument;
+  const selection = document.getSelection();
+  if (!selection || selection.rangeCount !== 1) return undefined;
+  const range = selection.getRangeAt(0);
+  if (
+    (range.startContainer !== editor && !editor.contains(range.startContainer)) ||
+    (range.endContainer !== editor && !editor.contains(range.endContainer))
+  )
+    return undefined;
+  const start = boundaryOffset(document, editor, draft, range.startContainer, range.startOffset);
+  const end = boundaryOffset(document, editor, draft, range.endContainer, range.endOffset);
+  if (start === undefined || end === undefined || start > end || end > draft.text.length)
+    return undefined;
+  return { start, end, text: draft.text.slice(start, end) };
+}
+
 export interface SlateTextSelection {
   readonly start: number;
   readonly end: number;
@@ -170,30 +220,8 @@ export function readSlateSelection(
   const selected = selection.toString().replaceAll(slateSentinel, '');
   if (!selected) return undefined;
 
-  const boundaryOffset = (node: Node, offset: number): number | undefined => {
-    if (node === editor) {
-      return offset === 0 ? 0 : offset === editor.childNodes.length ? draft.text.length : undefined;
-    }
-    let cursor = 0;
-    let previousBlock: Element | null = null;
-    for (const marker of draft.leaves) {
-      const block = marker.closest('div[data-slate-node="element"]');
-      if (previousBlock && block !== previousBlock) cursor += 1;
-      const zero = marker.matches('[data-slate-zero-width="n"][data-slate-length="0"]');
-      if (!zero && marker.contains(node)) {
-        const prefix = document.createRange();
-        prefix.selectNodeContents(marker);
-        prefix.setEnd(node, offset);
-        return cursor + prefix.toString().replaceAll(slateSentinel, '').length;
-      }
-      cursor += zero ? 0 : (marker.textContent ?? '').length;
-      previousBlock = block;
-    }
-    return undefined;
-  };
-
-  let start = boundaryOffset(range.startContainer, range.startOffset);
-  let end = boundaryOffset(range.endContainer, range.endOffset);
+  let start = boundaryOffset(document, editor, draft, range.startContainer, range.startOffset);
+  let end = boundaryOffset(document, editor, draft, range.endContainer, range.endOffset);
   if (start === undefined || end === undefined) {
     if (selected.replaceAll('\n', '') === draft.text.replaceAll('\n', '')) {
       start = 0;

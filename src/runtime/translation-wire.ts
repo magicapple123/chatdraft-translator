@@ -13,10 +13,14 @@ import {
 } from './wire-primitives';
 
 export {
+  universalCompanionReplySchema,
+  universalCompanionSchema,
+  universalEmojiTicketSchema,
   universalMessageSchema,
   universalOpenEmojiSchema,
   universalReadySchema,
   universalScopeSchema,
+  universalTicketSchema,
   universalVerifySchema,
   type UniversalMessage,
   type UniversalScope,
@@ -247,6 +251,22 @@ export function isInvocationSender(
     sender.frameId === 0 &&
     sender.documentId === scope.documentId &&
     sender.url === scope.url
+  );
+}
+
+/** The companion probe arrives before any lease exists, so only the top-level sender is proven. */
+export function isCompanionSender(
+  sender: TranslationPortSender,
+  url: string,
+  extensionId: string,
+): boolean {
+  return (
+    sender.id === extensionId &&
+    sender.documentLifecycle === 'active' &&
+    sender.tab?.id !== undefined &&
+    sender.frameId === 0 &&
+    typeof sender.documentId === 'string' &&
+    sender.url === url
   );
 }
 

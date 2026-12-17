@@ -83,7 +83,7 @@ export function Control({
   );
 }
 
-function usePreviewPlacement(editor: HTMLElement | undefined) {
+export function usePreviewPlacement(editor: HTMLElement | undefined) {
   const [placement, setPlacement] = useState<PreviewPlacement>();
   useLayoutEffect(() => {
     const view = editor?.ownerDocument.defaultView;
@@ -214,13 +214,15 @@ export function Panel({
         ? 'universalApplied'
         : state.kind === 'suggestion-applied'
           ? 'universalSuggestionApplied'
-          : state.kind === 'preview' || state.kind === 'suggestion-choices'
-            ? 'universalPreviewNoSpace'
-            : state.operation === 'suggest-reply'
-              ? 'universalSuggesting'
-              : state.streaming
-                ? 'universalReceiving'
-                : 'universalTranslating';
+          : state.kind === 'emoji-applied'
+            ? 'emojiFindInserted'
+            : state.kind === 'preview' || state.kind === 'suggestion-choices'
+              ? 'universalPreviewNoSpace'
+              : state.operation === 'suggest-reply'
+                ? 'universalSuggesting'
+                : state.streaming
+                  ? 'universalReceiving'
+                  : 'universalTranslating';
   const contextNote =
     state.kind === 'applied' && state.contextCount > 0
       ? text('universalContextReferenced').replace('{count}', String(state.contextCount))
@@ -229,7 +231,9 @@ export function Panel({
     <div className="panel body" lang={locale}>
       <div className="message">
         <p className="status" role="status">
-          {text(status)}
+          {state.kind === 'emoji-applied'
+            ? text(status).replace('{emoji}', state.emoji)
+            : text(status)}
         </p>
         {contextNote && <p className="status-detail">{contextNote}</p>}
       </div>
@@ -237,7 +241,9 @@ export function Panel({
         <Control action={state.cancel}>{text('universalCancel')}</Control>
       ) : (
         <>
-          {(state.kind === 'applied' || state.kind === 'suggestion-applied') && (
+          {(state.kind === 'applied' ||
+            state.kind === 'suggestion-applied' ||
+            state.kind === 'emoji-applied') && (
             <Control action={state.undo}>{text('universalUndo')}</Control>
           )}
           <Control action={close}>{text('universalClose')}</Control>

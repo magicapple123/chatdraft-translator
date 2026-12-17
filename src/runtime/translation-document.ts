@@ -23,6 +23,8 @@ export interface DocumentInvitation {
   readonly taskId: string;
   readonly scope: ComposerScope;
   readonly path: TranslationPath;
+  readonly operation?: 'translate' | 'suggest-reply' | 'find-emoji';
+  readonly request?: string;
 }
 
 type DocumentAdmission =
@@ -91,6 +93,7 @@ export function openTranslationDocument(
           return Promise.resolve(undefined);
         }
         used = true;
+        const operation = invitation.operation ?? request.operation;
         const start = translationRequestSchema.safeParse({
           version,
           kind: 'translation.start',
@@ -98,9 +101,9 @@ export function openTranslationDocument(
           taskId: request.identity.taskId,
           draft: request.draft,
           context: request.context,
-          operation: request.operation,
-          ...(request.operation === 'suggest-reply' && {
-            request: request.request,
+          operation,
+          ...((operation === 'suggest-reply' || operation === 'find-emoji') && {
+            request: invitation.request ?? request.request,
             ...(request.previousSuggestion !== undefined && {
               previousSuggestion: request.previousSuggestion,
             }),
