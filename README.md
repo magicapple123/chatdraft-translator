@@ -22,6 +22,7 @@ ChatDraft Translator translates an unsent draft inside the chat composer you alr
 - Choose a target language, six built-in styles (Natural, Casual, Friendly, Playful, Professional, Literal), or save up to 20 named custom styles and pick one in Settings or the quick-settings Popup. Style preview source sentences follow your device language across 39 languages.
 - Use your own OpenAI-compatible Provider and API key. Test each saved Provider from Settings, and fetch model IDs from the configured service with one click (or enter them manually).
 - View the browser-managed Translate draft / Undo translation shortcuts in Settings, open your Chrome or Edge shortcut page (with copy-address fallback) and run a three-second recognition test for each assigned command.
+- Experimental reply suggestions (Discord and Instagram, off by default): type a reply request in the composer, press Ctrl+Shift+7, then pick one of three suggested replies or let the shortcut replace the draft directly; press again on an unchanged direct suggestion to rephrase it. Nothing is ever sent.
 - Universal Mode is on by default for new profiles (existing choices are kept) and translates an eligible focused field on another website only when you explicitly invoke Translate; you can turn it off in Settings.
 - Keep control: the extension never sends a message for you, and it does not keep chat or translation history.
 
@@ -42,7 +43,7 @@ Discord direct messages and threads, Instagram inbox/feed/comments, and dedicate
 
 ## Privacy and control
 
-Translation starts only when you choose Translate. The draft, or your selected substring in Selection translation, and the necessary context go to the Provider you configured. Conversation context is experimental and off by default; when enabled, it applies to whole-draft translation in Discord server channels and Instagram direct messages. It reads a bounded set of recent messages; for Instagram only currently mounted visible message text is read, with no scrolling or quoted-reply resolution. Local settings are stored in the extension. The Provider’s data practices apply. Read the [public privacy policy](https://magicapple123.github.io/chatdraft-translator/privacy-policy/) and the [privacy specification](docs/security/PRIVACY.md).
+Translation starts only when you choose Translate. The draft, or your selected substring in Selection translation, and the necessary context go to the Provider you configured. Conversation context is experimental and off by default; when enabled, it applies to whole-draft translation in Discord server channels and Instagram direct messages. It reads a bounded set of recent messages; for Instagram only currently mounted visible message text is read, with no scrolling or quoted-reply resolution. Local settings are stored in the extension. When reply suggestions are enabled, only an explicit shortcut sends your reply request, the active context window, target language, style and (when rephrasing) the previous suggestion to the Provider you configured; the draft stays intact until you pick a suggestion or accept a direct replacement. The Provider’s data practices apply. Read the [public privacy policy](https://magicapple123.github.io/chatdraft-translator/privacy-policy/) and the [privacy specification](docs/security/PRIVACY.md).
 
 ## Install 0.1.0
 
