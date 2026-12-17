@@ -77,9 +77,7 @@ describe('emoji candidate parsing', () => {
 
   it('returns an empty list for a well-formed reply that matched nothing', () => {
     expect(parseEmojiCandidates('{"candidates":[]}')).toEqual([]);
-    expect(parseEmojiCandidates(candidatesJson([{ emoji: 'plain text', label: 'x' }]))).toEqual(
-      [],
-    );
+    expect(parseEmojiCandidates(candidatesJson([{ emoji: 'plain text', label: 'x' }]))).toEqual([]);
   });
 
   it.each([

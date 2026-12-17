@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Discord direct fixture</title>
+  </head>
+  <body>
+    <main>
+      <form id="channel-form">
+        <div id="placeholder" data-slate-placeholder="Message @friend"></div>
+        <div
+          id="composer"
+          data-slate-editor="true"
+          data-slate-node="value"
+          role="textbox"
+          aria-multiline="true"
+          contenteditable="true"
+          spellcheck="true"
+        ></div>
+      </form>
+      <aside id="channel-messages">
+        <ol role="list" data-list-id="chat-messages">
+          <li id="chat-messages-404000000000000001-1001">
+            <div id="message-author">friend</div>
+            <div id="message-content-1001">Are we still on for tonight?</div>
+            <article id="message-reply-1001">
+              <blockquote>See you at seven.</blockquote>
+              <a href="/channels/@me/404000000000000001/1001">Reply</a>
+            </article>
+          </li>
+          <li id="chat-messages-404000000000000001-1002">
+            <div id="message-author">me</div>
+            <div id="message-content-1002">Yes, seven works for me.</div>
+          </li>
+        </ol>
+      </aside>
+    </main>
+  </body>
+</html>

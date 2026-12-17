@@ -513,3 +513,16 @@ Final gate: `pnpm verify:agent` exit 0 with 294 unit / 81 integration / 320 E2E.
 | P10-04 · Live Edge + Discord/Instagram + DeepSeek acceptance | DONE | Rebuilt `.output/edge-mv3` in installed Edge 159.0.4402.55: Options zh/en states and persistence, Discord candidates pick/replace/Undo, Discord direct replace + rephrase, Instagram DM candidates pick/replace/Undo, gate hints with context or reply suggestions off; settings restored, composers empty, no messages sent. Evidence in `.workbuddy/handoff/evidence/reply-suggestions/`. |
 | P10-05 · Gates, scenarios, docs, commits | DONE | `pnpm verify:agent` exit 0 (334 unit / 88 integration / 346 E2E), `pnpm verify:scenarios` 29/29 scenarios and 346/346 executions; PRD FR-021, architecture/design/privacy/testing/changelog/READMEs/plan/state records updated; local commits only, no push or tag. |
 | P10-06 · Release handling | WAITING | 0.1.0 remains in Microsoft Edge review and frozen. After the review outcome, decide whether to include Reply suggestions in a later version; update the live privacy policy and store listing before any submission that includes it. |
+
+## 2026-12-18 batch docs-sync
+
+| Task | Status | Evidence and next gate |
+| --- | --- | --- |
+| Docs-sync (docs-sync stream) | DONE | Product/architecture/design/privacy/quality/README/release/development records synchronized for the 2026-12-18 batch; PRD FR-022…FR-031, ADR-013/014, protocol v4 `find-emoji`, ten-site registry and fixture-only boundary recorded. Report: `.workbuddy/handoff/batch-2026-12-18/work/docs-sync-report.md`. |
+| Emoji finder (FR-022) | DONE (fixture verified) | Unit `emoji-finder-*`, E2E `emoji-finder.spec.ts`, scenario `emoji-finder` registered. Live Edge + real-Provider acceptance pending. |
+| Discord DM/threads/forums (FR-023) | IN_PROGRESS | Adapter in parallel implementation; fixtures and E2E pending; live acceptance pending. |
+| Instagram comments (FR-024) | IN_PROGRESS | Adapter in parallel implementation; fixtures and E2E pending; live acceptance pending. |
+| Telegram (FR-025), X (FR-026), Reddit (FR-027), YouTube (FR-030), Threads (FR-031) | IN_PROGRESS | Fixture-backed adapters in progress; real-site live verification pending after adapters and fixtures land. |
+| TikTok + Facebook (FR-028), WhatsApp Web (FR-029) | FIXTURE-ONLY | No owner account; fixture DOM only, unverified on real pages. Re-verify after accounts exist. |
+| Scenario requirement mapping | OPEN | Reconcile `tests/scenario-manifest.json` and the hardcoded `requirementIds.length === 25` gate after FR-022…FR-031 are mapped; proposed mapping in the docs-sync report. |
+| Next-version release handling | WAITING | Refresh the online privacy policy and store listing with the expanded hosts, companion origins, emoji finder boundary and fixture-only status before any next submission. |

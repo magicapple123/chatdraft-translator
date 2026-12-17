@@ -68,9 +68,7 @@ export function createUniversalControls(document: Document) {
         document.documentElement.append(host);
       }
       owner = editor;
-      root.render(
-        <EmojiFinderPanel key={props.sessionKey} editor={editor} {...props} />,
-      );
+      root.render(<EmojiFinderPanel key={props.sessionKey} editor={editor} {...props} />);
     },
     hideEmoji() {
       owner = undefined;

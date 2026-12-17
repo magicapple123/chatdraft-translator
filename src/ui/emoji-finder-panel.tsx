@@ -32,26 +32,26 @@ function CandidateGrid({ candidates, locale, pick }: CandidateGridProps) {
           label: candidate.label,
         });
         return (
-        <button
-          key={candidate.emoji}
-          type="button"
-          className="emoji-candidate"
-          aria-label={insertLabel}
-          title={insertLabel}
-          onPointerDown={(event) => {
-            if (event.isPrimary && event.button === 0) event.preventDefault();
-          }}
-          onClick={(event) => {
-            if (event.nativeEvent.isTrusted) pick(candidate);
-          }}
-        >
-          <span className="emoji-glyph" aria-hidden="true">
-            {candidate.emoji}
-          </span>
-          <span className="emoji-label" aria-hidden="true">
-            {candidate.label}
-          </span>
-        </button>
+          <button
+            key={candidate.emoji}
+            type="button"
+            className="emoji-candidate"
+            aria-label={insertLabel}
+            title={insertLabel}
+            onPointerDown={(event) => {
+              if (event.isPrimary && event.button === 0) event.preventDefault();
+            }}
+            onClick={(event) => {
+              if (event.nativeEvent.isTrusted) pick(candidate);
+            }}
+          >
+            <span className="emoji-glyph" aria-hidden="true">
+              {candidate.emoji}
+            </span>
+            <span className="emoji-label" aria-hidden="true">
+              {candidate.label}
+            </span>
+          </button>
         );
       })}
     </div>

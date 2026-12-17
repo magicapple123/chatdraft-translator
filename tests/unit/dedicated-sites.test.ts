@@ -4,6 +4,7 @@ import {
   dedicatedSiteIds,
   enabledDedicatedSite,
   hostPermissionForSite,
+  hostPermissionsForSite,
   isDiscordChannelUrl,
   isInstagramCommentsUrl,
   isInstagramDirectUrl,
@@ -127,5 +128,29 @@ describe('dedicated site URLs', () => {
       'https://www.youtube.com/*',
       'https://www.threads.net/*',
     ]);
+    expect(hostPermissionsForSite('reddit')).toEqual([
+      'https://www.reddit.com/*',
+      'https://chat.reddit.com/*',
+    ]);
+    expect(hostPermissionsForSite('facebook')).toEqual([
+      'https://www.facebook.com/*',
+      'https://www.messenger.com/*',
+    ]);
+    expect(hostPermissionsForSite('threads')).toEqual([
+      'https://www.threads.net/*',
+      'https://www.threads.com/*',
+    ]);
+    expect(hostPermissionsForSite('discord')).toEqual(['https://discord.com/*']);
+  });
+
+  it('routes the owner-approved companion origins to their sites', () => {
+    expect(matchDedicatedSiteUrl('https://chat.reddit.com/r/test')).toBe('reddit');
+    expect(matchDedicatedSiteUrl('https://www.reddit.com/chat/r/test')).toBe('reddit');
+    expect(matchDedicatedSiteUrl('https://www.messenger.com/t/1')).toBe('facebook');
+    expect(matchDedicatedSiteUrl('https://www.facebook.com/messages/t/1')).toBe('facebook');
+    expect(matchDedicatedSiteUrl('https://www.threads.com/@a/post/x')).toBe('threads');
+    expect(matchDedicatedSiteUrl('https://www.threads.net/@a/post/x')).toBe('threads');
+    expect(matchDedicatedSiteUrl('https://evil-threads.com/@a/post/x')).toBeUndefined();
+    expect(matchDedicatedSiteUrl('https://chat.reddit.com.evil.test/')).toBeUndefined();
   });
 });

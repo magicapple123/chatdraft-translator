@@ -89,13 +89,22 @@ describe('user-visible scenario manifest', () => {
     const requirementIds = [
       ...new Set([...prd.matchAll(/^\| ((?:FR|NFR)-\d{3}) \|/gmu)].map((match) => match[1])),
     ].filter((value): value is string => value !== undefined);
-    expect(requirementIds.length).toBe(25);
+    expect(requirementIds.length).toBe(35);
     const mapped = new Set(manifest.scenarios.flatMap((scenario) => scenario.requirements));
     const exempt = new Set(manifest.nonScenarioRequirements);
     expect([...mapped].filter((id) => !requirementIds.includes(id))).toEqual([]);
     expect([...exempt].filter((id) => !requirementIds.includes(id))).toEqual([]);
     expect(mapped.size + exempt.size).toBe(requirementIds.length);
     expect([...requirementIds].filter((id) => !mapped.has(id) && !exempt.has(id))).toEqual([]);
-    expect(manifest.nonScenarioRequirements).toEqual(['NFR-004']);
+    expect(manifest.nonScenarioRequirements).toEqual([
+      'NFR-004',
+      'FR-025',
+      'FR-026',
+      'FR-027',
+      'FR-028',
+      'FR-029',
+      'FR-030',
+      'FR-031',
+    ]);
   });
 });

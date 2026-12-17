@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Facebook comment composer fixture</title>
+    <style>
+      [contenteditable] {
+        border: 1px solid #777;
+        min-height: 2em;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      FIXTURE-ONLY synthetic DOM. This page is NOT the real Facebook or
+      Messenger: the role/aria-label/Lexical attributes below are unverified
+      assumptions and must be re-checked against the live site once an account
+      is available. No account, no real-site visit, and this harness never posts
+      or sends a message.
+    -->
+    <main>
+      <div role="feed" id="transcript">
+        <article role="article"><p>First visible post comment</p></article>
+        <article role="article"><p>Newest visible comment</p></article>
+      </div>
+      <footer>
+        <div
+          id="composer"
+          role="textbox"
+          aria-label="Comment"
+          contenteditable="true"
+          data-lexical-editor="true"
+        ></div>
+      </footer>
+    </main>
+    <aside><textarea id="nearby" aria-label="Unrelated draft">Nearby draft</textarea></aside>
+  </body>
+</html>

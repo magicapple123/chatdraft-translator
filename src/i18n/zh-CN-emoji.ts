@@ -4,8 +4,7 @@ export const zhCNEmoji = {
   emojiToggle: '按描述查找 Emoji',
   emojiDescription:
     '每次匹配都会调用已配置的服务并可能产生费用；只发送你在查找面板里输入的描述，不发送消息草稿或聊天记录，也不会自动发送消息。',
-  emojiNeedsSetup:
-    '需要先选择目标语言、配置默认服务，并启用且授权任一支持站点，或开启通用模式。',
+  emojiNeedsSetup: '需要先选择目标语言、配置默认服务，并启用且授权任一支持站点，或开启通用模式。',
   emojiFindTitle: '查找 Emoji',
   emojiFindPlaceholder: '描述你想要的 emoji，如：微笑',
   emojiFindInputLabel: '描述你想要的 emoji，如：微笑',

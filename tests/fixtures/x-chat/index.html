@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>X direct message fixture</title>
+    <style>
+      [contenteditable] {
+        border: 1px solid #777;
+        min-height: 2em;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="dm-thread">
+        <div data-testid="messageEntry">First DM</div>
+        <div data-testid="messageEntry">Second DM</div>
+      </div>
+      <div
+        id="composer"
+        role="textbox"
+        contenteditable="true"
+        data-testid="tweetTextarea_0"
+        aria-label="Message"
+      ></div>
+      <button type="button" id="send">Send</button>
+    </main>
+    <aside><div data-testid="messageEntry">Outside context sentinel</div></aside>
+    <script src="./fixture.js"></script>
+  </body>
+</html>

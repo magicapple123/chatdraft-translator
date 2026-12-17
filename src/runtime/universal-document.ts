@@ -170,9 +170,7 @@ export function installUniversalDocument(document: Document): void {
           const cancellable =
             watched.undo ||
             (shown?.field === watched &&
-              (kind === 'preview' ||
-                kind === 'suggestion-choices' ||
-                kind === 'emoji-applied'));
+              (kind === 'preview' || kind === 'suggestion-choices' || kind === 'emoji-applied'));
           if (!cancellable) return;
           watched.run += 1;
           watched.undo = false;

@@ -93,21 +93,19 @@ describe('emoji finder tasks', () => {
     });
   });
 
-  it.each([
-    'not json',
-    '{"items":[]}',
-    '{"candidates":"😊"}',
-    '   ',
-  ])('fails closed on invalid model output (%s)', async (raw) => {
-    const { manager, calls } = controllable();
-    const task = manager.startFindEmoji(base);
-    calls[0]?.complete(raw);
-    await expect(task).resolves.toEqual({
-      identity: { scope, taskId: base.taskId },
-      kind: 'failed',
-      code: 'PROVIDER_INVALID_RESPONSE',
-    });
-  });
+  it.each(['not json', '{"items":[]}', '{"candidates":"😊"}', '   '])(
+    'fails closed on invalid model output (%s)',
+    async (raw) => {
+      const { manager, calls } = controllable();
+      const task = manager.startFindEmoji(base);
+      calls[0]?.complete(raw);
+      await expect(task).resolves.toEqual({
+        identity: { scope, taskId: base.taskId },
+        kind: 'failed',
+        code: 'PROVIDER_INVALID_RESPONSE',
+      });
+    },
+  );
 
   it('rejects an empty description and maps provider failures without leaking text', async () => {
     const { manager, calls } = controllable();

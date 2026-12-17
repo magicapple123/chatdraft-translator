@@ -16,6 +16,8 @@ Each record gives its decision status and validation scope. The product behavior
 | [ADR-010](0010-universal-input-translation.md) | Opt-in Universal Mode for focused webpage editors | FR-015 approved. The top-level Commands route is implemented and has scoped installation evidence. |
 | [ADR-011](0011-instagram-direct-message-adapter.md) | Instagram Direct Message adapter and per-site settings | Owner-directed 2026-12-15. Implemented with packaged Chrome/Edge tests and one installed Edge live check. |
 | [ADR-012](0012-executable-agent-contract.md) | Executable agent context and permission to replace prose with gates | Owner-directed 2026-12-16. Implemented as context budgets, typed registries, checkers, scenario ledger and tests. |
+| [ADR-013](0013-multi-site-adapter-registry.md) | Ten-site dedicated adapter registry contract and per-site origin grants | Owner-approved batch 2026-12-18. Registry and contract landed; eight new adapters and their live acceptance remain in progress. |
+| [ADR-014](0014-emoji-finder-protocol.md) | Emoji finder protocol v4 and description-only data boundary | Owner-approved batch 2026-12-18. Core, parser, panel and fixture E2E landed; live-site and real-Provider acceptance pending. |
 
 ## Phase 1 checkpoint - 2026-12-14
 

@@ -31,10 +31,14 @@ async function clickControl(page: Page, session: CDPSession, name: string) {
 const INPUT_LABEL = 'Describe the emoji you want, e.g. “smile”';
 const COMPANION = 'Find emoji from a description';
 
-async function openSource(packaged: {
-  context: { newPage(): Promise<Page> };
-  source: string;
-}, value: string, caret: number) {
+async function openSource(
+  packaged: {
+    context: { newPage(): Promise<Page> };
+    source: string;
+  },
+  value: string,
+  caret: number,
+) {
   const page = await packaged.context.newPage();
   await page.goto(packaged.source);
   const field = page.locator('#first');
@@ -110,7 +114,9 @@ test('companion button opens the panel and Escape returns focus without changing
   await clickControl(page, session, COMPANION);
   await waitForText(session, INPUT_LABEL);
   const { nodes } = await session.send('Accessibility.getFullAXTree');
-  const textbox = nodes.find((node) => node.role?.value === 'textbox' && node.name?.value === INPUT_LABEL);
+  const textbox = nodes.find(
+    (node) => node.role?.value === 'textbox' && node.name?.value === INPUT_LABEL,
+  );
   const focused = textbox?.properties?.find((item) => item.name === 'focused')?.value?.value;
   expect(focused).toBe(true);
 

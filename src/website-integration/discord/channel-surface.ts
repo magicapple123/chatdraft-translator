@@ -1,14 +1,22 @@
 import { editorAllowsEditing, editorHasFocus } from '../editor/editor-contract';
 
-const channelPath = /^\/channels\/(\d{1,22})\/(\d{1,22})\/?$/u;
+const serverChannelPath = /^\/channels\/(\d{1,22})\/(\d{1,22})\/?$/u;
+const directChannelPath = /^\/channels\/@me\/(\d{1,22})\/?$/u;
 const slateComposer =
   '[data-slate-editor="true"][data-slate-node="value"][role="textbox"][aria-multiline="true"]';
 const messageList = 'ol[role="list"][data-list-id="chat-messages"]';
 const messageRow = /^chat-messages-(\d{1,22})-(\d{1,22})$/u;
 
+/**
+ * The composer surface kind. Threads and forum posts share the guild-channel
+ * URL shape with server channels, so they bind through the same transcript model.
+ */
+export type DiscordChannelKind = 'server' | 'direct' | 'thread';
+
 interface ChannelRoute {
   readonly path: string;
   readonly channelId: string;
+  readonly kind: DiscordChannelKind;
 }
 
 interface ChannelLayout {
@@ -42,12 +50,15 @@ export function discordMessageIdentity(
   return match?.[1] && match[2] ? { channelId: match[1], messageId: match[2] } : undefined;
 }
 
-function serverChannel(document: Document): ChannelRoute | undefined {
+function resolveChannelRoute(document: Document): ChannelRoute | undefined {
   const view = document.defaultView;
   if (view?.top !== view || document.location.origin !== 'https://discord.com') return undefined;
   const path = document.location.pathname;
-  const channelId = channelPath.exec(path)?.[2];
-  return channelId ? { path, channelId } : undefined;
+  const direct = directChannelPath.exec(path);
+  if (direct?.[1]) return { path, channelId: direct[1], kind: 'direct' };
+  const server = serverChannelPath.exec(path);
+  if (server?.[2]) return { path, channelId: server[2], kind: 'server' };
+  return undefined;
 }
 
 export function visibleDiscordElement(element: Element): boolean {
@@ -112,7 +123,7 @@ function currentLayout(document: Document, channelId: string): ChannelLayout | u
 /** Bind one focused channel composer and transcript for this visit. */
 export function bindDiscordChannel(document: Document): DiscordChannelSurface | undefined {
   const view = document.defaultView;
-  const route = serverChannel(document);
+  const route = resolveChannelRoute(document);
   if (!view?.navigation || !route) return undefined;
   const layout = currentLayout(document, route.channelId);
   if (!layout || !editorHasFocus(layout.editor)) return undefined;
@@ -120,7 +131,7 @@ export function bindDiscordChannel(document: Document): DiscordChannelSurface | 
   const lifetime = new AbortController();
   const { signal } = lifetime;
   const dispose = () => lifetime.abort();
-  const isSamePath = () => serverChannel(document)?.path === route.path;
+  const isSamePath = () => resolveChannelRoute(document)?.path === route.path;
   view.navigation.addEventListener(
     'currententrychange',
     () => {

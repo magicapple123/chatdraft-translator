@@ -156,7 +156,7 @@ packagedTest(
     await discordSwitch.click();
     await expect(discordSwitch).toBeChecked();
     await expect(options.locator('#discord-description')).toContainText(
-      'Server channels only. Full drafts include up to 5 messages within about 2000 tokens.',
+      'Server channels, DMs and threads. Full drafts include up to 5 messages within about 2000 tokens.',
     );
     await expect(options.locator('#site-note')).toHaveText(
       'Available only in Discord server channels.',

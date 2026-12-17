@@ -7,11 +7,7 @@ import type { HostEditLeases } from '../website-integration/editor/host-edit';
 import { insertEmojiAtCaret, type EmojiUndoResult } from './emoji-insertion';
 import { runEmojiQuery, type EmojiQuery } from './emoji-finder-query';
 import type { InvocationField as Field } from './universal-field';
-import type {
-  TranslationPath,
-  UniversalMessage,
-  UniversalScope,
-} from './translation-wire';
+import type { TranslationPath, UniversalMessage, UniversalScope } from './translation-wire';
 
 type EmojiMessage = Extract<UniversalMessage, { kind: 'universal.emoji' }>;
 
@@ -189,7 +185,11 @@ export function createEmojiFinder(deps: EmojiFinderDeps) {
           description: current.view.description,
           candidates: [],
         });
-      if (!deps.live() || !field.element.isConnected || (!inPanel && !editorHasFocus(field.element))) {
+      if (
+        !deps.live() ||
+        !field.element.isConnected ||
+        (!inPanel && !editorHasFocus(field.element))
+      ) {
         stale();
         return;
       }

@@ -1,7 +1,16 @@
 {
   "version": 1,
   "projects": ["chrome-mv3", "edge-mv3"],
-  "nonScenarioRequirements": ["NFR-004"],
+  "nonScenarioRequirements": [
+    "NFR-004",
+    "FR-025",
+    "FR-026",
+    "FR-027",
+    "FR-028",
+    "FR-029",
+    "FR-030",
+    "FR-031"
+  ],
   "scenarios": [
     {
       "id": "sites-and-context-settings",
@@ -911,7 +920,7 @@
     {
       "id": "emoji-finder",
       "title": "Emoji finder panel, companion button and post-insert Undo",
-      "requirements": ["FR-021", "FR-006", "NFR-001"],
+      "requirements": ["FR-022", "NFR-001"],
       "tests": [
         {
           "file": "tests/e2e/emoji-finder.spec.ts",
@@ -920,6 +929,60 @@
         {
           "file": "tests/e2e/emoji-finder.spec.ts",
           "title": "companion button opens the panel and Escape returns focus without changing the draft"
+        }
+      ]
+    },
+    {
+      "id": "discord-direct",
+      "title": "Discord DMs, group DMs and thread composers",
+      "requirements": ["FR-023", "FR-006", "NFR-001"],
+      "tests": [
+        {
+          "file": "tests/e2e/discord-direct.spec.ts",
+          "title": "translates the 1:1 DM draft with DM-scoped context and verifies replace and Undo"
+        },
+        {
+          "file": "tests/e2e/discord-direct.spec.ts",
+          "title": "translates only the selected part of the DM composer without chat context"
+        },
+        {
+          "file": "tests/e2e/discord-direct.spec.ts",
+          "title": "binds a thread composer and scopes context to thread messages"
+        },
+        {
+          "file": "tests/e2e/discord-direct.spec.ts",
+          "title": "fails closed when the DM layout exposes two visible composers"
+        }
+      ]
+    },
+    {
+      "id": "instagram-comments",
+      "title": "Instagram post and Reels comment composers",
+      "requirements": ["FR-024", "NFR-001"],
+      "tests": [
+        {
+          "file": "tests/e2e/instagram-comments.spec.ts",
+          "title": "translates the post comment draft with omitted context, replace and Undo"
+        },
+        {
+          "file": "tests/e2e/instagram-comments.spec.ts",
+          "title": "treats the Reels route as a comment composer and never sends context"
+        },
+        {
+          "file": "tests/e2e/instagram-comments.spec.ts",
+          "title": "declares selection support, context and reply-suggestion gating for comment composers"
+        },
+        {
+          "file": "tests/e2e/instagram-comments.spec.ts",
+          "title": "translates only the selected comment substring and restores it with Undo"
+        },
+        {
+          "file": "tests/e2e/instagram-comments.spec.ts",
+          "title": "refuses an unreliably mapped comment selection without falling back to the whole draft"
+        },
+        {
+          "file": "tests/e2e/instagram-comments.spec.ts",
+          "title": "fails closed when two comment composers are visible at once"
         }
       ]
     }

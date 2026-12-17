@@ -1,7 +1,12 @@
 import type { SiteAdapter } from '../sites/contract';
+import { bindTiktokDraft } from './draft';
+import { bindTiktokSurface } from './surface';
 
-/** Placeholder adapter: fails closed until the tiktok stream implements its composer surface. */
+/**
+ * TikTok adapter (Q-08).
+ * FIXTURE-ONLY: no account, unverified against the real site; see selectors.ts.
+ */
 export const tiktokSite: SiteAdapter = {
-  surface: () => undefined,
-  draft: () => undefined,
+  surface: (document) => bindTiktokSurface(document),
+  draft: (invocation) => bindTiktokDraft(invocation),
 };

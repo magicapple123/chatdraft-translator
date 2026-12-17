@@ -27,15 +27,18 @@ export type InvocationField = ReturnType<typeof createInvocationField>;
 
 export interface ClaimableVisit {
   claim?:
-    | { readonly id: string; readonly field: InvocationField; readonly revision: number }
-    | undefined;
+    { readonly id: string; readonly field: InvocationField; readonly revision: number } | undefined;
 }
 
 /** Consume the single claim created by prepare if the field is still unchanged and available. */
 export function claimInvocationField(
   document: Document,
   current: ClaimableVisit,
-  message: { readonly claimId: string; readonly composerId: string; readonly path: TranslationPath },
+  message: {
+    readonly claimId: string;
+    readonly composerId: string;
+    readonly path: TranslationPath;
+  },
 ): InvocationField | undefined {
   const claim = current.claim;
   if (

@@ -23,23 +23,32 @@ ChatDraft Translator translates an unsent draft inside the chat composer you alr
 - Use your own OpenAI-compatible Provider and API key. Test each saved Provider from Settings, and fetch model IDs from the configured service with one click (or enter them manually).
 - View the browser-managed Translate draft / Undo translation shortcuts in Settings, open your Chrome or Edge shortcut page (with copy-address fallback) and run a three-second recognition test for each assigned command.
 - Experimental reply suggestions (Discord and Instagram, off by default): type a reply request in the composer, press Ctrl+Shift+7, then pick one of three suggested replies or let the shortcut replace the draft directly; press again on an unchanged direct suggestion to rephrase it. Nothing is ever sent.
+- **Emoji finder (experimental, off by default):** describe a feeling, tone or reaction in the panel; the configured Provider returns up to six candidates, and a pick inserts the emoji at the caret through the verified write and one-use Undo path. Only the panel description and UI locale leave the device; the draft, selection and chat history are never read or sent.
 - Universal Mode is on by default for new profiles (existing choices are kept) and translates an eligible focused field on another website only when you explicitly invoke Translate; you can turn it off in Settings.
 - Keep control: the extension never sends a message for you, and it does not keep chat or translation history.
 
 ## Supported sites
 
-Dedicated site adapters in the current source:
+The registry below reflects the current source branch; the 0.1.0 review package includes only Discord server channels and Instagram DMs. Other surfaces are unreleased next-candidate work.
 
-| Site                                                                                                               | Scope                                                                                                                                                                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| <img src="assets/sites/discord.svg" width="24" height="24" alt="Discord logo" /> **Discord server channels**       | Dedicated adapter. Whole-draft or selected-text translation with optional experimental conversation context.                                                                                                                                           |
-| <img src="assets/sites/instagram.svg" width="24" height="24" alt="Instagram logo" /> **Instagram direct messages** | Dedicated adapter (v1). Exact `/direct/t/<numeric-id>/` thread routes only. Whole single-paragraph plain-text drafts only; optional conversation context reads only currently mounted visible message text (off by default); no selection translation. |
+| Site | Scope | Verification status |
+| --- | --- | --- |
+| <img src="assets/sites/discord.svg" width="24" height="24" alt="Discord logo" /> **Discord** | Server channels; 1:1/group DMs, threads and forum posts added in this batch. | Live-verified on server channels; other surfaces fixture E2E, live pending |
+| <img src="assets/sites/instagram.svg" width="24" height="24" alt="Instagram logo" /> **Instagram** | Direct messages; post/Reels comment boxes added in this batch. | Live-verified on DMs; comment boxes fixture E2E, live pending |
+| **Telegram** | Web A (`/a/`) and Web K (`/k/`) chats, groups, DMs, bot DMs, Saved Messages. | Fixture E2E; live pending |
+| **X** | DMs and reply boxes; the new-post composer is out of scope. | Fixture E2E; live pending |
+| **Reddit** | Comments, replies, new-post form, Reddit Chat. | Fixture E2E; live pending |
+| **TikTok** | Comments, replies, DMs, captions. | Fixture-only: no account, unverified on real pages |
+| **Facebook** | Comments, replies, Messenger DMs, composer, Story reply. | Fixture-only: no account, unverified on real pages |
+| **WhatsApp Web** | 1:1 and group chat input. | Fixture-only: no account, unverified on real pages |
+| **YouTube** | Comments, replies, live chat. | Fixture E2E; live pending |
+| **Threads** | Replies, comments, DMs where the web version exposes them. | Fixture E2E; live pending |
+
+Reddit requests its primary origin plus the approved companion `chat.reddit.com`; Facebook requests `facebook.com` plus `messenger.com`; Threads requests `threads.net` plus `threads.com`. Companion origins are granted together with the primary origin for the same site.
 
 Universal Mode is on by default for profiles with no saved settings, remains user-controllable, and handles eligible focused fields on other websites; it is draft-only and excludes sensitive fields.
 
-Discord direct messages and threads, Instagram inbox/feed/comments, and dedicated Telegram Web, Reddit, X or WhatsApp Web integrations are not included.
-
-[Sites & permissions](docs/design/INTERACTION_SPEC.md) are explicit opt-ins. Requesting access asks only for the exact site origin or Provider host involved. See [Privacy and control](docs/security/PRIVACY.md) for the data boundary.
+[Sites & permissions](docs/design/INTERACTION_SPEC.md) are explicit opt-ins. Requesting access asks only for the exact site origin or Provider host involved. See [Privacy and control](docs/security/PRIVACY.md) for the data boundary. Live evidence, when collected, uses synthetic drafts and sends no message, comment, post or chat.
 
 ## Privacy and control
 

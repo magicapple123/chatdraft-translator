@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Telegram Web K fixture</title>
+    <style>
+      [contenteditable] {
+        border: 1px solid #777;
+        min-height: 2em;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="search-input" role="textbox" contenteditable="true" aria-label="Search">
+      Search messages
+    </div>
+    <main>
+      <div class="messages-container">
+        <div class="message">First visible</div>
+        <div class="message">Second visible</div>
+        <div class="message">Newest visible</div>
+      </div>
+      <div class="composer-bar">
+        <div id="composer" role="textbox" contenteditable="true" aria-label="Write a message"></div>
+        <button type="button" id="send">Send</button>
+      </div>
+    </main>
+    <aside><div class="message">Outside context sentinel</div></aside>
+    <script src="./fixture.js"></script>
+  </body>
+</html>

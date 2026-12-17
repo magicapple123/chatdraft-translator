@@ -9,11 +9,7 @@ import {
 } from './emoji-finder-controller';
 import type { EmojiUndoResult } from './emoji-insertion';
 import type { InvocationField as Field } from './universal-field';
-import type {
-  TranslationPath,
-  UniversalMessage,
-  UniversalScope,
-} from './translation-wire';
+import type { TranslationPath, UniversalMessage, UniversalScope } from './translation-wire';
 
 type EmojiTicket = Extract<UniversalMessage, { kind: 'universal.emoji' }>;
 

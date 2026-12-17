@@ -203,7 +203,9 @@
   background: #ffffff;
   color: #171d28;
   box-shadow: 0 2px 8px #171d2826;
-  font: 15px/1 system-ui, sans-serif;
+  font:
+    15px/1 system-ui,
+    sans-serif;
   cursor: pointer;
 }
 .companion-button:hover {

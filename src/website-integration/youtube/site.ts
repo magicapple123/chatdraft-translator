@@ -1,7 +1,8 @@
 import type { SiteAdapter } from '../sites/contract';
+import { bindSiteDraft, bindSiteSurface } from '../reddit/composer-framework';
+import { youtubeConfig } from './config';
 
-/** Placeholder adapter: fails closed until the youtube stream implements its composer surface. */
 export const youtubeSite: SiteAdapter = {
-  surface: () => undefined,
-  draft: () => undefined,
+  surface: (document) => bindSiteSurface(document, youtubeConfig),
+  draft: (invocation) => bindSiteDraft(invocation, youtubeConfig),
 };

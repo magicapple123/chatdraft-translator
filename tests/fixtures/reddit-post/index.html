@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Reddit post comment composer fixture</title>
+    <style>
+      [contenteditable] {
+        border: 1px solid #777;
+        min-height: 2em;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <input id="search" type="search" aria-label="Search Reddit" />
+    <main>
+      <shreddit-comment-tree id="transcript">
+        <shreddit-comment><div class="comment-body">First comment</div></shreddit-comment>
+        <shreddit-comment><div class="comment-body">Exact quote</div></shreddit-comment>
+        <shreddit-comment><div class="comment-body">Newest comment</div></shreddit-comment>
+      </shreddit-comment-tree>
+      <form id="composer-form">
+        <div id="placeholder">Comment...</div>
+        <div
+          id="composer"
+          contenteditable="true"
+          role="textbox"
+          aria-multiline="true"
+          aria-label="Comment draft"
+        ></div>
+        <button type="submit">Comment</button>
+      </form>
+    </main>
+  </body>
+</html>

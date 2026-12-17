@@ -1,7 +1,8 @@
 import type { SiteAdapter } from '../sites/contract';
+import { bindTelegramDraft } from './draft';
+import { bindTelegramSurface } from './surface';
 
-/** Placeholder adapter: fails closed until the telegram stream implements its composer surface. */
 export const telegramSite: SiteAdapter = {
-  surface: () => undefined,
-  draft: () => undefined,
+  surface: (document) => bindTelegramSurface(document),
+  draft: (invocation) => bindTelegramDraft(invocation),
 };

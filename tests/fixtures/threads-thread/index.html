@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Threads reply composer fixture</title>
+    <style>
+      [contenteditable] {
+        border: 1px solid #777;
+        min-height: 2em;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <input id="search" type="search" aria-label="Search Threads" />
+    <main>
+      <section id="thread" data-testid="thread">
+        <article role="article"><div class="post-text">First post</div></article>
+        <article role="article"><div class="post-text">Quote post</div></article>
+        <article role="article"><div class="post-text">Newest post</div></article>
+      </section>
+      <form id="reply-form">
+        <div
+          id="composer"
+          contenteditable="true"
+          role="textbox"
+          aria-multiline="true"
+          aria-label="Reply"
+        ></div>
+        <button type="submit">Post reply</button>
+      </form>
+    </main>
+  </body>
+</html>

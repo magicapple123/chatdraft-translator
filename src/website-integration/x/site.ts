@@ -1,7 +1,8 @@
 import type { SiteAdapter } from '../sites/contract';
+import { bindXDraft } from './draft';
+import { bindXSurface } from './surface';
 
-/** Placeholder adapter: fails closed until the x stream implements its composer surface. */
 export const xSite: SiteAdapter = {
-  surface: () => undefined,
-  draft: () => undefined,
+  surface: (document) => bindXSurface(document),
+  draft: (invocation) => bindXDraft(invocation),
 };

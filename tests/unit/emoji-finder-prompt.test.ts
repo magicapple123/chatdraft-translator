@@ -36,7 +36,10 @@ describe('emoji finder prompt composition', () => {
       }),
     ).toThrow('REQUEST_TOO_LONG');
     expect(() =>
-      composeEmojiFinderPrompt({ description: '😀'.repeat(emojiDescriptionMaxLength), locale: 'en' }),
+      composeEmojiFinderPrompt({
+        description: '😀'.repeat(emojiDescriptionMaxLength),
+        locale: 'en',
+      }),
     ).not.toThrow();
   });
 });

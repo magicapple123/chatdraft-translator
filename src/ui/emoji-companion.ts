@@ -91,7 +91,10 @@ export function createEmojiCompanion(
         events = new AbortController();
         const options = { passive: true, signal: events.signal, capture: true };
         document.defaultView?.addEventListener('scroll', schedule, options);
-        document.defaultView?.addEventListener('resize', schedule, { passive: true, signal: events.signal });
+        document.defaultView?.addEventListener('resize', schedule, {
+          passive: true,
+          signal: events.signal,
+        });
         observer = new ResizeObserver(schedule);
         observer.observe(next);
       }

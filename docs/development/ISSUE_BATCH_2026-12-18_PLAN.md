@@ -70,3 +70,39 @@ The emoji finder content-script panel and companion button, reply/undo for
 emoji results, Discord DM and Instagram comment surfaces, the eight new site
 adapters, their E2E/live evidence, and the PRD/ADR/manifest/state sync remain
 open. The registry routes for those sites fail closed until each adapter lands.
+
+## Decision log · 2026-12-18
+
+Owner and main-coordinator decisions recorded during the batch; the 0.1.0
+package, tag, GitHub Release, Edge submission and live privacy policy remain
+frozen.
+
+1. **Approved companion host permissions.** Three companion origins are
+   owner-approved and requested together with the primary origin in one grant
+   gesture: Reddit `https://chat.reddit.com/*`, Facebook
+   `https://www.messenger.com/*`, Threads `https://www.threads.com/*`. The
+   manifest optional host pattern is unchanged; runtime requests the precise
+   per-site origins through `hostPermissionsForSite(site)`.
+2. **Adapter registry contract.** `src/website-integration/sites/contract.ts`
+   defines the shared `SiteAdapter` boundary (`surface`, `draft`, both failing
+   closed on ambiguity); `registry.ts` maps each `DedicatedSiteId` to its
+   adapter and falls back to a closed adapter. Per-site directories hold only
+   site-specific discovery, binding and context differences; shared task,
+   protocol, panel, cancellation, Undo and permission code stay in the
+   runtime. New adapters fail closed until they land. See ADR-013.
+3. **Emoji finder protocol and parser hardening.** Protocol v4 admits
+   `find-emoji` with an empty draft and omitted context. The Provider request
+   carries only the panel description and UI locale; the draft, selection,
+   history and page content are never sent. The parser accepts plain JSON or a
+   single JSON code fence, caps the response at 16 KiB, requires exactly one
+   emoji cluster per candidate (VS16, ZWJ, skin-tone and flag sequences
+   allowed; text, punctuation, whitespace, HTML/URLs and multi-emoji items
+   rejected), drops duplicates, and bounds/strips the label as text-only.
+   Zero legal candidates is an empty result; malformed output is a sanitized
+   failure. Description, candidates and pending state stay volatile. See
+   ADR-014.
+4. **Docs-sync facts.** PRD addendum 2026-12-18 records FR-022…FR-031;
+   ADR-013 and ADR-014 are accepted. The eight new adapters, their fixture/E2E
+   and live acceptance, and the scenario-manifest requirement mapping remain
+   open; WhatsApp Web, TikTok and Facebook are fixture-only until accounts
+   exist.

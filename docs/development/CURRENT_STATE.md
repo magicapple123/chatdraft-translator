@@ -524,3 +524,16 @@ Owner-requested experimental feature (FR-021) on `feature/cloud-acceptance-agent
 | Live evidence | Rebuilt `.output/edge-mv3` reloaded in installed Microsoft Edge 159.0.4402.55 with signed-in Discord and Instagram and the saved DeepSeek `deepseek-flash` Provider. Live checks covered zh-CN/en-US Options states and persistence, Discord candidate pick/replace/Undo (`Ctrl+Shift+7`/`Ctrl+Shift+8`), Discord direct replace and rephrase, Instagram DM candidate pick/replace/Undo, context-off and reply-off gate hints, and restoration of all original settings with empty composers and unchanged message counts. Evidence is untracked in `.workbuddy/handoff/evidence/reply-suggestions/` with `NOTES.md` and `ACCEPTANCE.md`; request-body assertions and failure/race gates remain fixture E2E. |
 | Limits | Live evidence is one Discord server channel and one Instagram 1:1 thread with synthetic request drafts (no message content recorded in tracked docs). Universal Mode, ordinary pages and other dedicated sites are not eligible; reply suggestions use the entire focused composer text and ignore any active text selection or selection-translation setting. Chrome live, IME, zoom, screen-reader and release-artifact packaging were not repeated. The live privacy policy and store listing must be refreshed before any future submission that includes this feature. |
 | Files | Plan and verification log: [REPLY_SUGGESTIONS_PLAN.md](REPLY_SUGGESTIONS_PLAN.md). Final report: `.workbuddy/handoff/REPLY_SUGGESTIONS_FINAL_REPORT.md` (untracked). |
+
+## Docs-sync checkpoint · 2026-12-18
+
+Branch `feature/cloud-acceptance-agent-audit`, HEAD `ccdd1ee`. This checkpoint records the documentation sync for the owner-approved 2026-12-18 issue batch (Q-01 through Q-09); the 0.1.0 package, tag, GitHub Release, Edge submission and live privacy policy remain frozen.
+
+| Area | Current state |
+| --- | --- |
+| Emoji finder | Experimental, default off. `find-emoji` command (default `Ctrl+Shift+6`), companion 😊 button, description-only Provider request, strict parser, up to six candidates, caret insertion through verified write and one-use Undo. Unit `emoji-finder-*`; E2E `emoji-finder.spec.ts`; scenario `emoji-finder` registered. |
+| Ten-site registry | Dedicated routes Discord, Instagram, Telegram, X, Reddit, TikTok, Facebook, WhatsApp Web, YouTube, Threads. Settings rows, site marks and context supported-sites icon row landed; eight new adapters are in progress and fail closed until each adapter and its fixtures land. |
+| Approved companion origins | Reddit `chat.reddit.com`, Facebook `messenger.com`, Threads `threads.com`, granted together with the primary origin per site in one gesture. Manifest optional host pattern unchanged. |
+| Contracts and ADRs | Protocol v4 admits `find-emoji`. New ADR-013 (adapter registry), ADR-014 (emoji finder protocol/data boundary). PRD adds FR-022 through FR-031. |
+| Verification boundary | New-site real-site live verification pending. WhatsApp Web, TikTok and Facebook are fixture-only until accounts exist; fixture evidence must not be cited as live verification. |
+| Open work | Per-site adapters, their fixture/E2E and live acceptance, scenario-manifest requirement mapping for FR-022…FR-031, and the next-version privacy/listing refresh. |

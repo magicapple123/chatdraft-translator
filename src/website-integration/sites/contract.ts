@@ -3,9 +3,17 @@ import type { EditorTaskBinding } from '../editor/editor-task';
 import type { HostEditLeases } from '../editor/host-edit';
 import type { TextSelection } from '../editor/text-selection';
 
+/** Capabilities a dedicated composer surface declares to the trusted runtime. */
+export interface SiteFeatures {
+  readonly supportsSelection: boolean;
+  readonly supportsContext: boolean;
+  readonly supportsReplySuggestion: boolean;
+}
+
 /** A discovered, still-current dedicated composer surface (editor plus its page anchor). */
 export interface SiteSurface {
   readonly editor: HTMLElement;
+  readonly features?: SiteFeatures | undefined;
   isCurrent(): boolean;
   dispose(): void;
 }
@@ -29,4 +37,6 @@ export interface SiteDraftInvocation {
 export interface SiteAdapter {
   surface(document: Document): SiteSurface | undefined;
   draft(invocation: SiteDraftInvocation): EditorTaskBinding | undefined;
+  /** Optional site-specific DOM selection reader; undefined means unmappable. */
+  selection?(editor: HTMLElement): TextSelection | undefined;
 }

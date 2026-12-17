@@ -1,7 +1,8 @@
 import type { SiteAdapter } from '../sites/contract';
+import { bindSiteDraft, bindSiteSurface } from './composer-framework';
+import { redditConfig } from './config';
 
-/** Placeholder adapter: fails closed until the reddit stream implements its composer surface. */
 export const redditSite: SiteAdapter = {
-  surface: () => undefined,
-  draft: () => undefined,
+  surface: (document) => bindSiteSurface(document, redditConfig),
+  draft: (invocation) => bindSiteDraft(invocation, redditConfig),
 };

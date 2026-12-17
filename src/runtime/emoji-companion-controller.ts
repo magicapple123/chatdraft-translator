@@ -4,10 +4,7 @@ import { renderMessage } from '../i18n/messages';
 import type { UiLocale } from '../settings/preferences';
 import { createEmojiCompanion } from '../ui/emoji-companion';
 import { focusedInvocationEditor } from './universal-action';
-import {
-  universalCompanionReplySchema,
-  type UniversalScope,
-} from './translation-wire';
+import { universalCompanionReplySchema, type UniversalScope } from './translation-wire';
 
 export interface EmojiCompanionController {
   /** Hide while another panel owns the page chrome. */

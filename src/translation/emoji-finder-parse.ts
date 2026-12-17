@@ -7,9 +7,11 @@ const maxEmojiCodePoints = 16;
 
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 const utf8 = new TextEncoder();
-const allowedEmojiSequence = /\p{Extended_Pictographic}|\p{Emoji_Presentation}|\p{Regional_Indicator}/u;
+const allowedEmojiSequence =
+  /\p{Extended_Pictographic}|\p{Emoji_Presentation}|\p{Regional_Indicator}/u;
 const emojiDecoration = /(?:\uFE0E|\uFE0F|\u200D|\u20E3|[\u{E0020}-\u{E007F}])/gu;
-const emojiRemainder = /^(?:\p{Extended_Pictographic}|\p{Emoji_Presentation}|\p{Regional_Indicator}|[\u200D])+$/u;
+const emojiRemainder =
+  /^(?:\p{Extended_Pictographic}|\p{Emoji_Presentation}|\p{Regional_Indicator}|[\u200D])+$/u;
 const controlCharacters = /[\p{Cc}\p{Cf}]+/gu;
 
 /**

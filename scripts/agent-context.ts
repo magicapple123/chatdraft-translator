@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { dedicatedSiteIds, hostPermissionForSite } from '../src/dedicated-sites.ts';
+import { dedicatedSiteIds, hostPermissionsForSite } from '../src/dedicated-sites.ts';
 import { agentGates } from './agent-gates.ts';
 import { readContextMap, readReleaseStatus } from './agent-context-model.ts';
 
@@ -44,7 +44,7 @@ export async function buildAgentContext(root = process.cwd()): Promise<string> {
     Promise.resolve(readGitFacts(root)),
   ]);
   const siteLine = dedicatedSiteIds
-    .map((site) => `${site} → ${hostPermissionForSite(site)}`)
+    .map((site) => `${site} → ${hostPermissionsForSite(site).join(' + ')}`)
     .join('; ');
   const lines = [
     '# ChatDraft Translator agent context',

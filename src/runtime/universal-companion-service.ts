@@ -29,7 +29,9 @@ export function createCompanionService(deps: CompanionServiceDeps) {
       store.read(),
     ]);
     if (!tab || !isInvocableTab(tab, url) || result.state !== 'ready') return undefined;
-    const { signature, preferences, provider, endpoint } = readUniversalConfiguration(result.record);
+    const { signature, preferences, provider, endpoint } = readUniversalConfiguration(
+      result.record,
+    );
     if (!provider || !endpoint || preferences.targetLanguage === null) return undefined;
     const paths = await allowedTranslationPaths(preferences, url);
     if (paths.length === 0) return undefined;
@@ -64,11 +66,7 @@ export function createCompanionService(deps: CompanionServiceDeps) {
     return { scope: lease.scope, paths, locale: preferences.uiLocale };
   }
 
-  function issueEmojiTicket(
-    scope: Lease['scope'],
-    composerId: string,
-    path: TranslationPath,
-  ) {
+  function issueEmojiTicket(scope: Lease['scope'], composerId: string, path: TranslationPath) {
     const lease = leases.get(scope.tabId);
     if (
       !lease ||
@@ -82,7 +80,12 @@ export function createCompanionService(deps: CompanionServiceDeps) {
     }
     lease.expiresAt = Date.now() + preparationLifetimeMs;
     return deps.invite({
-      scope: { tabId: lease.scope.tabId, documentId: lease.scope.documentId, frameId: 0, composerId },
+      scope: {
+        tabId: lease.scope.tabId,
+        documentId: lease.scope.documentId,
+        frameId: 0,
+        composerId,
+      },
       url: lease.scope.url,
       path,
       operation: 'find-emoji',

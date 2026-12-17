@@ -122,3 +122,36 @@ When a verified replacement succeeds (Instant Replace or Preview Confirm), the a
 - **Entry and eligibility:** only the explicit Suggest a reply command acts, and only on an enabled, authorized Discord or Instagram dedicated composer while conversation context is enabled with non-zero limits and the focused field is eligible. Universal Mode and other websites never trigger it. Reply suggestions always use the entire focused composer text as the request; an active text selection or the selection-translation setting is ignored and never narrows the request. When reply suggestions are off or conversation context is off, the overlay shows the matching localized status and sends no Provider request; the draft is untouched.
 - **Request and result:** the composer text is the reply request. Choosing the shortcut starts one task; the working panel shows a progress label and Cancel. In `choose-candidates` mode a successful result replaces the working panel with three real suggestion buttons plus Cancel; the draft stays unchanged until the user clicks a suggestion or presses Escape/Cancel, which closes the panel and keeps the request. In `direct-replace` mode the completed suggestion replaces the draft immediately and shows the inserted notice with Undo and Close; pressing the shortcut again on the unchanged suggestion rephrases it using the previous suggestion, while any trusted edit, conversation change or undo makes the old rephrase state stale and the next press treats the current text as a new request.
 - **Failure and safety:** empty context (`NO_CONTEXT`), invalid provider output, timeout, cancel, stale task and provider failures all show localized status, keep the draft intact and allow a deliberate retry; cancellation aborts the network request. Every path avoids sending, submitting or dispatching Enter, and verified replacement keeps the existing single-use Undo rule.
+
+## Emoji finder, expanded site surface and selection exceptions · 2026-12-18
+
+### Emoji finder companion button and panel
+
+The Emoji finder is an experimental, default-off feature. On an enabled and authorized dedicated composer, or an eligible Universal Mode field, the companion row shows a 😊 button alongside the existing translation companion button. The button does not steal focus, never covers the host Send control, and disables or hides when translation readiness fails (missing target language, no default Provider, feature off, or an unauthorized surface).
+
+Clicking the button (or the `find-emoji` shortcut, default `Ctrl+Shift+6`) opens the extension-owned panel. The panel contains:
+
+- A description input asking for the feeling, tone or reaction, plus short example chips.
+- A Match button and a Cancel button; the panel can be closed by Escape.
+- A pending state while the request is in flight, an empty-result state when the Provider returns no legal candidate, and a sanitized failure state on invalid configuration, timeout, Provider or transport error. No raw model text, request details or credentials are shown.
+- Up to six candidate rows, each with the emoji and a short localized label; labels are rendered as text only.
+
+Only the description typed in the panel and the UI locale leave the device; the draft, selection, chat history and page content are never read or sent. The description, candidates and pending state are not persisted. Clicking a candidate inserts the emoji at the bound caret (adding one leading space when needed) and the shared applied-notice and one-use Undo flow follows. If the target composer has switched, the editor is lost or the eligibility changed while the panel is open, the panel reports the rejected action without touching the draft. The query aborts when the panel closes, the document unloads, or the user cancels.
+
+Nothing is recommended while typing; the first request follows an explicit panel action. Enter inside an active IME composition is not treated as a submission.
+
+### Expanded dedicated-site settings and supported-sites icon row
+
+The Site access settings list the ten registered dedicated sites in order: Discord, Instagram, Telegram, X, Reddit, TikTok, Facebook, WhatsApp Web, YouTube, Threads. Each row keeps the existing off-by-default toggle and the Grant access / Revoke control. The three companion origins (`chat.reddit.com`, `messenger.com`, `threads.com`) are requested together with the site's primary origin in the same gesture; the user-facing row does not expose separate companion toggles.
+
+The conversation-context settings card shows a supported-sites icon row for the sites where context is eligible, and a short note clarifying that Instagram comment boxes never read comments as context. The context toggle remains experimental and off by default.
+
+### Selection translation per-site exceptions
+
+- Instagram direct messages keep the existing refusal: a non-collapsed selection is rejected and the user is asked to position the caret.
+- Instagram post/Reels comment boxes, and the other dedicated sites, support selection translation only when the range maps reliably; otherwise the action fails closed and the caret fallback is used.
+- The expanded Discord surface (1:1 and group DMs, threads, forum posts) and the new sites follow the same shared selection and context rules; no adapter expands the selection or invents a range.
+
+### Verification status in the UI
+
+User-visible copy must not claim live verification for surfaces that have only fixture or packaged-browser coverage. Per-site live Edge and real-Provider acceptance is recorded in the testing evidence; the WhatsApp Web, TikTok and Facebook entries are fixture-only until the owner has accounts and the real pages are checked. The composer stays silent about this status; the Settings and documentation records carry the boundary.

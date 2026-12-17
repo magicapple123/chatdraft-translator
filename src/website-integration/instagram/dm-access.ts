@@ -45,7 +45,7 @@ function plainParagraph(paragraph: Element): string | undefined {
   return text;
 }
 
-/** Read only the single plain Lexical paragraph the DM composer currently renders. */
+/** Read only the single plain Lexical paragraph the composer currently renders. */
 export function readInstagramDraft(editor: HTMLElement): string | undefined {
   if (editor.getRootNode() !== editor.ownerDocument || editor.children.length !== 1)
     return undefined;

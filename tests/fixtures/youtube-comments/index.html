@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>YouTube comment composer fixture</title>
+    <style>
+      [contenteditable] {
+        border: 1px solid #777;
+        min-height: 2em;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <input id="search" type="search" aria-label="Search YouTube" />
+    <main>
+      <div id="comments-entries">
+        <ytd-comment-thread-renderer
+          ><ytd-comment-renderer
+            ><div class="comment-text">First comment</div></ytd-comment-renderer
+          ></ytd-comment-thread-renderer
+        >
+        <ytd-comment-thread-renderer
+          ><ytd-comment-renderer
+            ><div class="comment-text">Exact quote</div></ytd-comment-renderer
+          ></ytd-comment-thread-renderer
+        >
+        <ytd-comment-thread-renderer
+          ><ytd-comment-renderer
+            ><div class="comment-text">Newest comment</div></ytd-comment-renderer
+          ></ytd-comment-thread-renderer
+        >
+      </div>
+      <ytd-commentbox id="commentbox">
+        <div
+          id="contenteditable-root"
+          contenteditable="true"
+          role="textbox"
+          aria-label="Add a comment..."
+        ></div>
+        <button type="submit">Comment</button>
+      </ytd-commentbox>
+    </main>
+  </body>
+</html>

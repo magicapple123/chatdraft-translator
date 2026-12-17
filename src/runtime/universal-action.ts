@@ -16,6 +16,7 @@ import {
   type TextSelection,
 } from '../website-integration/editor/text-selection';
 import { readSlateSelection } from '../website-integration/discord/slate-selection';
+import type { SiteFeatures } from '../website-integration/sites/contract';
 import { siteAdapterFor } from '../website-integration/sites/registry';
 import { eligibleFocusedEditor } from '../website-integration/universal/eligibility';
 import { bindFocusedDraft } from '../website-integration/universal/focused-draft';
@@ -56,9 +57,26 @@ export function focusedFieldSelection(
   element: HTMLElement,
 ): InvocationSelection {
   if (path === 'dedicated') {
-    if (matchDedicatedSiteUrl(document.URL) === 'discord') {
+    const site = matchDedicatedSiteUrl(document.URL);
+    if (site === 'discord') {
       const selection = readSlateSelection(element);
       if (selection) return { kind: 'range', range: selection };
+    } else {
+      const selection = site ? siteAdapterFor(site).selection?.(element) : undefined;
+      if (selection) return { kind: 'range', range: selection };
+      if (element instanceof HTMLInputElement) {
+        if (!textInputSupportsSelection(element)) return { kind: 'none' };
+        const range = textControlSelection(element);
+        if (range) return { kind: 'range', range };
+        return textControlHasSelection(element) ? { kind: 'unavailable' } : { kind: 'none' };
+      }
+      if (element instanceof HTMLTextAreaElement) {
+        const range = textControlSelection(element);
+        if (range) return { kind: 'range', range };
+        return textControlHasSelection(element) ? { kind: 'unavailable' } : { kind: 'none' };
+      }
+      const range = plaintextSelection(element);
+      if (range) return { kind: 'range', range };
     }
     return hasDomSelection(document, element) ? { kind: 'unavailable' } : { kind: 'none' };
   }
@@ -83,13 +101,18 @@ export function focusedFieldSelection(
 export function focusedInvocationEditor(
   document: Document,
   paths: readonly TranslationPath[],
-): { element: HTMLElement; path: TranslationPath } | undefined {
+):
+  { element: HTMLElement; path: TranslationPath; features?: SiteFeatures | undefined } | undefined {
   if (paths.includes('dedicated')) {
     const site = matchDedicatedSiteUrl(document.URL);
     const surface = site ? siteAdapterFor(site).surface(document) : undefined;
     if (surface) {
       surface.dispose();
-      return { element: surface.editor, path: 'dedicated' };
+      return {
+        element: surface.editor,
+        path: 'dedicated',
+        ...(surface.features && { features: surface.features }),
+      };
     }
   }
   const active = document.activeElement;

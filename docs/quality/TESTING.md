@@ -458,3 +458,27 @@ New coverage:
 - Supported-sites icon row follow-up (2026-12-17 evening): the Reply suggestions description uses generic copy without site names and shows the shared `Supported sites` row with Discord/Instagram `SiteMark` icons; `reply-suggestion-settings.spec.ts` asserts the accessible row, icon titles and absence of site names in the description in en-US and zh-CN. Verified with format, lint, typecheck, sizes, imports, docs, agent contract, 334 unit, 88 integration, both builds, full packaged E2E `346 passed` at `--workers=2` and `verify:scenarios` `PASS (346/346 executions)`.
 
 Live evidence (installed Microsoft Edge 159.0.4402.55 with the rebuilt unpacked `.output/edge-mv3`, signed-in Discord server channel and Instagram 1:1 DM, real DeepSeek `deepseek-flash` provider) is kept untracked under `.workbuddy/handoff/evidence/reply-suggestions/` with `NOTES.md` and `ACCEPTANCE.md`. It covers Options zh-CN/en-US dependency guidance, enabling/switching/persistence, Discord candidate pick/replace/Undo, Discord direct replacement and rephrase, Instagram DM candidates/replace/Undo, gate hints with context or reply suggestions off, and full settings restoration with empty composers and no messages sent. Request-body-level assertions and all failure/race/Universal Mode boundaries remain fixture E2E evidence; the live run covers one Discord channel and one Instagram thread with synthetic request drafts only. Chrome live, IME, screen-reader and release-artifact checks were not repeated for this experimental feature.
+
+## Batch 2026-12-18: Emoji finder, registry and settings expansion
+
+### Automation recorded in this batch
+
+The batch handoff records the following suite results; the docs-sync pass did not re-execute the suites (no build, Playwright or unit/integration rerun was run here).
+
+| Layer | Command | Recorded result |
+| --- | --- | --- |
+| Unit | `pnpm test` | 36 files, 359 unit cases passed |
+| Integration | `pnpm test:integration` | 14 files, 88 integration cases passed |
+| Chrome fixture E2E | `pnpm test:e2e` | 175 cases passed on the Chrome project |
+
+### Emoji finder coverage
+
+- **Unit:** `tests/unit/emoji-finder-parse.test.ts` (strict parser: one emoji cluster per candidate, text-only bounded label, duplicates dropped, empty-result versus malformed failure), `tests/unit/emoji-finder-prompt.test.ts` (description-only prompt; no draft or context in the Provider message; empty and too-long description rejected), `tests/unit/emoji-finder-task.test.ts` (admission gating, candidate selection, caret insertion and one-use Undo).
+- **E2E:** `tests/e2e/emoji-finder.spec.ts` on packaged fixtures: (1) finds an emoji from the description only, inserts at the caret and undoes once; (2) the companion button opens the panel and Escape returns focus without changing the draft. Scenario `emoji-finder` is registered in `tests/scenario-manifest.json` with its two E2E cases.
+- **Registry and settings:** unit and integration suites cover the ten-site registry, exact-origin route predicates, per-site primary plus companion origins, schema v12 site preferences, settings rows, site marks, the context supported-sites icon row and the Emoji finder experiment settings group.
+
+### Verification boundary (2026-12-18)
+
+- The eight new dedicated adapters are in progress. Real Edge and real-Provider live acceptance for Telegram, X, Reddit, YouTube, Threads, and the expanded Discord DM/thread and Instagram comment surfaces has not been completed; fixture pages and the loopback Provider are the current evidence and must not be cited as live verification.
+- **Fixture-only:** WhatsApp Web, TikTok and Facebook have no owner account in this batch; their adapters are covered by self-built fixture DOM only, with no real-page or account evidence. They are re-verified after the owner has accounts.
+- Live evidence, when collected, uses synthetic descriptions and drafts and sends no message, comment, post or chat. New site adapters and their E2E fixtures must be registered in the scenario ledger before the corresponding requirement is marked covered.

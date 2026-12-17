@@ -249,7 +249,7 @@ export const en = {
   customStyleDeleteConfirmSelected:
     'Delete this custom style? It is selected, so your style will switch back to Natural.',
   customStyleUntitled: 'Custom style',
-  serverChannelsOnly: 'Server channels only.',
+  serverChannelsOnly: 'Server channels, DMs and threads.',
   siteNoteUniversal: 'Universal Mode excludes context and sensitive fields.',
   siteNoteDiscord: 'Available only in Discord server channels.',
   siteNoteInstagram: 'Available only in Instagram direct messages.',

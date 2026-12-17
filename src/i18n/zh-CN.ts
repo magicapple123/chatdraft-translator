@@ -256,7 +256,7 @@ export const zhCN = {
   customStyleDeleteConfirm: '删除此自定义风格？',
   customStyleDeleteConfirmSelected: '删除此自定义风格？它是当前选中的风格，删除后将切回自然风格。',
   customStyleUntitled: '自定义风格',
-  serverChannelsOnly: '仅限服务器频道。',
+  serverChannelsOnly: '服务器频道、私信与线程。',
   siteNoteUniversal: '通用模式不读取上下文，敏感输入框始终禁用。',
   siteNoteDiscord: '仅在 Discord 服务器频道可用。',
   siteNoteInstagram: '仅在 Instagram 私信中可用。',

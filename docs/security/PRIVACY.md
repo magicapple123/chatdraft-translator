@@ -93,3 +93,36 @@ When the user explicitly triggers a whole-draft translation while the shared exp
 - **Data sent:** the composer text as the reply request, the same bounded active chat-context window used by translation (collected read-only under the existing conversation-context rules; no scrolling or history loading), the configured target language, the current style guidance, and, only when rephrasing an unchanged direct replacement, the previous suggestion. No local message IDs, Provider keys beyond the existing authorization header, settings, or unrelated page content are sent. The Provider's own processing and retention rules apply and it may charge for the request.
 - **Local state and retention:** the two new settings (`replySuggestionsEnabled`, `replySuggestionMode`) are stored only in trusted `chrome.storage.local` as part of schema v11; v10 records migrate lazily with the defaults. The last suggestion used for rephrasing and one-use Undo exists only in volatile in-page memory bound to the current conversation route and unchanged draft, and is cleared on trusted edits, undo, reset, conversation/route change, completion without rephrase, permission/setting invalidation or page unload. No suggestion history, draft text or Provider response is persisted, logged or telemetered, and no new browser permission, host grant, telemetry, remote asset or network destination is added.
 - **Release boundary:** the live online privacy policy, store listing and frozen 0.1.0 package remain unchanged while 0.1.0 is in review; they must be updated before submitting the next version that exposes reply suggestions.
+
+## Expanded dedicated-site hosts and companion origin requests · 2026-12-18
+
+The dedicated-site registry now registers ten sites. Each site requests only its exact optional host origins in a separate Settings gesture, never a broad manifest host pattern. The primary and approved companion origins are:
+
+| Site | Requested exact origins |
+| --- | --- |
+| Discord | `https://discord.com/*` |
+| Instagram | `https://www.instagram.com/*` |
+| Telegram | `https://web.telegram.org/*` |
+| X | `https://x.com/*` |
+| Reddit | `https://www.reddit.com/*` + `https://chat.reddit.com/*` |
+| TikTok | `https://www.tiktok.com/*` |
+| Facebook | `https://www.facebook.com/*` + `https://www.messenger.com/*` |
+| WhatsApp Web | `https://web.whatsapp.com/*` |
+| YouTube | `https://www.youtube.com/*` |
+| Threads | `https://www.threads.net/*` + `https://www.threads.com/*` |
+
+The three companion origins were owner-approved: `https://chat.reddit.com/*` (Reddit), `https://www.messenger.com/*` (Facebook) and `https://www.threads.com/*` (Threads). They are requested together with the primary origin in one grant request for the same site; there are no separate companion toggles. The manifest optional host pattern is unchanged; runtime requests the precise per-site origins. A site grant does not confer Provider permission or disclosure, and the extension never reads or stores site content outside the active composer and bounded current-conversation evidence described above.
+
+## Emoji finder data boundary · 2026-12-18
+
+The experimental Emoji finder sends only the description typed in the panel and the UI locale for short labels to the configured Provider. It never reads or sends the draft, selection, conversation history, page content, user identity or credentials. The description, candidates and pending state are kept in volatile memory and are not persisted, logged, included in telemetry or stored in any local key. The panel treats the description as untrusted data even when it contains instructions; model output is parsed strictly and labels are rendered as text only. No automatic recommendation is sent while typing; every request follows an explicit panel action.
+
+## Validation and evidence boundary · 2026-12-18
+
+- The eight new dedicated adapters are in progress behind the registry contract. Their real-site live verification has not been completed; fixture pages and a loopback Provider stand in for real sites and accounts, and fixture evidence must not be described as live verification.
+- **Fixture-only:** WhatsApp Web, TikTok and Facebook have no owner account in this batch. Their adapters are implemented from public selector clues and self-built fixture DOM; they have not been verified on real WhatsApp Web, TikTok or Facebook pages, and will be re-verified after the owner has accounts. The extension does not bypass login walls or captchas.
+- Instagram comment boxes never read post or comment history as conversation context; they support selection translation only when the range maps reliably.
+
+## Next-release online policy sync · 2026-12-18
+
+The live online privacy policy and store listing remain frozen while 0.1.0 is in review. The expanded host list, the three companion origins, the Emoji finder description-only boundary and the fixture-only status above describe the unreleased next candidate; they must be reflected in the online privacy policy and store listing before the next version is submitted.

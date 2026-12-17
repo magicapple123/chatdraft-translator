@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>X reply dialog fixture</title>
+    <style>
+      [contenteditable] {
+        border: 1px solid #777;
+        min-height: 2em;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div role="dialog" aria-modal="true">
+      <div role="article">Quoted original tweet</div>
+      <div
+        id="composer"
+        role="textbox"
+        contenteditable="true"
+        data-testid="tweetTextarea_0"
+        aria-label="Reply to @user"
+      ></div>
+      <button type="button" id="send">Reply</button>
+    </div>
+    <script src="./fixture.js"></script>
+  </body>
+</html>

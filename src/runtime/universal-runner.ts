@@ -119,6 +119,15 @@ export function createTaskRunner<Current extends RunnerVisit>(deps: RunnerDeps<C
     if (!claimed) return;
     const { field, claim } = claimed;
     const { element, readiness } = field;
+    // Surfaces that declare no reply-suggestion support (for example comment boxes) refuse locally.
+    if (
+      field.path === 'dedicated' &&
+      focusedInvocationEditor(deps.document, [field.path])?.features?.supportsReplySuggestion ===
+        false
+    ) {
+      deps.status(field, 'universalUnsupported');
+      return;
+    }
     const run = ++field.run;
     const owned = () => deps.live(current) && run === field.run;
     const ready = () => owned() && readiness.idle && readiness.revision === claim.revision;

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Instagram comments fixture</title>
+  </head>
+  <body>
+    <main>
+      <aside id="post-media" aria-label="Post media">A photo of the coast.</aside>
+      <section id="comment-drawer">
+        <ul role="list">
+          <li>
+            <div class="comment-author">marina</div>
+            <p>Such a nice shot.</p>
+          </li>
+          <li>
+            <div class="comment-author">kenji</div>
+            <p>Where was this taken?</p>
+          </li>
+        </ul>
+        <div id="reply-composer" hidden>
+          <div
+            id="reply-editor"
+            contenteditable="true"
+            role="textbox"
+            data-lexical-editor="true"
+            spellcheck="true"
+          ></div>
+          <button type="button" aria-label="Reply">Reply</button>
+        </div>
+        <div id="comment-composer">
+          <div
+            id="composer"
+            contenteditable="true"
+            role="textbox"
+            data-lexical-editor="true"
+            spellcheck="true"
+          ></div>
+          <button type="button" id="post" aria-label="Post">Post</button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

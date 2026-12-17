@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>WhatsApp Web composer fixture</title>
+    <style>
+      [contenteditable] {
+        border: 1px solid #777;
+        min-height: 2em;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      FIXTURE-ONLY synthetic DOM. This page is NOT the real WhatsApp Web: the
+      selectors below are unverified assumptions and must be re-checked against
+      the live site once an account is available. No account, no real-site visit.
+    -->
+    <main>
+      <div role="application" data-testid="conversation-messages" id="transcript">
+        <div data-testid="msg-container" role="row"><span>First visible message</span></div>
+        <div data-testid="msg-container" role="row"><span>Second visible message</span></div>
+        <div data-testid="msg-container" role="row"><span>Newest visible message</span></div>
+      </div>
+      <footer>
+        <div
+          id="composer"
+          data-testid="conversation-compose-box-input"
+          role="textbox"
+          aria-label="Message input"
+          contenteditable="true"
+        ></div>
+        <button type="button" aria-label="Send">Send</button>
+      </footer>
+    </main>
+    <aside><textarea id="nearby" aria-label="Unrelated draft">Nearby draft</textarea></aside>
+  </body>
+</html>

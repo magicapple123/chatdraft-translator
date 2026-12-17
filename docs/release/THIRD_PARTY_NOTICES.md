@@ -37,7 +37,22 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## Brand marks
 
-The Discord name and mark are used only to identify the supported site in Settings. Discord is a trademark of Discord Inc. The Instagram name and mark are used only to identify the supported site. Instagram is a trademark of Meta Platforms, Inc. The site marks are based on the Simple Icons Discord and Instagram glyphs; Simple Icons is published under CC0 1.0. The README uses local copies of those marks under assets/sites/.
+Site names and marks are used only to identify the dedicated integrations in Settings and the README; inclusion does not imply endorsement. Each mark is a local inline SVG glyph (see `src/ui/site-mark-paths.ts`); the glyph paths follow the Simple Icons dataset, published under CC0 1.0. The README keeps local copies of the Discord and Instagram marks under `assets/sites/`.
+
+| Site mark | Trademark owner |
+| --- | --- |
+| Discord | Discord Inc. |
+| Instagram | Meta Platforms, Inc. |
+| Telegram | Telegram FZ-LLC |
+| X | X Corp. |
+| Reddit | Reddit, Inc. |
+| TikTok | TikTok Inc. |
+| Facebook | Meta Platforms, Inc. |
+| WhatsApp | WhatsApp LLC |
+| YouTube | Google LLC |
+| Threads | Meta Platforms, Inc. |
+
+The other platform names and logos in this section are the property of their respective owners.
 
 ### Provider icons (next version)
 

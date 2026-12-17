@@ -19,6 +19,8 @@ export type DedicatedSitePreferences = Readonly<Record<DedicatedSitePreferenceKe
 
 interface DedicatedSiteDefinition {
   readonly hostPermission: string;
+  /** Owner-approved companion origins requested together with the primary host. */
+  readonly extraHostPermissions?: readonly string[];
   readonly preferenceKey: DedicatedSitePreferenceKey;
   readonly matches: (url: URL) => boolean;
 }
@@ -97,8 +99,11 @@ export const dedicatedSiteDefinitions: Record<DedicatedSiteId, DedicatedSiteDefi
   },
   reddit: {
     hostPermission: 'https://www.reddit.com/*',
+    extraHostPermissions: ['https://chat.reddit.com/*'],
     preferenceKey: 'redditEnabled',
-    matches: originMatcher('https://www.reddit.com'),
+    matches: (url) =>
+      hasExactOrigin(url, 'https://www.reddit.com') ||
+      hasExactOrigin(url, 'https://chat.reddit.com'),
   },
   tiktok: {
     hostPermission: 'https://www.tiktok.com/*',
@@ -107,8 +112,11 @@ export const dedicatedSiteDefinitions: Record<DedicatedSiteId, DedicatedSiteDefi
   },
   facebook: {
     hostPermission: 'https://www.facebook.com/*',
+    extraHostPermissions: ['https://www.messenger.com/*'],
     preferenceKey: 'facebookEnabled',
-    matches: originMatcher('https://www.facebook.com'),
+    matches: (url) =>
+      hasExactOrigin(url, 'https://www.facebook.com') ||
+      hasExactOrigin(url, 'https://www.messenger.com'),
   },
   whatsapp: {
     hostPermission: 'https://web.whatsapp.com/*',
@@ -122,8 +130,11 @@ export const dedicatedSiteDefinitions: Record<DedicatedSiteId, DedicatedSiteDefi
   },
   threads: {
     hostPermission: 'https://www.threads.net/*',
+    extraHostPermissions: ['https://www.threads.com/*'],
     preferenceKey: 'threadsEnabled',
-    matches: originMatcher('https://www.threads.net'),
+    matches: (url) =>
+      hasExactOrigin(url, 'https://www.threads.net') ||
+      hasExactOrigin(url, 'https://www.threads.com'),
   },
 };
 
@@ -150,4 +161,10 @@ export function enabledDedicatedSite(
 
 export function hostPermissionForSite(site: DedicatedSiteId): string {
   return dedicatedSiteDefinitions[site].hostPermission;
+}
+
+/** Every exact origin requested for a site: the primary host plus owner-approved companions. */
+export function hostPermissionsForSite(site: DedicatedSiteId): readonly string[] {
+  const { hostPermission, extraHostPermissions } = dedicatedSiteDefinitions[site];
+  return extraHostPermissions ? [hostPermission, ...extraHostPermissions] : [hostPermission];
 }
