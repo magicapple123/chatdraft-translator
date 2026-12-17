@@ -1,10 +1,15 @@
 /* Popup quick settings and named custom styles. */
 html:has(body.popup-page) {
   scrollbar-gutter: auto;
+  min-height: 0;
 }
 body.popup-page {
   inline-size: 360px;
   width: 360px;
+  min-height: 0;
+}
+html:has(body.popup-page) #root {
+  min-height: 0;
 }
 main.popup-panel {
   padding: 10px 14px;

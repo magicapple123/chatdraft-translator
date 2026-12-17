@@ -8,14 +8,24 @@ import { addProvider, selectDisplayLanguage } from './settings-helpers';
 declare const chrome: Pick<typeof browser, 'storage'>;
 
 async function expectPopupFits(page: Page): Promise<void> {
-  const viewport = await page.evaluate(() => ({
-    scrollHeight: document.documentElement.scrollHeight,
-    clientHeight: document.documentElement.clientHeight,
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-  expect(viewport.scrollHeight).toBeLessThanOrEqual(viewport.clientHeight);
-  expect(viewport.scrollWidth).toBeLessThanOrEqual(viewport.clientWidth);
+  const layout = await page.evaluate(() => {
+    const root = document.getElementById('root');
+    const panel = document.querySelector('.popup-panel');
+    if (!root || !panel) throw new Error('Expected the popup root and panel.');
+    return {
+      scrollHeight: document.documentElement.scrollHeight,
+      clientHeight: document.documentElement.clientHeight,
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+      rootHeight: root.getBoundingClientRect().height,
+      bodyHeight: document.body.getBoundingClientRect().height,
+      panelHeight: panel.getBoundingClientRect().height,
+    };
+  });
+  expect(layout.scrollHeight).toBeLessThanOrEqual(layout.clientHeight);
+  expect(layout.scrollWidth).toBeLessThanOrEqual(layout.clientWidth);
+  expect(layout.rootHeight).toBeLessThanOrEqual(layout.panelHeight);
+  expect(layout.bodyHeight).toBeLessThanOrEqual(layout.panelHeight);
 }
 
 test('keeps the toolbar popup readable when its initial viewport is narrow', async ({
