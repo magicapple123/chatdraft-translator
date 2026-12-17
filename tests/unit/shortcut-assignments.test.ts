@@ -8,6 +8,7 @@ describe('browser shortcut assignments', () => {
       { name: '_execute_action', shortcut: 'Alt+8' },
       { name: 'undo-translation', shortcut: 'Ctrl+Shift+8' },
       { name: 'suggest-reply', shortcut: 'Ctrl+Shift+7' },
+      { name: 'find-emoji', shortcut: 'Ctrl+Shift+6' },
       { name: 'translate-draft', shortcut: 'Ctrl+Shift+9' },
     ]);
 
@@ -15,6 +16,7 @@ describe('browser shortcut assignments', () => {
       state: 'ready',
       translate: 'Ctrl+Shift+9',
       replySuggestion: 'Ctrl+Shift+7',
+      emoji: 'Ctrl+Shift+6',
       undo: 'Ctrl+Shift+8',
     });
   });
@@ -23,6 +25,7 @@ describe('browser shortcut assignments', () => {
     const result = await readShortcutAssignments(async () => [
       { name: 'translate-draft', shortcut: ' ' },
       { name: 'suggest-reply', shortcut: '' },
+      { name: 'find-emoji', shortcut: '' },
       { shortcut: 'Ctrl+Alt+1' },
       { name: 'different-command', shortcut: 'Ctrl+Alt+2' },
     ]);
@@ -31,6 +34,7 @@ describe('browser shortcut assignments', () => {
       state: 'ready',
       translate: undefined,
       replySuggestion: undefined,
+      emoji: undefined,
       undo: undefined,
     });
   });
@@ -45,6 +49,7 @@ describe('browser shortcut assignments', () => {
       state: 'ready',
       translate: 'Ctrl+Shift+9',
       replySuggestion: undefined,
+      emoji: undefined,
       undo: 'Ctrl+Shift+8',
     });
   });

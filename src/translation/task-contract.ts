@@ -5,6 +5,7 @@ import type { TranslationRequest } from './provider';
 import type { ProviderErrorCode } from './provider-errors';
 import type { ReplySuggestionTaskMode } from './reply-suggestion-prompt';
 import type { SuggestionCandidates } from './reply-suggestion-parse';
+import type { EmojiLabelLocale } from './emoji-finder-prompt';
 import type { TranslationStyle } from './styles';
 
 /** Route and document values are established by the trusted runtime. */
@@ -22,7 +23,7 @@ export interface TranslationTaskIdentity {
 }
 
 export type TranslationMode = 'instant-replace' | 'preview-before-replace';
-export type TaskAdmissionMode = TranslationMode | ReplySuggestionTaskMode;
+export type TaskAdmissionMode = TranslationMode | ReplySuggestionTaskMode | 'emoji-candidates';
 
 export interface StartTranslationTask extends TranslationTaskIdentity, TranslationPromptInput {
   readonly mode: TranslationMode;
@@ -40,6 +41,21 @@ export interface StartReplySuggestionTask extends TranslationTaskIdentity {
   readonly context: ContextCapture;
   readonly contextLimits?: Partial<ContextLimits>;
   readonly trustedContextWindowTokens?: number;
+  readonly provider: Omit<TranslationRequest, 'messages'>;
+  readonly timeoutMs: number;
+}
+
+export interface EmojiCandidate {
+  readonly emoji: string;
+  readonly label: string;
+}
+
+export interface StartFindEmojiTask extends TranslationTaskIdentity {
+  readonly operation: 'find-emoji';
+  readonly mode: 'emoji-candidates';
+  /** User-typed description of the desired emoji. Never the draft or context. */
+  readonly request: string;
+  readonly locale: EmojiLabelLocale;
   readonly provider: Omit<TranslationRequest, 'messages'>;
   readonly timeoutMs: number;
 }
@@ -65,6 +81,11 @@ type TaskCompletion =
       readonly kind: 'complete';
       readonly mode: 'suggestion-candidates';
       readonly suggestions: SuggestionCandidates;
+    }
+  | {
+      readonly kind: 'complete';
+      readonly mode: 'emoji-candidates';
+      readonly candidates: readonly EmojiCandidate[];
     };
 
 export type TaskTerminalState =

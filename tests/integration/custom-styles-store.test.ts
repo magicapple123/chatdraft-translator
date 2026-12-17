@@ -97,6 +97,6 @@ describe('custom style persistence', () => {
     await expect(store.updateCustomStyle({ operation: 'delete', id: firstId }, 6)).resolves.toEqual(
       { state: 'error', code: 'SETTINGS_CONFLICT' },
     );
-    await expect(storage.read()).resolves.toMatchObject({ revision: 6, schemaVersion: 11 });
+    await expect(storage.read()).resolves.toMatchObject({ revision: 6, schemaVersion: 12 });
   });
 });

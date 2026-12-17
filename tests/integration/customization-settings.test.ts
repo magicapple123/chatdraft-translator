@@ -58,7 +58,7 @@ describe('revisioned translation customization', () => {
     const created = added.record.preferences.customStyles[0];
     if (!created) throw new Error('Expected a created custom style.');
     expect(added.record).toEqual({
-      schemaVersion: 11,
+      schemaVersion: 12,
       revision: 8,
       providers: [provider],
       defaultProviderId: provider.id,
@@ -70,6 +70,14 @@ describe('revisioned translation customization', () => {
         mode: 'preview-before-replace',
         discordEnabled: false,
         instagramEnabled: false,
+        telegramEnabled: false,
+        xEnabled: false,
+        redditEnabled: false,
+        tiktokEnabled: false,
+        facebookEnabled: false,
+        whatsappEnabled: false,
+        youtubeEnabled: false,
+        threadsEnabled: false,
         styleId: created.id,
         customStyles: [{ id: created.id, name: 'Short greeting', guidance }],
         contextLimits: { messageCount: 10, estimatedTokens: 2_000 },
@@ -77,6 +85,7 @@ describe('revisioned translation customization', () => {
         experimentalContextEnabled: false,
         replySuggestionsEnabled: false,
         replySuggestionMode: 'choose-candidates',
+        emojiFinderEnabled: false,
       },
     });
 

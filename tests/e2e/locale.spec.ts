@@ -121,7 +121,7 @@ test('normalizes a missing Universal Mode preference on the next verified write'
   await choice.selectOption('en');
   await expect(options.locator('#settings-toast')).toHaveText('Language saved.');
   await expect(readStorage()).resolves.toEqual({
-    schemaVersion: 11,
+    schemaVersion: 12,
     revision: 8,
     preferences: {
       uiLocale: 'en',
@@ -137,6 +137,15 @@ test('normalizes a missing Universal Mode preference on the next verified write'
       experimentalContextEnabled: false,
       replySuggestionsEnabled: false,
       replySuggestionMode: 'choose-candidates',
+      telegramEnabled: false,
+      xEnabled: false,
+      redditEnabled: false,
+      tiktokEnabled: false,
+      facebookEnabled: false,
+      whatsappEnabled: false,
+      youtubeEnabled: false,
+      threadsEnabled: false,
+      emojiFinderEnabled: false,
     },
     providers: [],
     defaultProviderId: null,

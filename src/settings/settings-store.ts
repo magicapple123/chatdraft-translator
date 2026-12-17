@@ -48,55 +48,41 @@ export class SettingsStore {
     return this.updatePreferences({ uiLocale }, expectedRevision);
   }
 
-  updatePreferences(patch: PreferencesPatch, expectedRevision: number): Promise<SettingsMutation> {
+  updatePreferences(input: PreferencesPatch, expectedRevision: number): Promise<SettingsMutation> {
     return this.change(expectedRevision, (record) => {
-      const parsed = preferencesPatchSchema.safeParse(patch);
+      const parsed = preferencesPatchSchema.safeParse(input);
       if (!parsed.success) return undefined;
-      const {
-        uiLocale,
-        universalMode,
-        discordEnabled,
-        instagramEnabled,
-        targetLanguage,
-        mode,
-        styleId,
-        contextLimits,
-        selectionTranslation,
-        experimentalContextEnabled,
-        replySuggestionsEnabled,
-        replySuggestionMode,
-      } = parsed.data;
+      const patch = parsed.data;
+      const base = record.preferences;
       const preferences: SettingsRecord['preferences'] = {
-        uiLocale: uiLocale ?? record.preferences.uiLocale,
-        universalMode: universalMode ?? record.preferences.universalMode,
+        uiLocale: patch.uiLocale ?? base.uiLocale,
+        universalMode: patch.universalMode ?? base.universalMode,
         targetLanguage:
-          targetLanguage === undefined
-            ? record.preferences.targetLanguage
-            : targetLanguage === null
+          patch.targetLanguage === undefined
+            ? base.targetLanguage
+            : patch.targetLanguage === null
               ? null
-              : (canonicalTargetLanguage(targetLanguage) ?? null),
-        mode: mode ?? record.preferences.mode,
-        styleId: styleId ?? record.preferences.styleId,
-        customStyles: record.preferences.customStyles,
-        contextLimits: contextLimits ?? record.preferences.contextLimits,
-        discordEnabled: discordEnabled ?? record.preferences.discordEnabled,
-        instagramEnabled: instagramEnabled ?? record.preferences.instagramEnabled,
-        selectionTranslation:
-          selectionTranslation === undefined
-            ? record.preferences.selectionTranslation
-            : selectionTranslation,
+              : (canonicalTargetLanguage(patch.targetLanguage) ?? null),
+        mode: patch.mode ?? base.mode,
+        styleId: patch.styleId ?? base.styleId,
+        customStyles: base.customStyles,
+        contextLimits: patch.contextLimits ?? base.contextLimits,
+        discordEnabled: patch.discordEnabled ?? base.discordEnabled,
+        instagramEnabled: patch.instagramEnabled ?? base.instagramEnabled,
+        telegramEnabled: patch.telegramEnabled ?? base.telegramEnabled,
+        xEnabled: patch.xEnabled ?? base.xEnabled,
+        redditEnabled: patch.redditEnabled ?? base.redditEnabled,
+        tiktokEnabled: patch.tiktokEnabled ?? base.tiktokEnabled,
+        facebookEnabled: patch.facebookEnabled ?? base.facebookEnabled,
+        whatsappEnabled: patch.whatsappEnabled ?? base.whatsappEnabled,
+        youtubeEnabled: patch.youtubeEnabled ?? base.youtubeEnabled,
+        threadsEnabled: patch.threadsEnabled ?? base.threadsEnabled,
+        selectionTranslation: patch.selectionTranslation ?? base.selectionTranslation,
         experimentalContextEnabled:
-          experimentalContextEnabled === undefined
-            ? record.preferences.experimentalContextEnabled
-            : experimentalContextEnabled,
-        replySuggestionsEnabled:
-          replySuggestionsEnabled === undefined
-            ? record.preferences.replySuggestionsEnabled
-            : replySuggestionsEnabled,
-        replySuggestionMode:
-          replySuggestionMode === undefined
-            ? record.preferences.replySuggestionMode
-            : replySuggestionMode,
+          patch.experimentalContextEnabled ?? base.experimentalContextEnabled,
+        replySuggestionsEnabled: patch.replySuggestionsEnabled ?? base.replySuggestionsEnabled,
+        replySuggestionMode: patch.replySuggestionMode ?? base.replySuggestionMode,
+        emojiFinderEnabled: patch.emojiFinderEnabled ?? base.emojiFinderEnabled,
       };
       return hasValidStyleSelection(preferences) ? { ...record, preferences } : undefined;
     });

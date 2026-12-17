@@ -22,6 +22,10 @@ export default defineConfig({
         suggested_key: { default: 'Ctrl+Shift+7' },
         description: 'Suggest a reply',
       },
+      'find-emoji': {
+        suggested_key: { default: 'Ctrl+Shift+6' },
+        description: 'Find emoji for the draft',
+      },
       'undo-translation': {
         suggested_key: { default: 'Ctrl+Shift+8' },
         description: 'Undo draft translation',

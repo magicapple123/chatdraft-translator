@@ -125,12 +125,20 @@ export class EditorTask {
       }
       return this.handleSuggestion(active, outcome, request);
     }
+    if (outcome.mode === 'emoji-candidates') {
+      lost();
+      return { kind: 'refused' };
+    }
     if (suggestion !== undefined) {
       lost();
       return { kind: 'refused' };
     }
     if (outcome.mode === 'instant-replace') {
       return this.commit(active, outcome, 'instant', outcome.contextCount);
+    }
+    if (outcome.mode !== 'preview-before-replace') {
+      lost();
+      return { kind: 'refused' };
     }
     active.preview = outcome;
     return {

@@ -1,4 +1,6 @@
 import type { MessageKey } from './en';
+import { zhCNEmoji } from './zh-CN-emoji';
+import { zhCNSites } from './zh-CN-sites';
 export const zhCN = {
   productName: 'ChatDraft Translator',
   settingsTitle: '设置',
@@ -227,15 +229,12 @@ export const zhCN = {
   discardChanges: '撤销更改',
   contextIncludeMessages: '参考最近消息',
   contextDescription: '翻译整段草稿时，将当前对话中的最近消息一并发送给所选模型服务。',
-  contextStatusSitesOff: 'Discord 和 Instagram 访问均已关闭。上下文偏好会保留。',
+  contextStatusSitesOff: '站点访问均已关闭。上下文偏好会保留。',
   contextStatusGrantMissing: '请为已启用的站点授予浏览器访问权限，以使用对话上下文。',
   contextStatusDraftOnly: '当前仅发送草稿，不附带最近消息。',
   contextStatusActive: '整段翻译最多附带 {messages} 条消息，约 {tokens} Token。',
   contextSiteLink: '前往站点与权限',
   contextSupportedSitesLabel: '支持的站点',
-  contextSupportedSitesAria: '支持的站点：Discord 服务器频道、Instagram 私信',
-  contextSiteDiscordTitle: 'Discord · 服务器频道',
-  contextSiteInstagramTitle: 'Instagram · 私信',
   styleNoteSameLanguage: '原文与目标语言相同，这里只展示同一语言的语气改写示例，不调用模型。',
   popupProviderHeading: 'API Key 与模型服务',
   popupAddProvider: '添加新服务',
@@ -296,4 +295,6 @@ export const zhCN = {
   universalSuggestionNeedsContext:
     '回复建议需要先开启“参考当前对话上下文”，并启用、授权一个支持站点。',
   universalSuggestionStale: '输入框已变化或当前页面不可用，请重试。',
+  ...zhCNSites,
+  ...zhCNEmoji,
 } satisfies Record<MessageKey, string>;

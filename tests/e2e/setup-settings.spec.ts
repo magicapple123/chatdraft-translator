@@ -77,6 +77,7 @@ test('refreshes localized shortcut assignments when the page regains focus', asy
             return [
               { name: 'translate-draft', shortcut: 'Alt+Shift+7' },
               { name: 'suggest-reply', shortcut: 'Alt+Shift+8' },
+              { name: 'find-emoji', shortcut: 'Alt+Shift+6' },
               { name: 'undo-translation', shortcut: '' },
             ];
           case 'unavailable':

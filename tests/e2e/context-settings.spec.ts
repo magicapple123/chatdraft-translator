@@ -40,7 +40,7 @@ test('shows site access and keeps conversation context off by default', async ({
   expect(await description.textContent()).not.toContain('Discord');
   expect(await description.textContent()).not.toContain('Instagram');
   const support = context.getByRole('img', {
-    name: 'Supported sites: Discord server channels, Instagram direct messages',
+    name: 'Supported sites: Discord, Instagram, Telegram, X, Reddit, TikTok, Facebook, WhatsApp, YouTube, Threads',
   });
   await expect(support).toBeVisible();
   await expect(support.locator('.site-mark[data-site="discord"]')).toHaveAttribute(
@@ -66,7 +66,7 @@ test('shows site access and keeps conversation context off by default', async ({
   await expect(count).toBeEnabled();
   await expect(tokens).toBeEnabled();
   await expect(options.locator('#context-status')).toHaveText(
-    'Discord and Instagram access are off. Your context preferences are retained.',
+    'Site access is off. Your context preferences are retained.',
   );
   await options.locator('#context-site-link').click();
   await expect(options.getByRole('heading', { name: 'Sites & permissions' })).toBeVisible();
@@ -111,7 +111,7 @@ test('shows site access and keeps conversation context off by default', async ({
   await expect(localizedContext.locator('#context-description')).not.toContainText('Instagram');
   await expect(
     localizedContext.getByRole('img', {
-      name: '支持的站点：Discord 服务器频道、Instagram 私信',
+      name: '支持的站点：Discord、Instagram、Telegram、X、Reddit、TikTok、Facebook、WhatsApp、YouTube、Threads',
     }),
   ).toBeVisible();
   await expect(localizedContext.locator('.site-mark[data-site="discord"]')).toHaveAttribute(

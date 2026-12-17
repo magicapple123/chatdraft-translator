@@ -20,8 +20,9 @@ export const universalSetupMessageKeys = {
   permission: 'universalAllowProvider',
   'reply-off': 'universalSuggestionOff',
   'reply-context': 'universalSuggestionNeedsContext',
+  'emoji-off': 'emojiFindOff',
 } as const satisfies Record<
-  'target' | 'provider' | 'permission' | 'reply-off' | 'reply-context',
+  'target' | 'provider' | 'permission' | 'reply-off' | 'reply-context' | 'emoji-off',
   MessageKey
 >;
 

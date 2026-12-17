@@ -1,37 +1,45 @@
 import { z } from 'zod';
 
-import { uiLocaleSchema } from '../settings/translation-preferences';
+import { emojiDescriptionMaxLength } from '../translation/emoji-finder-prompt';
 import type { TaskTerminalState } from '../translation/task-contract';
+import type { UniversalScope } from './universal-wire';
+import {
+  boundedMessages,
+  contextText,
+  maxContextMessages,
+  role,
+  wireId as id,
+  wirePath as path,
+} from './wire-primitives';
+
+export {
+  universalMessageSchema,
+  universalOpenEmojiSchema,
+  universalReadySchema,
+  universalScopeSchema,
+  universalVerifySchema,
+  type UniversalMessage,
+  type UniversalScope,
+} from './universal-wire';
 
 export const translationPortName = 'chatdraft.translation';
-export const translationProtocolVersion = 3;
+export const translationProtocolVersion = 4;
 export const translationAdmissionTimeoutMs = 10_000;
 export const translateDraftCommand = 'translate-draft';
 export const suggestReplyCommand = 'suggest-reply';
+export const findEmojiCommand = 'find-emoji';
 export const undoTranslationCommand = 'undo-translation';
 export const universalScriptFile = '/universal-content.js';
 export const preparationLifetimeMs = 120_000;
 
 const version = z.literal(translationProtocolVersion);
-const id = z.uuid();
 const admissionMode = z.enum([
   'instant-replace',
   'preview-before-replace',
   'suggestion-direct',
   'suggestion-candidates',
+  'emoji-candidates',
 ]);
-const suggestionMode = z.enum(['choose-candidates', 'direct-replace']);
-const role = z.enum(['self', 'other', 'unknown']);
-const path = z.enum(['dedicated', 'universal']);
-const contextText = z.string().min(1).max(2048);
-const maxContextMessages = 50;
-
-function boundedMessages<T extends z.ZodType>(message: T) {
-  return z
-    .custom<unknown[]>((value) => Array.isArray(value) && value.length <= maxContextMessages)
-    .pipe(z.array(message))
-    .readonly();
-}
 
 const contextMessage = z
   .strictObject({
@@ -65,22 +73,37 @@ const start = z
     kind: z.literal('translation.start'),
     taskId: id,
     path,
-    draft: z.string().min(1).max(16_384),
+    draft: z.union([z.literal(''), z.string().min(1).max(16_384)]),
     context,
-    operation: z.enum(['translate', 'suggest-reply']),
+    operation: z.enum(['translate', 'suggest-reply', 'find-emoji']),
     request: z.string().min(1).max(16_384).optional(),
     previousSuggestion: z.string().min(1).max(16_384).optional(),
   })
-  .refine((message) =>
-    message.operation === 'suggest-reply'
-      ? message.request !== undefined &&
+  .refine((message) => {
+    if (message.operation === 'suggest-reply') {
+      return (
+        message.request !== undefined &&
         message.path === 'dedicated' &&
         message.context.kind === 'available' &&
         (message.previousSuggestion === undefined || message.previousSuggestion === message.draft)
-      : message.request === undefined &&
-        message.previousSuggestion === undefined &&
-        (message.path === 'dedicated' || message.context.kind === 'omitted'),
-  );
+      );
+    }
+    if (message.operation === 'find-emoji') {
+      return (
+        message.draft === '' &&
+        message.request !== undefined &&
+        [...message.request].length <= emojiDescriptionMaxLength &&
+        message.context.kind === 'omitted' &&
+        message.previousSuggestion === undefined
+      );
+    }
+    return (
+      message.draft !== '' &&
+      message.request === undefined &&
+      message.previousSuggestion === undefined &&
+      (message.path === 'dedicated' || message.context.kind === 'omitted')
+    );
+  });
 
 export const translationRequestSchema = z.union([
   z.strictObject({ version, kind: z.literal('translation.attach'), invocationId: id }),
@@ -95,6 +118,8 @@ const failureCodes = {
   INVALID_STYLE: true,
   DRAFT_TOO_LONG: true,
   NO_CONTEXT: true,
+  EMPTY_REQUEST: true,
+  REQUEST_TOO_LONG: true,
   PROVIDER_INVALID_CONFIGURATION: true,
   PROVIDER_DESTINATION_NOT_AUTHORIZED: true,
   PROVIDER_CANCELLED: true,
@@ -143,6 +168,16 @@ const terminal = z.union([
       ])
       .readonly(),
   }),
+  z.strictObject({
+    kind: z.literal('complete'),
+    mode: z.literal('emoji-candidates'),
+    candidates: z
+      .array(
+        z.strictObject({ emoji: z.string().min(1).max(64), label: z.string().min(1).max(128) }),
+      )
+      .max(6)
+      .readonly(),
+  }),
   z.strictObject({ kind: z.literal('failed'), code: taskFailureCode }),
   z.strictObject({
     kind: z.literal('cancelled'),
@@ -177,60 +212,6 @@ export type TranslationPath = z.infer<typeof path>;
 export type TranslationRequestMessage = z.infer<typeof translationRequestSchema>;
 export type TranslationReply = z.infer<typeof translationReplySchema>;
 export type TranslationRefusal = z.infer<typeof refusal>;
-
-export const universalScopeSchema = z.strictObject({
-  leaseId: id,
-  tabId: z.number().int().nonnegative(),
-  documentId: z.string().min(1).max(128),
-  url: z.string().min(1).max(8192),
-});
-const setup = z.enum(['ready', 'target', 'provider', 'permission', 'reply-off', 'reply-context']);
-const candidate = {
-  composerId: id,
-  claimId: id,
-  path,
-};
-export const universalMessageSchema = z.discriminatedUnion('kind', [
-  z.strictObject({
-    kind: z.literal('universal.prepare'),
-    scope: universalScopeSchema,
-    locale: uiLocaleSchema,
-    setup,
-    paths: z.array(path).min(1).max(2),
-    selectionTranslation: z.boolean().default(false),
-    contextMessageLimit: z.number().int().min(0).max(maxContextMessages),
-    replySuggestionsEnabled: z.boolean().default(false),
-    replySuggestionMode: suggestionMode.default('choose-candidates'),
-  }),
-  z.strictObject({
-    kind: z.literal('universal.translate'),
-    leaseId: id,
-    invocationId: id,
-    taskId: id,
-    ...candidate,
-  }),
-  z.strictObject({
-    kind: z.literal('universal.suggest'),
-    leaseId: id,
-    invocationId: id,
-    taskId: id,
-    ...candidate,
-  }),
-  z.strictObject({ kind: z.literal('universal.undo'), leaseId: id }),
-  z.strictObject({ kind: z.literal('universal.clear'), leaseId: id }),
-  z.strictObject({ kind: z.literal('universal.locale'), leaseId: id, locale: uiLocaleSchema }),
-]);
-export const universalReadySchema = z.strictObject({
-  kind: z.literal('universal.ready'),
-  ...candidate,
-});
-export const universalVerifySchema = z.strictObject({
-  kind: z.literal('universal.verify'),
-  scope: universalScopeSchema,
-  path,
-});
-export type UniversalScope = z.infer<typeof universalScopeSchema>;
-export type UniversalMessage = z.infer<typeof universalMessageSchema>;
 
 export function isInvocableTab(
   tab: {

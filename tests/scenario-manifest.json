@@ -1,22 +1,12 @@
 {
   "version": 1,
-  "projects": [
-    "chrome-mv3",
-    "edge-mv3"
-  ],
-  "nonScenarioRequirements": [
-    "NFR-004"
-  ],
+  "projects": ["chrome-mv3", "edge-mv3"],
+  "nonScenarioRequirements": ["NFR-004"],
   "scenarios": [
     {
       "id": "sites-and-context-settings",
       "title": "Sites, access and conversation-context settings",
-      "requirements": [
-        "FR-006",
-        "FR-014",
-        "FR-018",
-        "FR-019"
-      ],
+      "requirements": ["FR-006", "FR-014", "FR-018", "FR-019"],
       "tests": [
         {
           "file": "tests/e2e/context-settings.spec.ts",
@@ -39,10 +29,7 @@
     {
       "id": "context-resolution-and-privacy",
       "title": "Conversation context resolution, bounds and privacy fallbacks",
-      "requirements": [
-        "FR-006",
-        "NFR-001"
-      ],
+      "requirements": ["FR-006", "NFR-001"],
       "tests": [
         {
           "file": "tests/e2e/conversation-context.spec.ts",
@@ -97,10 +84,7 @@
     {
       "id": "translation-styles",
       "title": "Built-in and custom translation styles",
-      "requirements": [
-        "FR-005",
-        "FR-013"
-      ],
+      "requirements": ["FR-005", "FR-013"],
       "tests": [
         {
           "file": "tests/e2e/customization-settings.spec.ts",
@@ -119,10 +103,7 @@
     {
       "id": "discord-quoted-context",
       "title": "Discord quoted-reply and mounted-message context resolution",
-      "requirements": [
-        "FR-006",
-        "NFR-001"
-      ],
+      "requirements": ["FR-006", "NFR-001"],
       "tests": [
         {
           "file": "tests/e2e/discord-channel-context.spec.ts",
@@ -197,11 +178,7 @@
     {
       "id": "discord-editor-write-guards",
       "title": "Discord composer write and Undo guards",
-      "requirements": [
-        "FR-009",
-        "FR-010",
-        "FR-012"
-      ],
+      "requirements": ["FR-009", "FR-010", "FR-012"],
       "tests": [
         {
           "file": "tests/e2e/discord-channel-editor.spec.ts",
@@ -248,11 +225,7 @@
     {
       "id": "discord-host-edit-proof",
       "title": "Discord host-edit verification and race handling",
-      "requirements": [
-        "FR-009",
-        "FR-010",
-        "FR-012"
-      ],
+      "requirements": ["FR-009", "FR-010", "FR-012"],
       "tests": [
         {
           "file": "tests/e2e/discord-channel-host-edit.spec.ts",
@@ -291,15 +264,7 @@
     {
       "id": "discord-dedicated-translation",
       "title": "Discord dedicated draft translation, context and access gating",
-      "requirements": [
-        "FR-002",
-        "FR-006",
-        "FR-009",
-        "FR-010",
-        "FR-012",
-        "FR-014",
-        "FR-015"
-      ],
+      "requirements": ["FR-002", "FR-006", "FR-009", "FR-010", "FR-012", "FR-014", "FR-015"],
       "tests": [
         {
           "file": "tests/e2e/discord-dispatch.spec.ts",
@@ -326,11 +291,7 @@
     {
       "id": "discord-selection-translation",
       "title": "Discord selected-text translation and range-only Undo",
-      "requirements": [
-        "FR-010",
-        "FR-012",
-        "FR-015"
-      ],
+      "requirements": ["FR-010", "FR-012", "FR-015"],
       "tests": [
         {
           "file": "tests/e2e/discord-selection.spec.ts",
@@ -353,11 +314,7 @@
     {
       "id": "draft-lifecycle-invalidation",
       "title": "Draft lifecycle refusal, composition and invalidation",
-      "requirements": [
-        "FR-008",
-        "FR-009",
-        "FR-010"
-      ],
+      "requirements": ["FR-008", "FR-009", "FR-010"],
       "tests": [
         {
           "file": "tests/e2e/draft-editor-lifecycle.spec.ts",
@@ -420,12 +377,7 @@
     {
       "id": "draft-write-and-undo",
       "title": "Native and React draft write and one-use Undo",
-      "requirements": [
-        "FR-002",
-        "FR-009",
-        "FR-010",
-        "FR-012"
-      ],
+      "requirements": ["FR-002", "FR-009", "FR-010", "FR-012"],
       "tests": [
         {
           "file": "tests/e2e/draft-editor-write.spec.ts",
@@ -489,12 +441,7 @@
     {
       "id": "install-smoke",
       "title": "Unpacked install boots the worker and serves both extension pages",
-      "requirements": [
-        "FR-001",
-        "FR-013",
-        "FR-014",
-        "NFR-003"
-      ],
+      "requirements": ["FR-001", "FR-013", "FR-014", "NFR-003"],
       "tests": [
         {
           "file": "tests/e2e/install-smoke.spec.ts",
@@ -505,12 +452,7 @@
     {
       "id": "locale-persistence-and-recovery",
       "title": "English default, locale switching, persistence and settings recovery",
-      "requirements": [
-        "FR-008",
-        "FR-013",
-        "FR-014",
-        "NFR-001"
-      ],
+      "requirements": ["FR-008", "FR-013", "FR-014", "NFR-001"],
       "tests": [
         {
           "file": "tests/e2e/locale.spec.ts",
@@ -537,10 +479,7 @@
     {
       "id": "popup-layout",
       "title": "Toolbar popup layout",
-      "requirements": [
-        "FR-013",
-        "NFR-002"
-      ],
+      "requirements": ["FR-013", "NFR-002"],
       "tests": [
         {
           "file": "tests/e2e/popup-layout.spec.ts",
@@ -559,12 +498,7 @@
     {
       "id": "provider-connection-test",
       "title": "Saved Provider connection test and safe localized outcomes",
-      "requirements": [
-        "FR-007",
-        "FR-016",
-        "NFR-001",
-        "FR-020"
-      ],
+      "requirements": ["FR-007", "FR-016", "NFR-001", "FR-020"],
       "tests": [
         {
           "file": "tests/e2e/provider-settings.spec.ts",
@@ -579,13 +513,7 @@
     {
       "id": "generic-selection-translation",
       "title": "Selection translation on native controls and plaintext editors",
-      "requirements": [
-        "FR-002",
-        "FR-006",
-        "FR-010",
-        "FR-012",
-        "FR-015"
-      ],
+      "requirements": ["FR-002", "FR-006", "FR-010", "FR-012", "FR-015"],
       "tests": [
         {
           "file": "tests/e2e/selection-translation.spec.ts",
@@ -624,9 +552,7 @@
     {
       "id": "settings-layout-accessibility",
       "title": "Settings viewport layout, keyboard access and focus return",
-      "requirements": [
-        "NFR-002"
-      ],
+      "requirements": ["NFR-002"],
       "tests": [
         {
           "file": "tests/e2e/settings-layout.spec.ts",
@@ -641,12 +567,7 @@
     {
       "id": "settings-shell",
       "title": "Settings categories, style preview, conflict and permission prompts",
-      "requirements": [
-        "FR-005",
-        "FR-013",
-        "FR-014",
-        "NFR-002"
-      ],
+      "requirements": ["FR-005", "FR-013", "FR-014", "NFR-002"],
       "tests": [
         {
           "file": "tests/e2e/settings-shell.spec.ts",
@@ -669,12 +590,7 @@
     {
       "id": "setup-guidance-shortcuts",
       "title": "First-run setup guidance and shortcut-assignment refresh",
-      "requirements": [
-        "FR-003",
-        "FR-011",
-        "FR-013",
-        "FR-014"
-      ],
+      "requirements": ["FR-003", "FR-011", "FR-013", "FR-014"],
       "tests": [
         {
           "file": "tests/e2e/setup-settings.spec.ts",
@@ -693,11 +609,7 @@
     {
       "id": "page-shortcuts",
       "title": "Page-local shortcut capture, testing and routing",
-      "requirements": [
-        "FR-011",
-        "FR-017",
-        "FR-008"
-      ],
+      "requirements": ["FR-011", "FR-017", "FR-008"],
       "tests": [
         {
           "file": "tests/e2e/shortcut-settings.spec.ts",
@@ -708,12 +620,7 @@
     {
       "id": "runtime-reliability",
       "title": "Runtime protocol, consent, cancellation and worker recovery",
-      "requirements": [
-        "FR-004",
-        "FR-008",
-        "FR-012",
-        "NFR-001"
-      ],
+      "requirements": ["FR-004", "FR-008", "FR-012", "NFR-001"],
       "tests": [
         {
           "file": "tests/e2e/translation-runtime.spec.ts",
@@ -764,13 +671,7 @@
     {
       "id": "translation-preferences",
       "title": "Translation preferences, Provider management and disclosure",
-      "requirements": [
-        "FR-002",
-        "FR-003",
-        "FR-007",
-        "FR-013",
-        "FR-014"
-      ],
+      "requirements": ["FR-002", "FR-003", "FR-007", "FR-013", "FR-014"],
       "tests": [
         {
           "file": "tests/e2e/translation-settings.spec.ts",
@@ -793,15 +694,7 @@
     {
       "id": "universal-mode-translation",
       "title": "Universal Mode dispatch, Preview, Undo and invalidation",
-      "requirements": [
-        "FR-002",
-        "FR-008",
-        "FR-009",
-        "FR-010",
-        "FR-012",
-        "FR-014",
-        "FR-015"
-      ],
+      "requirements": ["FR-002", "FR-008", "FR-009", "FR-010", "FR-012", "FR-014", "FR-015"],
       "tests": [
         {
           "file": "tests/e2e/universal-dispatch.spec.ts",
@@ -836,11 +729,7 @@
     {
       "id": "universal-field-eligibility",
       "title": "Universal field eligibility, sensitive-field screening and invalidation",
-      "requirements": [
-        "FR-012",
-        "FR-015",
-        "NFR-001"
-      ],
+      "requirements": ["FR-012", "FR-015", "NFR-001"],
       "tests": [
         {
           "file": "tests/e2e/universal-editor.spec.ts",
@@ -911,9 +800,7 @@
     {
       "id": "universal-layout-notices",
       "title": "Universal Preview placement and notice dismissal",
-      "requirements": [
-        "NFR-002"
-      ],
+      "requirements": ["NFR-002"],
       "tests": [
         {
           "file": "tests/e2e/universal-layout.spec.ts",
@@ -940,10 +827,7 @@
     {
       "id": "style-samples-device-language",
       "title": "Device-language style samples, RTL direction and same-language notes",
-      "requirements": [
-        "FR-005",
-        "FR-013"
-      ],
+      "requirements": ["FR-005", "FR-013"],
       "tests": [
         {
           "file": "tests/e2e/style-samples.spec.ts",
@@ -958,12 +842,7 @@
     {
       "id": "reply-suggestion-settings",
       "title": "Reply suggestion settings in Experiments",
-      "requirements": [
-        "FR-021",
-        "FR-006",
-        "FR-013",
-        "FR-014"
-      ],
+      "requirements": ["FR-021", "FR-006", "FR-013", "FR-014"],
       "tests": [
         {
           "file": "tests/e2e/reply-suggestion-settings.spec.ts",
@@ -978,14 +857,7 @@
     {
       "id": "reply-suggestions",
       "title": "Reply suggestions for Discord and Instagram composers",
-      "requirements": [
-        "FR-021",
-        "FR-006",
-        "FR-009",
-        "FR-010",
-        "FR-012",
-        "FR-018"
-      ],
+      "requirements": ["FR-021", "FR-006", "FR-009", "FR-010", "FR-012", "FR-018"],
       "tests": [
         {
           "file": "tests/e2e/reply-suggestions.spec.ts",
@@ -1012,12 +884,7 @@
     {
       "id": "reply-suggestion-guardrails",
       "title": "Reply suggestion refusals, malformed replies and cancellation",
-      "requirements": [
-        "FR-021",
-        "FR-008",
-        "FR-012",
-        "NFR-001"
-      ],
+      "requirements": ["FR-021", "FR-008", "FR-012", "NFR-001"],
       "tests": [
         {
           "file": "tests/e2e/reply-suggestion-failures.spec.ts",

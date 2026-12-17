@@ -101,6 +101,7 @@ const worker = createTranslationWorker(new TranslationTaskManager(provider), {
         : 'suggestion-candidates';
     return {
       mode: route.operation === 'suggest-reply' ? suggestionMode : policy.mode,
+      locale: 'en',
       targetLanguage: 'zh-CN',
       timeoutMs: 25_000,
       ...(route.operation === 'suggest-reply' && {

@@ -30,6 +30,10 @@ describe.each(['chrome-mv3', 'edge-mv3'])('%s package', (target) => {
         description: 'Suggest a reply',
         suggested_key: { default: 'Ctrl+Shift+7' },
       },
+      'find-emoji': {
+        description: 'Find emoji for the draft',
+        suggested_key: { default: 'Ctrl+Shift+6' },
+      },
       'undo-translation': {
         description: 'Undo draft translation',
         suggested_key: { default: 'Ctrl+Shift+8' },

@@ -9,8 +9,7 @@ import { SettingGroup, SettingRow, SettingsSwitch } from './settings-controls';
 
 interface ReplySuggestionSettingsProps {
   readonly preferences: TranslationSettingsView['preferences'];
-  readonly discordGranted: boolean;
-  readonly instagramGranted: boolean;
+  readonly siteGrants: NonNullable<TranslationSettingsView['siteGrants']>;
   readonly disabled: boolean;
   text(key: MessageKey): string;
   save(patch: PreferencesPatch, confirmation?: MessageKey): Promise<boolean>;
@@ -18,8 +17,7 @@ interface ReplySuggestionSettingsProps {
 
 export function ReplySuggestionSettings({
   preferences,
-  discordGranted,
-  instagramGranted,
+  siteGrants,
   disabled,
   text,
   save,
@@ -27,7 +25,7 @@ export function ReplySuggestionSettings({
   const [saving, setSaving] = useState(false);
   const enabled = preferences.replySuggestionsEnabled;
   const mode = preferences.replySuggestionMode;
-  const status = contextStatus({ preferences, discordGranted, instagramGranted }, text);
+  const status = contextStatus({ preferences, siteGrants }, text);
   const available = status.contextActive;
   const blocked = disabled || saving || !available;
 

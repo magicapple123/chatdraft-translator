@@ -6,6 +6,7 @@ export const shortcutTestProtocolVersion = 1;
 export const shortcutTestCommands = [
   'translate-draft',
   'suggest-reply',
+  'find-emoji',
   'undo-translation',
 ] as const;
 export type ShortcutTestCommand = (typeof shortcutTestCommands)[number];

@@ -7,6 +7,7 @@ import {
   settingsSchemaVersion,
   validateSettingsRecord,
   versionEightRecordSchema,
+  versionElevenRecordSchema,
   versionFiveRecordSchema,
   versionFour,
   versionNineRecordSchema,
@@ -42,6 +43,19 @@ function migrateCustomization({ styleId, customGuidance }: LegacyCustomization):
   };
 }
 
+/** Added in v12: eight new dedicated sites stay off and the emoji finder is opt-in. */
+const v12PreferenceDefaults = {
+  telegramEnabled: false,
+  xEnabled: false,
+  redditEnabled: false,
+  tiktokEnabled: false,
+  facebookEnabled: false,
+  whatsappEnabled: false,
+  youtubeEnabled: false,
+  threadsEnabled: false,
+  emojiFinderEnabled: false,
+};
+
 function upgradePreferences(
   legacy: LegacyCustomization & Record<string, unknown>,
   overrides: Record<string, unknown>,
@@ -59,6 +73,7 @@ function upgradePreferences(
     ...rest,
     replySuggestionsEnabled: false,
     replySuggestionMode: defaultReplySuggestionMode,
+    ...v12PreferenceDefaults,
     ...overrides,
     ...migrateCustomization({ styleId, customGuidance }),
   };
@@ -80,6 +95,14 @@ export function readSettingsRecord(value: unknown): SettingsRecordResult {
       preferences: { ...defaultTranslationPreferences, ...legacy.data.preferences },
     });
   }
+  const v11 = versionElevenRecordSchema.safeParse(value);
+  if (v11.success) {
+    return validateSettingsRecord({
+      ...v11.data,
+      schemaVersion: settingsSchemaVersion,
+      preferences: { ...v11.data.preferences, ...v12PreferenceDefaults },
+    });
+  }
   const v10 = versionTenRecordSchema.safeParse(value);
   if (v10.success) {
     return validateSettingsRecord({
@@ -87,6 +110,7 @@ export function readSettingsRecord(value: unknown): SettingsRecordResult {
       schemaVersion: settingsSchemaVersion,
       preferences: {
         ...v10.data.preferences,
+        ...v12PreferenceDefaults,
         replySuggestionsEnabled: false,
         replySuggestionMode: defaultReplySuggestionMode,
       },
@@ -172,6 +196,7 @@ export function readSettingsRecord(value: unknown): SettingsRecordResult {
       ...defaultTranslationCustomization,
       replySuggestionsEnabled: false,
       replySuggestionMode: defaultReplySuggestionMode,
+      ...v12PreferenceDefaults,
       instagramEnabled: false,
       discordEnabled: false,
       selectionTranslation: false,

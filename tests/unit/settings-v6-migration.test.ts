@@ -40,18 +40,26 @@ function expectMigratedCustom(record: Awaited<ReturnType<typeof readSettingsReco
 }
 
 describe('settings schema migrations after version 5', () => {
-  it('migrates v5 to v11 without page shortcuts while preserving configuration and credentials', () => {
+  it('migrates v5 to v12 without page shortcuts while preserving configuration and credentials', () => {
     const original = structuredClone(versionFiveRecord);
     const migrated = readSettingsRecord(original);
     const { record, styleId, customStyles } = expectMigratedCustom(migrated);
     expect(record).toEqual({
       ...versionFiveRecord,
-      schemaVersion: 11,
+      schemaVersion: 12,
       preferences: {
         uiLocale: 'zh-CN',
         universalMode: true,
         discordEnabled: true,
         instagramEnabled: false,
+        telegramEnabled: false,
+        xEnabled: false,
+        redditEnabled: false,
+        tiktokEnabled: false,
+        facebookEnabled: false,
+        whatsappEnabled: false,
+        youtubeEnabled: false,
+        threadsEnabled: false,
         targetLanguage: 'ja',
         mode: 'preview-before-replace',
         styleId,
@@ -61,6 +69,7 @@ describe('settings schema migrations after version 5', () => {
         experimentalContextEnabled: false,
         replySuggestionsEnabled: false,
         replySuggestionMode: 'choose-candidates',
+        emojiFinderEnabled: false,
       },
     });
     expect(original).toEqual(versionFiveRecord);
@@ -140,7 +149,7 @@ describe('settings schema migrations after version 5', () => {
     expect(validateSettingsRecord(nine.record).state).toBe('ready');
   });
 
-  it('migrates v10 records without reply fields and closes malformed future fields', () => {
+  it('migrates v10 and v11 records without reply or site fields and closes malformed future fields', () => {
     const migrated = readSettingsRecord({
       schemaVersion: 10,
       revision: 29,
@@ -163,15 +172,42 @@ describe('settings schema migrations after version 5', () => {
     });
     if (migrated.state !== 'ready') throw new Error('Expected a migrated configuration.');
     expect(migrated.record).toMatchObject({
-      schemaVersion: 11,
+      schemaVersion: 12,
       preferences: {
         experimentalContextEnabled: true,
         instagramEnabled: true,
         replySuggestionsEnabled: false,
         replySuggestionMode: 'choose-candidates',
+        emojiFinderEnabled: false,
+        redditEnabled: false,
       },
     });
-    expect(readSettingsRecord({ ...migrated.record, schemaVersion: 12 }).state).toBe('error');
+    const versionEleven = {
+      ...migrated.record,
+      schemaVersion: 11,
+      preferences: Object.fromEntries(
+        Object.entries(migrated.record.preferences).filter(
+          ([key]) =>
+            !key.endsWith('Enabled') ||
+            key === 'discordEnabled' ||
+            key === 'instagramEnabled' ||
+            key === 'replySuggestionsEnabled' ||
+            key === 'experimentalContextEnabled' ||
+            key === 'selectionTranslation',
+        ),
+      ),
+    };
+    const migratedEleven = readSettingsRecord(versionEleven);
+    expect(migratedEleven.state).toBe('ready');
+    if (migratedEleven.state === 'ready') {
+      expect(migratedEleven.record.schemaVersion).toBe(12);
+      expect(migratedEleven.record.preferences).toMatchObject({
+        emojiFinderEnabled: false,
+        telegramEnabled: false,
+        threadsEnabled: false,
+      });
+    }
+    expect(readSettingsRecord({ ...migrated.record, schemaVersion: 13 }).state).toBe('error');
     expect(readSettingsRecord({ ...migrated.record, schemaVersion: 9 }).state).toBe('error');
     for (const [key, value] of [
       ['experimentalContextEnabled', 'yes'],

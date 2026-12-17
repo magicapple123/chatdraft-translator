@@ -66,6 +66,14 @@ export const freshPreferences: NonNullable<OptionsReadyView['translation']>['pre
   universalMode: true,
   discordEnabled: false,
   instagramEnabled: false,
+  telegramEnabled: false,
+  xEnabled: false,
+  redditEnabled: false,
+  tiktokEnabled: false,
+  facebookEnabled: false,
+  whatsappEnabled: false,
+  youtubeEnabled: false,
+  threadsEnabled: false,
   targetLanguage: null,
   mode: 'instant-replace',
   styleId: 'natural',
@@ -75,6 +83,7 @@ export const freshPreferences: NonNullable<OptionsReadyView['translation']>['pre
   experimentalContextEnabled: false,
   replySuggestionsEnabled: false,
   replySuggestionMode: 'choose-candidates',
+  emojiFinderEnabled: false,
 };
 
 export const optionsTranslation: NonNullable<OptionsReadyView['translation']> = {

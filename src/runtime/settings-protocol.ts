@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { dedicatedSiteIds, type DedicatedSiteId } from '../dedicated-sites';
 import { customStyleChangeSchema } from '../settings/custom-styles';
 import {
   maxProviders,
@@ -18,7 +19,6 @@ import {
 
 export const settingsPortName = 'chatdraft.settings';
 export const settingsProtocolVersion = 1;
-
 const version = z.literal(settingsProtocolVersion);
 const requestId = z
   .string()
@@ -113,10 +113,12 @@ const providerAccessViewSchema = z.union([
   z.strictObject({ state: z.literal('unavailable') }),
 ]);
 
-const siteGrantsSchema = z.strictObject({
-  discord: z.boolean(),
-  instagram: z.boolean(),
-});
+const siteGrantsSchema = z.strictObject(
+  Object.fromEntries(dedicatedSiteIds.map((site) => [site, z.boolean()])) as Record<
+    DedicatedSiteId,
+    z.ZodBoolean
+  >,
+);
 
 const optionsTranslationViewSchema = z.strictObject({
   preferences: translationPreferencesViewSchema,

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 
+import { dedicatedSiteDefinitions, dedicatedSiteIds, noSiteGrants } from '../dedicated-sites';
 import type { MessageKey } from '../i18n/en';
 import type { SettingsClient } from '../runtime/settings-client';
 import type { ReadShortcutAssignments } from '../runtime/shortcut-assignments';
@@ -9,6 +10,7 @@ import { ContextSettings } from './ContextSettings';
 import { DisplayLanguageSetting } from './DisplayLanguageSetting';
 import { ProviderSettings } from './ProviderSettings';
 import { SettingsFeedback } from './settings/SettingsFeedback';
+import { EmojiFinderSettings } from './settings/EmojiFinderSettings';
 import { SettingsShell } from './settings/SettingsShell';
 import type { SettingsCategory } from './settings/SettingsNav';
 import { SetupGuidance } from './SetupGuidance';
@@ -38,10 +40,13 @@ export function Options({
   const readyRevision = view?.state === 'ready' ? view.revision : 0;
   const translation = view?.state === 'ready' ? view.translation : undefined;
   const ready = translation !== undefined;
-  const contextSiteTarget =
-    translation?.preferences.instagramEnabled && !translation.preferences.discordEnabled
-      ? 'instagram-access'
-      : 'discord-access';
+  const siteGrants = translation?.siteGrants ?? noSiteGrants;
+  const enabledSite = translation
+    ? dedicatedSiteIds.find(
+        (site) => translation.preferences[dedicatedSiteDefinitions[site].preferenceKey],
+      )
+    : undefined;
+  const contextSiteTarget = `${enabledSite ?? dedicatedSiteIds[0]}-access`;
   const viewErrorKey = view?.state === 'error' ? settingsErrorKeys[view.code] : undefined;
   const errorKey = localError ?? viewErrorKey;
   const needsReload = viewErrorKey !== undefined || localError === 'settingsWriteUnconfirmed';
@@ -221,8 +226,7 @@ export function Options({
           >
             <SitesSettings
               preferences={translation.preferences}
-              discordGranted={translation.siteGrants?.discord === true}
-              instagramGranted={translation.siteGrants?.instagram === true}
+              siteGrants={siteGrants}
               disabled={disabled}
               text={text}
               save={(patch) => save(() => client.updatePreferences(patch, readyRevision))}
@@ -262,8 +266,7 @@ export function Options({
           >
             <ContextSettings
               preferences={translation.preferences}
-              discordGranted={translation.siteGrants?.discord === true}
-              instagramGranted={translation.siteGrants?.instagram === true}
+              siteGrants={siteGrants}
               disabled={disabled}
               text={text}
               save={(patch, confirmation) =>
@@ -271,6 +274,16 @@ export function Options({
               }
               onOpenSites={() => navigateAndFocus('sites', contextSiteTarget)}
               onPendingChange={markExperimentsPending}
+            />
+            <EmojiFinderSettings
+              preferences={translation.preferences}
+              siteGrants={siteGrants}
+              hasProvider={translation.defaultProviderId !== null}
+              disabled={disabled}
+              text={text}
+              save={(patch, confirmation) =>
+                save(() => client.updatePreferences(patch, readyRevision), confirmation)
+              }
             />
           </section>
         </>

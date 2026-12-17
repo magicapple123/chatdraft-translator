@@ -6,6 +6,7 @@ import type {
   TaskProgress,
 } from '../translation/task-contract';
 import type { TranslationTaskManager } from '../translation/task-manager';
+import type { UiLocale } from '../settings/preferences';
 import {
   translationAdmissionTimeoutMs,
   translationPortName,
@@ -22,13 +23,13 @@ export interface TranslationRoute {
   readonly scope: ComposerScope;
   readonly url: string;
   readonly path: TranslationPath;
-  readonly operation: 'translate' | 'suggest-reply';
+  readonly operation: 'translate' | 'suggest-reply' | 'find-emoji';
 }
 
 type TaskSettings = Omit<
   StartTranslationTask,
   'scope' | 'taskId' | 'draft' | 'context' | 'mode'
-> & { readonly mode: TaskAdmissionMode };
+> & { readonly mode: TaskAdmissionMode; readonly locale: UiLocale };
 
 interface WorkerAuthority {
   readonly extensionId: string;
@@ -244,6 +245,21 @@ export function createTranslationWorker(
           },
           observer,
         );
+      } else if (message.operation === 'find-emoji') {
+        const { mode, locale, provider, timeoutMs } = settings;
+        if (mode !== 'emoji-candidates' || message.request === undefined) {
+          return refuse('TRANSLATION_UNAUTHORIZED');
+        }
+        task = manager.startFindEmoji({
+          mode,
+          operation: 'find-emoji',
+          scope: route.scope,
+          taskId: message.taskId,
+          request: message.request,
+          locale,
+          provider,
+          timeoutMs,
+        });
       } else {
         const { mode } = settings;
         if (mode !== 'instant-replace' && mode !== 'preview-before-replace') {
@@ -255,7 +271,7 @@ export function createTranslationWorker(
             mode,
             scope: route.scope,
             taskId: message.taskId,
-            draft: message.draft,
+            draft: message.draft as string,
             context: message.context,
           },
           observer,

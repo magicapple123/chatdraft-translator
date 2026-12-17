@@ -19,8 +19,9 @@ import {
   type UniversalOperation,
 } from './universal-command';
 import { readUniversalConfiguration } from './universal-configuration';
+import { handleInvocationMessage } from './universal-message-handler';
 import {
-  isInvocationSender,
+  findEmojiCommand,
   isInvocableTab,
   preparationLifetimeMs,
   suggestReplyCommand,
@@ -28,12 +29,17 @@ import {
   undoTranslationCommand,
   universalReadySchema,
   universalScriptFile,
-  universalVerifySchema,
   type TranslationPath,
 } from './translation-wire';
 import { settingsKey } from './trusted-storage';
 
 type Tab = Browser.tabs.Tab;
+
+const TICKET_KINDS = {
+  translate: 'universal.translate',
+  'suggest-reply': 'universal.suggest',
+  'find-emoji': 'universal.emoji',
+} as const;
 
 export function installUniversalInvocation(store: SettingsStore, access: ProviderAccess) {
   const leases = new Map<number, Lease>();
@@ -74,6 +80,7 @@ export function installUniversalInvocation(store: SettingsStore, access: Provide
     if (operation === 'suggest-reply') {
       if (path !== 'dedicated' || !replySuggestionAvailable(preferences)) return undefined;
     }
+    if (operation === 'find-emoji' && !preferences.emojiFinderEnabled) return undefined;
     if (!(await allowedTranslationPaths(preferences, url)).includes(path)) return undefined;
     const destination = {
       configurationId: provider.id,
@@ -84,6 +91,7 @@ export function installUniversalInvocation(store: SettingsStore, access: Provide
     if (leases.get(tabId) !== lease || lease.expiresAt <= Date.now()) return undefined;
     return {
       mode: universalAdmissionMode(preferences, operation),
+      locale: preferences.uiLocale,
       targetLanguage: preferences.targetLanguage,
       style: resolveSelectedStyle(preferences),
       contextLimits: preferences.contextLimits,
@@ -196,7 +204,7 @@ export function installUniversalInvocation(store: SettingsStore, access: Provide
       });
       if (ticket) {
         await send(scope, {
-          kind: operation === 'suggest-reply' ? 'universal.suggest' : 'universal.translate',
+          kind: TICKET_KINDS[operation],
           leaseId: scope.leaseId,
           ...ticket,
           composerId,
@@ -210,31 +218,26 @@ export function installUniversalInvocation(store: SettingsStore, access: Provide
   }
 
   browser.runtime.onConnect.addListener(worker.connect);
-  browser.runtime.onMessage.addListener((payload: unknown, sender, reply) => {
-    const parsed = universalVerifySchema.safeParse(payload);
-    if (!parsed.success) return undefined;
-    const { scope, path } = parsed.data;
-    const lease = leases.get(scope.tabId);
-    if (
-      !lease ||
-      lease.scope.leaseId !== scope.leaseId ||
-      !isInvocationSender(sender, lease.scope, browser.runtime.id)
-    ) {
-      reply(false);
-      return undefined;
-    }
-    void authorize(lease, path).then(
-      (allowed) => reply(!!allowed),
-      () => reply(false),
-    );
-    return true;
-  });
+  browser.runtime.onMessage.addListener((payload, sender, reply) =>
+    handleInvocationMessage(payload, sender, reply, {
+      extensionId: browser.runtime.id,
+      leases,
+      authorize: (lease, path) => authorize(lease, path),
+      openEmoji: (tabId) => {
+        void browser.tabs
+          .get(tabId)
+          .then((tab) => invoke(tab, 'find-emoji'))
+          .catch(() => undefined);
+      },
+    }),
+  );
 
   browser.commands.onCommand.addListener((name, tab) => {
     if (!tab) return;
     if (name === translateDraftCommand) void invoke(tab, 'translate').catch(() => undefined);
-    if (name === suggestReplyCommand) void invoke(tab, 'suggest-reply').catch(() => undefined);
-    if (name === undoTranslationCommand && tab.id !== undefined) {
+    else if (name === suggestReplyCommand) void invoke(tab, 'suggest-reply').catch(() => undefined);
+    else if (name === findEmojiCommand) void invoke(tab, 'find-emoji').catch(() => undefined);
+    else if (name === undoTranslationCommand && tab.id !== undefined) {
       const lease = leases.get(tab.id);
       if (lease && isInvocableTab(tab, lease.scope.url)) {
         void send(lease.scope, { kind: 'universal.undo', leaseId: lease.scope.leaseId });

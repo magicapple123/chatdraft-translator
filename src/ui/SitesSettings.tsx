@@ -1,3 +1,4 @@
+import { dedicatedSiteDefinitions, dedicatedSiteIds } from '../dedicated-sites';
 import type { MessageKey } from '../i18n/en';
 import type { TranslationSettingsView } from '../runtime/settings-protocol';
 import type { PreferencesPatch } from '../settings/translation-preferences';
@@ -5,11 +6,13 @@ import { SiteAccess } from './SiteAccess';
 import { contextStatus } from './settings/context-status';
 import { SettingRow, SettingsSwitch } from './settings/settings-controls';
 import { SettingsIcon } from './settings/settings-icons';
+import { siteCopyKeys } from './sites-copy';
+
+type SiteGrants = NonNullable<TranslationSettingsView['siteGrants']>;
 
 interface SitesSettingsProps {
   readonly preferences: TranslationSettingsView['preferences'];
-  readonly discordGranted: boolean;
-  readonly instagramGranted: boolean;
+  readonly siteGrants: SiteGrants;
   readonly disabled: boolean;
   text(key: MessageKey): string;
   save(patch: PreferencesPatch): Promise<boolean>;
@@ -17,62 +20,55 @@ interface SitesSettingsProps {
 
 export function SitesSettings({
   preferences,
-  discordGranted,
-  instagramGranted,
+  siteGrants,
   disabled,
   text,
   save,
 }: SitesSettingsProps) {
-  const status = contextStatus({ preferences, discordGranted, instagramGranted }, text);
-  const discordDescription = preferences.discordEnabled
-    ? discordGranted
-      ? text('serverChannelsOnly') + ' ' + status.text
-      : text('discordGrantMissing')
-    : text('discordDescription');
-  const instagramDescription = preferences.instagramEnabled
-    ? instagramGranted
-      ? text('directMessagesOnly') + ' ' + status.text
-      : text('instagramGrantMissing')
-    : text('instagramDescription');
-  const bothEnabled = preferences.discordEnabled && preferences.instagramEnabled;
+  const status = contextStatus({ preferences, siteGrants }, text);
+  const enabledSites = dedicatedSiteIds.filter(
+    (site) => preferences[dedicatedSiteDefinitions[site].preferenceKey],
+  );
+  const missingGrant = enabledSites.filter((site) => !siteGrants[site]);
+  const onlyEnabled = enabledSites.length === 1 ? enabledSites[0] : undefined;
+  const onlyMissing = missingGrant[0];
   const siteNote = preferences.universalMode
     ? text('siteNoteUniversal')
-    : bothEnabled
-      ? text('siteNoteMultiple')
-      : preferences.discordEnabled
-        ? discordGranted
-          ? text('siteNoteDiscord')
-          : text('discordGrantMissing')
-        : preferences.instagramEnabled
-          ? instagramGranted
-            ? text('siteNoteInstagram')
-            : text('instagramGrantMissing')
-          : text('siteNoteDisabled');
+    : enabledSites.length === 0
+      ? text('siteNoteDisabled')
+      : onlyMissing !== undefined
+        ? text(siteCopyKeys[onlyMissing].grantMissing)
+        : onlyEnabled !== undefined
+          ? text(siteCopyKeys[onlyEnabled].siteNote)
+          : text('siteNoteMultiple');
 
   return (
     <div className="sites-settings">
-      <SiteAccess
-        site="discord"
-        heading={text('discordHeading')}
-        description={discordDescription}
-        enabled={preferences.discordEnabled}
-        granted={discordGranted}
-        disabled={disabled}
-        deniedText={text('discordGrantDenied')}
-        restoreText={text('discordRestoreGrant')}
-        save={(enabled) => save({ discordEnabled: enabled })}
-      />
-      <SiteAccess
-        site="instagram"
-        heading={text('instagramHeading')}
-        description={instagramDescription}
-        enabled={preferences.instagramEnabled}
-        granted={instagramGranted}
-        disabled={disabled}
-        deniedText={text('instagramGrantDenied')}
-        restoreText={text('instagramRestoreGrant')}
-        save={(enabled) => save({ instagramEnabled: enabled })}
-      />
+      {dedicatedSiteIds.map((site) => {
+        const preferenceKey = dedicatedSiteDefinitions[site].preferenceKey;
+        const enabled = preferences[preferenceKey];
+        const granted = siteGrants[site] === true;
+        const copy = siteCopyKeys[site];
+        const description = !enabled
+          ? text(copy.description)
+          : granted
+            ? text(copy.scopeNote) + ' ' + status.text
+            : text(copy.grantMissing);
+        return (
+          <SiteAccess
+            key={site}
+            site={site}
+            heading={text(copy.heading)}
+            description={description}
+            enabled={enabled}
+            granted={granted}
+            disabled={disabled}
+            deniedText={text(copy.grantDenied)}
+            restoreText={text(copy.restoreGrant)}
+            save={(next) => save({ [preferenceKey]: next } as PreferencesPatch)}
+          />
+        );
+      })}
       <SettingRow
         htmlFor="universal-mode"
         leading={

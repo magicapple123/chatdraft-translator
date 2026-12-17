@@ -8,6 +8,7 @@ const strokePaths = {
   box: 'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
   keys: 'M2 5h20v14H2zM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8',
   lab: 'M9 3h6M10 3v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8',
+  emoji: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M8.5 9.5h.01M15.5 9.5h.01M8 14q1.6 2.4 4 2.4t4-2.4',
 } as const;
 
 export type SettingsIconName = keyof typeof strokePaths | 'github';

@@ -15,7 +15,13 @@ export interface TranslationPromptInput {
 }
 
 export type PromptErrorCode =
-  'NO_DRAFT' | 'INVALID_TARGET_LANGUAGE' | 'INVALID_STYLE' | 'DRAFT_TOO_LONG' | 'NO_CONTEXT';
+  | 'NO_DRAFT'
+  | 'INVALID_TARGET_LANGUAGE'
+  | 'INVALID_STYLE'
+  | 'DRAFT_TOO_LONG'
+  | 'NO_CONTEXT'
+  | 'EMPTY_REQUEST'
+  | 'REQUEST_TOO_LONG';
 
 export class PromptError extends Error {
   constructor(readonly code: PromptErrorCode) {

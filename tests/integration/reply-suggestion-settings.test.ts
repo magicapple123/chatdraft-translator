@@ -82,7 +82,7 @@ describe('reply suggestion settings', () => {
     expect(area.set).toHaveBeenCalledTimes(1);
   });
 
-  it('migrates a stored v10 record and persists v11 after the next write', async () => {
+  it('migrates a stored v10 record and persists v12 after the next write', async () => {
     const v10 = {
       schemaVersion: 10,
       revision: 3,
@@ -108,7 +108,7 @@ describe('reply suggestion settings', () => {
     const loaded = await store.read();
     expect(loaded.state).toBe('ready');
     if (loaded.state !== 'ready') throw new Error('Expected migrated settings');
-    expect(loaded.record.schemaVersion).toBe(11);
+    expect(loaded.record.schemaVersion).toBe(12);
     expect(loaded.record.preferences).toMatchObject({
       experimentalContextEnabled: true,
       replySuggestionsEnabled: false,
@@ -127,7 +127,7 @@ describe('reply suggestion settings', () => {
       schemaVersion: number;
       preferences: { replySuggestionsEnabled: boolean; replySuggestionMode: string };
     };
-    expect(persisted.schemaVersion).toBe(11);
+    expect(persisted.schemaVersion).toBe(12);
     expect(persisted.preferences).toMatchObject({
       replySuggestionsEnabled: true,
       replySuggestionMode: 'choose-candidates',

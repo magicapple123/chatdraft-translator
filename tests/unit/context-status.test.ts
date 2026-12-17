@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { noSiteGrants } from '../../src/dedicated-sites';
 import { en, type MessageKey } from '../../src/i18n/en';
 import { contextStatus } from '../../src/ui/settings/context-status';
 
@@ -15,7 +16,7 @@ const base = {
 describe('contextStatus', () => {
   it('counts Instagram grants as active context access', () => {
     expect(
-      contextStatus({ preferences: base, discordGranted: false, instagramGranted: true }, text),
+      contextStatus({ preferences: base, siteGrants: { ...noSiteGrants, instagram: true } }, text),
     ).toMatchObject({
       siteActive: true,
       contextActive: true,
@@ -24,46 +25,33 @@ describe('contextStatus', () => {
   });
 
   it('keeps context draft-only when Instagram access is not granted', () => {
-    expect(
-      contextStatus({ preferences: base, discordGranted: false, instagramGranted: false }, text),
-    ).toMatchObject({
+    expect(contextStatus({ preferences: base, siteGrants: noSiteGrants }, text)).toMatchObject({
       siteActive: false,
       contextActive: false,
       text: 'Restore browser access to translate in Instagram.',
     });
   });
 
-  it('requires a grant when both sites are enabled, and reports both off when neither is enabled', () => {
+  it('requires a grant when several sites are enabled, and reports all off when none is enabled', () => {
     expect(
       contextStatus(
-        {
-          preferences: { ...base, discordEnabled: true },
-          discordGranted: false,
-          instagramGranted: false,
-        },
+        { preferences: { ...base, discordEnabled: true }, siteGrants: noSiteGrants },
         text,
       ).text,
     ).toBe('Grant browser access to an enabled site to use conversation context.');
     expect(
       contextStatus(
-        {
-          preferences: { ...base, instagramEnabled: false },
-          discordGranted: false,
-          instagramGranted: false,
-        },
+        { preferences: { ...base, instagramEnabled: false }, siteGrants: noSiteGrants },
         text,
       ).text,
-    ).toBe('Discord and Instagram access are off. Your context preferences are retained.');
+    ).toBe('Site access is off. Your context preferences are retained.');
   });
 
   it('keeps context off when disabled or when either limit is zero', () => {
+    const granted = { ...noSiteGrants, instagram: true };
     expect(
       contextStatus(
-        {
-          preferences: { ...base, experimentalContextEnabled: false },
-          discordGranted: false,
-          instagramGranted: true,
-        },
+        { preferences: { ...base, experimentalContextEnabled: false }, siteGrants: granted },
         text,
       ).text,
     ).toBe('Only the draft is sent, without recent messages.');
@@ -71,11 +59,22 @@ describe('contextStatus', () => {
       contextStatus(
         {
           preferences: { ...base, contextLimits: { messageCount: 0, estimatedTokens: 700 } },
-          discordGranted: false,
-          instagramGranted: true,
+          siteGrants: granted,
         },
         text,
       ).text,
     ).toBe('Only the draft is sent, without recent messages.');
+  });
+
+  it('treats any enabled and granted site as active context access', () => {
+    expect(
+      contextStatus(
+        {
+          preferences: { ...base, instagramEnabled: false, redditEnabled: true },
+          siteGrants: { ...noSiteGrants, reddit: true },
+        },
+        text,
+      ),
+    ).toMatchObject({ siteActive: true, contextActive: true });
   });
 });

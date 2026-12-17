@@ -32,9 +32,9 @@ export function includesHost(pattern: string, url: URL): boolean {
   );
 }
 
-export type UniversalOperation = 'translate' | 'suggest-reply';
+export type UniversalOperation = 'translate' | 'suggest-reply' | 'find-emoji';
 export type UniversalSetup =
-  'ready' | 'target' | 'provider' | 'permission' | 'reply-off' | 'reply-context';
+  'ready' | 'target' | 'provider' | 'permission' | 'reply-off' | 'reply-context' | 'emoji-off';
 
 type Preferences = SettingsRecord['preferences'];
 
@@ -66,6 +66,7 @@ export function universalSetup(
       return 'reply-context';
     }
   }
+  if (operation === 'find-emoji' && !preferences.emojiFinderEnabled) return 'emoji-off';
   return 'ready';
 }
 
@@ -74,6 +75,7 @@ export function universalAdmissionMode(
   operation: UniversalOperation,
 ): TaskAdmissionMode {
   if (operation === 'translate') return preferences.mode;
+  if (operation === 'find-emoji') return 'emoji-candidates';
   return preferences.replySuggestionMode === 'direct-replace'
     ? 'suggestion-direct'
     : 'suggestion-candidates';

@@ -117,6 +117,13 @@ export function ShortcutSettings({ readAssignments, text }: ShortcutSettingsProp
               test={test}
             />
             <ShortcutRow
+              command="find-emoji"
+              label={text('shortcutEmoji')}
+              shortcut={ready.emoji}
+              text={text}
+              test={test}
+            />
+            <ShortcutRow
               command="undo-translation"
               label={text('shortcutUndo')}
               shortcut={ready.undo}

@@ -12,8 +12,7 @@ import { SiteSupport } from './site-mark';
 
 interface ContextSettingsProps {
   readonly preferences: TranslationSettingsView['preferences'];
-  readonly discordGranted: boolean;
-  readonly instagramGranted: boolean;
+  readonly siteGrants: NonNullable<TranslationSettingsView['siteGrants']>;
   readonly disabled: boolean;
   text(key: MessageKey): string;
   save(patch: PreferencesPatch, confirmation?: MessageKey): Promise<boolean>;
@@ -27,8 +26,7 @@ function asNumber(value: string): number {
 
 export function ContextSettings({
   preferences,
-  discordGranted,
-  instagramGranted,
+  siteGrants,
   disabled,
   text,
   save,
@@ -47,7 +45,7 @@ export function ContextSettings({
   const dirty =
     messageCount !== String(saved.messageCount) ||
     estimatedTokens !== String(saved.estimatedTokens);
-  const status = contextStatus({ preferences, discordGranted, instagramGranted }, text);
+  const status = contextStatus({ preferences, siteGrants }, text);
   const enabled = preferences.experimentalContextEnabled;
   const saveDisabled = disabled || saving || !enabled || !dirty || !valid;
 
@@ -181,8 +179,7 @@ export function ContextSettings({
       </SettingGroup>
       <ReplySuggestionSettings
         preferences={preferences}
-        discordGranted={discordGranted}
-        instagramGranted={instagramGranted}
+        siteGrants={siteGrants}
         disabled={disabled}
         text={text}
         save={save}

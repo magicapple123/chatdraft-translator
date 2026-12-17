@@ -1,6 +1,7 @@
-import type { DedicatedSiteId } from '../dedicated-sites';
+import { dedicatedSiteIds, type DedicatedSiteId } from '../dedicated-sites';
 import type { MessageKey } from '../i18n/en';
 import { siteMarkPaths } from './site-mark-paths';
+import { siteCopyKeys } from './sites-copy';
 
 interface SiteMarkProps {
   readonly site: DedicatedSiteId;
@@ -26,8 +27,9 @@ export function SiteSupport({ text }: { readonly text: (key: MessageKey) => stri
   return (
     <span className="site-support" role="img" aria-label={text('contextSupportedSitesAria')}>
       <span className="site-support-label">{text('contextSupportedSitesLabel')}</span>
-      <SiteMark site="discord" title={text('contextSiteDiscordTitle')} />
-      <SiteMark site="instagram" title={text('contextSiteInstagramTitle')} />
+      {dedicatedSiteIds.map((site) => (
+        <SiteMark key={site} site={site} title={text(siteCopyKeys[site].contextTitle)} />
+      ))}
     </span>
   );
 }

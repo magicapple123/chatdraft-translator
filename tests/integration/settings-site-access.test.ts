@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { noSiteGrants, type DedicatedSiteId } from '../../src/dedicated-sites';
 import { SettingsClient } from '../../src/runtime/settings-client';
 import {
   settingsPortName,
@@ -10,7 +11,7 @@ import {
 import { defaultTranslationPreferences } from '../../src/settings/translation-preferences';
 
 function readyView(
-  siteGrants: { discord: boolean; instagram: boolean },
+  siteGrants: Partial<Record<DedicatedSiteId, boolean>>,
   revision = 4,
 ): SettingsView {
   const { uiLocale, ...preferences } = defaultTranslationPreferences;
@@ -23,7 +24,7 @@ function readyView(
       providers: [],
       defaultProviderId: null,
       providerAccesses: {},
-      siteGrants,
+      siteGrants: { ...noSiteGrants, ...siteGrants },
     },
   };
 }

@@ -1,4 +1,6 @@
+import { enEmoji } from './en-emoji';
 import { shortcutMessages } from './en-shortcut';
+import { enSites } from './en-sites';
 
 export const en = {
   productName: 'ChatDraft Translator',
@@ -216,17 +218,13 @@ export const en = {
   contextIncludeMessages: 'Include recent messages',
   contextDescription:
     'When translating a whole draft, send recent messages from this conversation to your selected service.',
-  contextStatusSitesOff:
-    'Discord and Instagram access are off. Your context preferences are retained.',
+  contextStatusSitesOff: 'Site access is off. Your context preferences are retained.',
   contextStatusGrantMissing: 'Grant browser access to an enabled site to use conversation context.',
   contextStatusDraftOnly: 'Only the draft is sent, without recent messages.',
   contextStatusActive:
     'Full drafts include up to {messages} messages within about {tokens} tokens.',
   contextSiteLink: 'Go to site permissions',
   contextSupportedSitesLabel: 'Supported sites',
-  contextSupportedSitesAria: 'Supported sites: Discord server channels, Instagram direct messages',
-  contextSiteDiscordTitle: 'Discord · Server channels',
-  contextSiteInstagramTitle: 'Instagram · Direct messages',
   styleNoteSameLanguage:
     'Source and target languages match; this only shows a same-language tone rewrite and makes no model request.',
   popupProviderHeading: 'API key & model service',
@@ -292,6 +290,8 @@ export const en = {
   universalSuggestionNeedsContext:
     'Reply suggestions need conversation context on with an enabled, authorized supported site.',
   universalSuggestionStale: 'The composer changed or is unavailable. Try again.',
+  ...enSites,
+  ...enEmoji,
 } as const;
 
 export type MessageKey = keyof typeof en;

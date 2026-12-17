@@ -67,9 +67,9 @@ export async function settingsView(
   let siteGrants: SiteGrants | undefined;
   if (siteGrant) {
     const granted = await Promise.all(
-      dedicatedSiteIds.map(async (site) => (await siteGrant?.(site)) === true),
+      dedicatedSiteIds.map(async (site) => [site, (await siteGrant?.(site)) === true] as const),
     );
-    siteGrants = { discord: granted[0] === true, instagram: granted[1] === true };
+    siteGrants = Object.fromEntries(granted) as SiteGrants;
   }
   return {
     state: 'ready',

@@ -132,6 +132,40 @@ export const versionTenPreferencesSchema = z
   })
   .refine(hasValidStyleSelection);
 
+/** v11 records predate the ten-site registry and the emoji finder. */
+export const versionElevenPreferencesSchema = z
+  .strictObject({
+    uiLocale: uiLocaleSchema,
+    universalMode: z.boolean(),
+    targetLanguage: targetLanguage
+      .refine((value) => canonicalTargetLanguage(value) === value)
+      .nullable(),
+    mode: translationModeSchema,
+    styleId: styleIdSchema,
+    customStyles: customStylesSchema,
+    contextLimits: contextLimitsSchema,
+    discordEnabled: z.boolean(),
+    instagramEnabled: z.boolean(),
+    selectionTranslation: z.boolean(),
+    experimentalContextEnabled: z.boolean(),
+    replySuggestionsEnabled: z.boolean(),
+    replySuggestionMode: replySuggestionModeSchema,
+  })
+  .refine(hasValidStyleSelection);
+
+const sitePreferenceFields = {
+  discordEnabled: z.boolean(),
+  instagramEnabled: z.boolean(),
+  telegramEnabled: z.boolean(),
+  xEnabled: z.boolean(),
+  redditEnabled: z.boolean(),
+  tiktokEnabled: z.boolean(),
+  facebookEnabled: z.boolean(),
+  whatsappEnabled: z.boolean(),
+  youtubeEnabled: z.boolean(),
+  threadsEnabled: z.boolean(),
+};
+
 const currentTranslationFields = {
   universalMode: z.boolean(),
   targetLanguage: targetLanguage
@@ -141,12 +175,12 @@ const currentTranslationFields = {
   styleId: styleIdSchema,
   customStyles: customStylesSchema,
   contextLimits: contextLimitsSchema,
-  discordEnabled: z.boolean(),
-  instagramEnabled: z.boolean(),
+  ...sitePreferenceFields,
   selectionTranslation: z.boolean(),
   experimentalContextEnabled: z.boolean(),
   replySuggestionsEnabled: z.boolean(),
   replySuggestionMode: replySuggestionModeSchema,
+  emojiFinderEnabled: z.boolean(),
 };
 
 export const translationPreferencesSchema = z
@@ -182,10 +216,19 @@ export const defaultTranslationPreferences: TranslationPreferences = {
   ...defaultTranslationCustomization,
   discordEnabled: false,
   instagramEnabled: false,
+  telegramEnabled: false,
+  xEnabled: false,
+  redditEnabled: false,
+  tiktokEnabled: false,
+  facebookEnabled: false,
+  whatsappEnabled: false,
+  youtubeEnabled: false,
+  threadsEnabled: false,
   selectionTranslation: false,
   experimentalContextEnabled: false,
   replySuggestionsEnabled: false,
   replySuggestionMode: defaultReplySuggestionMode,
+  emojiFinderEnabled: false,
 };
 
 export const preferencesPatchSchema = z
@@ -194,6 +237,14 @@ export const preferencesPatchSchema = z
     universalMode: z.boolean().optional(),
     discordEnabled: z.boolean().optional(),
     instagramEnabled: z.boolean().optional(),
+    telegramEnabled: z.boolean().optional(),
+    xEnabled: z.boolean().optional(),
+    redditEnabled: z.boolean().optional(),
+    tiktokEnabled: z.boolean().optional(),
+    facebookEnabled: z.boolean().optional(),
+    whatsappEnabled: z.boolean().optional(),
+    youtubeEnabled: z.boolean().optional(),
+    threadsEnabled: z.boolean().optional(),
     targetLanguage: targetLanguage.nullable().optional(),
     mode: translationModeSchema.optional(),
     styleId: styleIdSchema.optional(),
@@ -202,6 +253,7 @@ export const preferencesPatchSchema = z
     experimentalContextEnabled: z.boolean().optional(),
     replySuggestionsEnabled: z.boolean().optional(),
     replySuggestionMode: replySuggestionModeSchema.optional(),
+    emojiFinderEnabled: z.boolean().optional(),
   })
   .refine((patch) => Object.values(patch).some((value) => value !== undefined));
 

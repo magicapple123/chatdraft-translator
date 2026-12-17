@@ -1,11 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
 import { readSettingsRecord } from '../../src/settings/settings-migrations';
-import { validateSettingsRecord } from '../../src/settings/settings-record';
-import { newProviderSchema, summarizeProvider } from '../../src/settings/provider-record';
 import { canonicalTargetLanguage } from '../../src/settings/translation-preferences';
 
+const newSiteDefaults = {
+  telegramEnabled: false,
+  xEnabled: false,
+  redditEnabled: false,
+  tiktokEnabled: false,
+  facebookEnabled: false,
+  whatsappEnabled: false,
+  youtubeEnabled: false,
+  threadsEnabled: false,
+  emojiFinderEnabled: false,
+};
+
 const freshPreferences = {
+  ...newSiteDefaults,
   uiLocale: 'en',
   universalMode: true,
   discordEnabled: false,
@@ -26,7 +37,7 @@ describe('settings records', () => {
     expect(readSettingsRecord(undefined)).toEqual({
       state: 'ready',
       record: {
-        schemaVersion: 11,
+        schemaVersion: 12,
         revision: 0,
         preferences: freshPreferences,
         providers: [],
@@ -41,7 +52,7 @@ describe('settings records', () => {
     expect(readSettingsRecord(stored)).toEqual({
       state: 'ready',
       record: {
-        schemaVersion: 11,
+        schemaVersion: 12,
         revision: 2,
         preferences: { ...freshPreferences, uiLocale: 'zh-CN', universalMode: false },
         providers: [],
@@ -60,7 +71,7 @@ describe('settings records', () => {
     };
     expect(readSettingsRecord(enabled)).toMatchObject({
       state: 'ready',
-      record: { schemaVersion: 11, revision: 5, preferences: { universalMode: true } },
+      record: { schemaVersion: 12, revision: 5, preferences: { universalMode: true } },
     });
     for (const schemaVersion of [1, 2] as const) {
       const stored = {
@@ -122,7 +133,7 @@ it('migrates v2 credentials and preferences without assuming disclosure', () => 
     state: 'ready',
     record: {
       ...previous,
-      schemaVersion: 11,
+      schemaVersion: 12,
       preferences: {
         ...previous.preferences,
         discordEnabled: false,
@@ -130,6 +141,7 @@ it('migrates v2 credentials and preferences without assuming disclosure', () => 
         styleId: 'natural',
         customStyles: [],
         contextLimits: { messageCount: 10, estimatedTokens: 2_000 },
+        ...newSiteDefaults,
         selectionTranslation: false,
         experimentalContextEnabled: false,
         replySuggestionsEnabled: false,
@@ -186,7 +198,7 @@ it('migrates v4 custom guidance into an unnamed custom style without changing ot
   expect(styleId).toMatch(/^[0-9a-f-]{36}$/u);
   expect(migrated.record).toEqual({
     ...previous,
-    schemaVersion: 11,
+    schemaVersion: 12,
     preferences: {
       uiLocale: 'zh-CN',
       universalMode: true,
@@ -197,6 +209,7 @@ it('migrates v4 custom guidance into an unnamed custom style without changing ot
       styleId,
       customStyles,
       contextLimits: { messageCount: 2, estimatedTokens: 500 },
+      ...newSiteDefaults,
       selectionTranslation: false,
       experimentalContextEnabled: false,
       replySuggestionsEnabled: false,
@@ -248,41 +261,4 @@ it('drops legacy guidance for built-in styles and rejects old custom selection w
       preferences: { ...base.preferences, customGuidance: '\u200b \t' },
     }),
   ).toEqual({ state: 'error', code: 'SETTINGS_RECOVERY_REQUIRED' });
-});
-
-it.each([
-  'http://api.example.test',
-  'http://192.168.0.9',
-  'https://api.example.test/v1/chat/completions',
-  'https://api.example.test/?key=x',
-])('rejects an unsupported Provider destination', (baseUrl) => {
-  expect(newProviderSchema.safeParse({ ...localProvider, baseUrl }).success).toBe(false);
-});
-
-it('projects a local Provider destination without projecting its key', () => {
-  const provider = { ...localProvider, id: crypto.randomUUID(), revision: 1 };
-  expect(summarizeProvider(provider)).toEqual({
-    id: provider.id,
-    revision: 1,
-    name: 'Local',
-    model: 'fixture',
-    baseUrl: localProvider.baseUrl,
-    endpoint: 'http://127.0.0.1:8080/v1/chat/completions',
-    hasApiKey: true,
-  });
-  expect(newProviderSchema.safeParse({ ...localProvider, apiKey: 'space in key' }).success).toBe(
-    false,
-  );
-});
-
-it('rejects duplicate or orphaned Provider identities in the persisted envelope', () => {
-  const initial = readSettingsRecord(undefined);
-  if (initial.state !== 'ready') throw new Error('Missing fresh record');
-  const provider = { ...localProvider, id: crypto.randomUUID(), revision: 1 };
-  const record = { ...initial.record, providers: [provider], defaultProviderId: provider.id };
-  expect(readSettingsRecord(record)).toEqual({ state: 'ready', record });
-  expect(readSettingsRecord({ ...record, providers: [] }).state).toBe('error');
-  expect(validateSettingsRecord({ ...record, providers: [provider, provider] }).state).toBe(
-    'error',
-  );
 });

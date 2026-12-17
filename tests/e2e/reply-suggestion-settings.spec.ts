@@ -19,7 +19,7 @@ test('keeps reply suggestions off and disabled until conversation context is ava
   expect(await description.textContent()).not.toContain('Discord');
   expect(await description.textContent()).not.toContain('Instagram');
   const support = section.getByRole('img', {
-    name: 'Supported sites: Discord server channels, Instagram direct messages',
+    name: 'Supported sites: Discord, Instagram, Telegram, X, Reddit, TikTok, Facebook, WhatsApp, YouTube, Threads',
   });
   await expect(support).toBeVisible();
   await expect(support.locator('.site-mark[data-site="discord"]')).toHaveAttribute(
@@ -59,7 +59,7 @@ test('keeps reply suggestions off and disabled until conversation context is ava
   await expect(zhDescription).not.toContainText('Discord');
   await expect(zhDescription).not.toContainText('Instagram');
   const zhSupport = zh.getByRole('img', {
-    name: '支持的站点：Discord 服务器频道、Instagram 私信',
+    name: '支持的站点：Discord、Instagram、Telegram、X、Reddit、TikTok、Facebook、WhatsApp、YouTube、Threads',
   });
   await expect(zhSupport).toBeVisible();
   await expect(zhSupport.locator('.site-mark[data-site="discord"]')).toHaveAttribute(
@@ -137,7 +137,7 @@ packagedTest(
       };
     });
     expect(saved).toEqual({
-      schemaVersion: 11,
+      schemaVersion: 12,
       enabled: true,
       mode: 'direct-replace',
     });

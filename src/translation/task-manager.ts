@@ -1,3 +1,5 @@
+import { composeEmojiFinderPrompt } from './emoji-finder-prompt';
+import { parseEmojiCandidates } from './emoji-finder-parse';
 import { composeTranslationPrompt, PromptError } from './prompt-composer';
 import type { CompletedTranslation, ProviderMessage, TranslationProvider } from './provider';
 import { ProviderError } from './provider-errors';
@@ -7,6 +9,7 @@ import type {
   CancelTranslationReason,
   ComposerScope,
   ObserveTaskProgress,
+  StartFindEmojiTask,
   StartReplySuggestionTask,
   StartTranslationTask,
   TaskOutcome,
@@ -47,6 +50,10 @@ export class TranslationTaskManager {
     observer?: ObserveTaskProgress,
   ): Promise<TaskOutcome> {
     return this.launch(input, (key, task) => this.runSuggestion(key, task, input, observer));
+  }
+
+  startFindEmoji(input: StartFindEmojiTask): Promise<TaskOutcome> {
+    return this.launch(input, (key, task) => this.runEmoji(key, task, input));
   }
 
   cancel(scope: ComposerScope, taskId: string, reason: CancelTranslationReason = 'user'): boolean {
@@ -149,6 +156,31 @@ export class TranslationTaskManager {
           ? { kind: 'complete', mode, text: parsed as string }
           : { kind: 'complete', mode, suggestions: parsed as SuggestionCandidates },
       );
+    } catch (error) {
+      this.fail(key, task, error);
+    }
+  }
+
+  private async runEmoji(
+    key: string,
+    task: InFlightTask,
+    input: StartFindEmojiTask,
+  ): Promise<void> {
+    try {
+      const { messages } = composeEmojiFinderPrompt({
+        description: input.request,
+        locale: input.locale,
+      });
+      if (!this.canContinue(key, task)) return;
+      const result = await this.callProvider(key, task, input, messages, undefined);
+      if (!result) return;
+      const candidates = parseEmojiCandidates(result.text);
+      if (!this.canContinue(key, task)) return;
+      if (!candidates) {
+        this.settle(key, task, { kind: 'failed', code: 'PROVIDER_INVALID_RESPONSE' });
+        return;
+      }
+      this.settle(key, task, { kind: 'complete', mode: 'emoji-candidates', candidates });
     } catch (error) {
       this.fail(key, task, error);
     }

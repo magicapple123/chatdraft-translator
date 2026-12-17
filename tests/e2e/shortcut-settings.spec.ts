@@ -34,17 +34,20 @@ test('shows read-only browser shortcuts with inline testing in English and Simpl
 
   const translate = options.getByRole('group', { name: 'Translate draft' });
   const replySuggestion = options.getByRole('group', { name: 'Suggest a reply' });
+  const emoji = options.getByRole('group', { name: 'Find emoji' });
   const undo = options.getByRole('group', { name: 'Undo translation' });
   await expect(translate.locator('.shortcut-chord')).toHaveAttribute('aria-label', 'Ctrl+Shift+9');
   await expect(replySuggestion.locator('.shortcut-chord')).toHaveAttribute(
     'aria-label',
     'Ctrl+Shift+7',
   );
+  await expect(emoji.locator('.shortcut-chord')).toHaveAttribute('aria-label', 'Ctrl+Shift+6');
   await expect(undo.locator('.shortcut-chord')).toHaveAttribute('aria-label', 'Ctrl+Shift+8');
   const rows = options.locator('.shortcut-browser-list > *');
   await expect(rows.nth(0)).toHaveAttribute('role', 'group');
   await expect(rows.nth(1)).toContainText('Suggest a reply');
-  await expect(rows.nth(2)).toContainText('Undo translation');
+  await expect(rows.nth(2)).toContainText('Find emoji');
+  await expect(rows.nth(3)).toContainText('Undo translation');
   await expect(options.locator('.shortcut-note').first()).toContainText(
     'Actual translation, reply suggestions, or undo still depends on the current page and input field.',
   );

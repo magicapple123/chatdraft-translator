@@ -127,7 +127,7 @@ test('reads and saves popup preferences and routes to settings destinations', as
     };
     return { schemaVersion: record.schemaVersion, ...record.preferences };
   });
-  expect(saved.schemaVersion).toBe(11);
+  expect(saved.schemaVersion).toBe(12);
   expect(saved.targetLanguage).toBe('ja');
   expect(saved.styleId).toBe('friendly');
   await popup.screenshot({ path: info.outputPath('popup-settings.png') });

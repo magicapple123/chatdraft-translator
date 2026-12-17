@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { noSiteGrants } from '../../src/dedicated-sites';
 import {
   settingsPortName,
   settingsProtocolVersion,
@@ -50,7 +51,7 @@ function result(
 
 describe('site grant gating', () => {
   it('refuses an ungranted Instagram enable, accepts the granted site, and reports both grants', async () => {
-    const grants = { discord: true, instagram: false };
+    const grants: Record<string, boolean> = { ...noSiteGrants, discord: true, instagram: false };
     let stored: Record<string, unknown> = {};
     const area = {
       setAccessLevel: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
@@ -63,7 +64,7 @@ describe('site grant gating', () => {
       new SettingsStore(createTrustedStorage(area)),
       pages,
       undefined,
-      async (site) => grants[site],
+      async (site) => grants[site] === true,
     );
     const port = fakePort();
     connect(port);
