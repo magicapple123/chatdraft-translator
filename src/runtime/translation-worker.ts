@@ -1,7 +1,9 @@
 import type {
   ComposerScope,
   StartTranslationTask,
-  TranslationMode,
+  TaskAdmissionMode,
+  TaskOutcome,
+  TaskProgress,
 } from '../translation/task-contract';
 import type { TranslationTaskManager } from '../translation/task-manager';
 import {
@@ -20,9 +22,13 @@ export interface TranslationRoute {
   readonly scope: ComposerScope;
   readonly url: string;
   readonly path: TranslationPath;
+  readonly operation: 'translate' | 'suggest-reply';
 }
 
-type TaskSettings = Omit<StartTranslationTask, 'scope' | 'taskId' | 'draft' | 'context'>;
+type TaskSettings = Omit<
+  StartTranslationTask,
+  'scope' | 'taskId' | 'draft' | 'context' | 'mode'
+> & { readonly mode: TaskAdmissionMode };
 
 interface WorkerAuthority {
   readonly extensionId: string;
@@ -105,7 +111,7 @@ export function createTranslationWorker(
     if (port.name !== translationPortName) return;
 
     let stage: 'waiting' | 'authorizing' | 'ready' | 'running' | 'settled' | 'closed' = 'waiting';
-    let admission: TranslationMode | undefined;
+    let admission: TaskAdmissionMode | undefined;
     let binding: Connection | undefined;
     let key: string | undefined;
     let taskId: string | undefined;
@@ -190,7 +196,8 @@ export function createTranslationWorker(
         message.kind !== 'translation.start' ||
         stage !== 'ready' ||
         message.path !== route.path ||
-        message.taskId !== taskId
+        message.taskId !== taskId ||
+        message.operation !== route.operation
       ) {
         return refuse('TRANSLATION_INVALID_MESSAGE');
       }
@@ -203,25 +210,58 @@ export function createTranslationWorker(
       if (!settings || settings.mode !== admission) return refuse('TRANSLATION_UNAUTHORIZED');
       clearTimeout(admissionTimer);
 
-      const { identity, ...outcome } = await manager.start(
-        {
-          ...settings,
-          scope: route.scope,
-          taskId: message.taskId,
-          draft: message.draft,
-          context: message.context,
-        },
-        (progress) => {
-          if (stage === 'running') {
-            send({
-              version,
-              kind: 'translation.progress',
-              taskId: progress.identity.taskId,
-              textDelta: progress.textDelta,
-            });
-          }
-        },
-      );
+      const observer = (progress: TaskProgress): void => {
+        if (stage === 'running') {
+          send({
+            version,
+            kind: 'translation.progress',
+            taskId: progress.identity.taskId,
+            textDelta: progress.textDelta,
+          });
+        }
+      };
+      let task: Promise<TaskOutcome>;
+      if (message.operation === 'suggest-reply') {
+        const { mode } = settings;
+        if (
+          (mode !== 'suggestion-direct' && mode !== 'suggestion-candidates') ||
+          message.request === undefined
+        ) {
+          return refuse('TRANSLATION_UNAUTHORIZED');
+        }
+        task = manager.startReplySuggestion(
+          {
+            ...settings,
+            mode,
+            operation: 'suggest-reply',
+            scope: route.scope,
+            taskId: message.taskId,
+            request: message.request,
+            ...(message.previousSuggestion !== undefined && {
+              previousSuggestion: message.previousSuggestion,
+            }),
+            context: message.context,
+          },
+          observer,
+        );
+      } else {
+        const { mode } = settings;
+        if (mode !== 'instant-replace' && mode !== 'preview-before-replace') {
+          return refuse('TRANSLATION_UNAUTHORIZED');
+        }
+        task = manager.start(
+          {
+            ...settings,
+            mode,
+            scope: route.scope,
+            taskId: message.taskId,
+            draft: message.draft,
+            context: message.context,
+          },
+          observer,
+        );
+      }
+      const { identity, ...outcome } = await task;
       if (stage !== 'running') return;
       stage = 'settled';
       send({ version, kind: 'translation.result', taskId: identity.taskId, outcome });

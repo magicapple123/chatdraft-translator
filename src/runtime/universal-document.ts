@@ -13,10 +13,7 @@ import { HostEditLeases } from '../website-integration/editor/host-edit';
 import { isRegularEditorDocument } from '../website-integration/universal/eligibility';
 import {
   createInvocationField,
-  focusedFieldSelection,
   focusedInvocationEditor,
-  runUniversalTask,
-  type InvocationSelection,
   type InvocationField as Field,
 } from './universal-action';
 import {
@@ -27,9 +24,9 @@ import {
   type UniversalScope,
 } from './translation-wire';
 import { createResultRenderer } from './universal-result-renderer';
+import { createTaskRunner } from './universal-runner';
 
 type Prepare = Extract<UniversalMessage, { kind: 'universal.prepare' }>;
-type Translate = Extract<UniversalMessage, { kind: 'universal.translate' }>;
 interface Visit {
   readonly scope: UniversalScope;
   readonly lifetime: AbortController;
@@ -62,7 +59,10 @@ export function installUniversalDocument(document: Document): void {
     if (current) {
       clearTimeout(current.timer);
       current.lifetime.abort();
-      for (const field of current.fields.values()) field.task.cancel();
+      for (const field of current.fields.values()) {
+        field.task.cancel();
+        field.lastSuggestion = undefined;
+      }
     }
     hide();
   }
@@ -123,8 +123,13 @@ export function installUniversalDocument(document: Document): void {
       element.addEventListener(
         'input',
         (event) => {
-          if (!event.isTrusted || (!watched.undo && shown?.state.kind !== 'preview')) return;
-          if (!watched.undo && shown?.field !== watched) return;
+          if (!event.isTrusted) return;
+          watched.lastSuggestion = undefined;
+          const kind = shown?.state.kind;
+          const cancellable =
+            watched.undo ||
+            (shown?.field === watched && (kind === 'preview' || kind === 'suggestion-choices'));
+          if (!cancellable) return;
           watched.run += 1;
           watched.undo = false;
           watched.task.cancel();
@@ -169,6 +174,7 @@ export function installUniversalDocument(document: Document): void {
       if (action === 'undo') {
         field.undo = false;
         const kind = await field.task.undo();
+        field.lastSuggestion = undefined;
         if (live(current) && field.run === run) {
           status(field, kind === 'applied' ? 'universalRestored' : outcomeMessage({ kind }));
         }
@@ -180,79 +186,31 @@ export function installUniversalDocument(document: Document): void {
     }
   }
 
-  const shownField = () => shown?.field;
-  const render = createResultRenderer<Visit>({ live, shownField, show, status, finish });
-
-  async function translate(current: Visit, message: Translate): Promise<void> {
-    const claim = current.claim;
-    if (
-      !claim ||
-      claim.id !== message.claimId ||
-      claim.field.id !== message.composerId ||
-      claim.field.path !== message.path
-    )
-      return;
-    current.claim = undefined;
-    const { field } = claim;
-    const { element, readiness } = field;
-    if (
-      !readiness.idle ||
-      readiness.revision !== claim.revision ||
-      focusedInvocationEditor(document, [field.path])?.element !== element
-    )
-      return;
-    const selectionResult: InvocationSelection = current.selectionTranslation
-      ? focusedFieldSelection(document, field.path, element)
-      : { kind: 'none' };
-    if (selectionResult.kind === 'unavailable') {
-      field.run += 1;
-      field.undo = false;
-      field.task.cancel();
-      status(field, 'universalSelectionUnavailable');
-      return;
+  async function choose(current: Visit, field: Field, run: number, index: number): Promise<void> {
+    if (field.run !== run || field.finishing) return;
+    field.finishing = true;
+    try {
+      if (!(await verify(current, field.path)) || field.run !== run) return;
+      if (panel?.ownsFocus(field.element)) field.element.focus({ preventScroll: true });
+      if (!editorHasFocus(field.element) || !field.readiness.idle) return;
+      render(current, field, run, await field.task.chooseSuggestion(index));
+    } finally {
+      field.finishing = false;
     }
-    const selection = selectionResult.kind === 'range' ? selectionResult.range : undefined;
-    field.selectionUsed = !!selection;
-    const run = ++field.run;
-    const owned = () => live(current) && run === field.run;
-    const ready = () => owned() && readiness.idle && readiness.revision === claim.revision;
-    field.undo = false;
-    field.task.cancel();
-    const cancel = () => {
-      field.run += 1;
-      field.task.cancel();
-      status(field, 'universalCancelled');
-    };
-    show(field, { kind: 'working', streaming: false, cancel });
-    let streaming = false;
-    const result = await runUniversalTask({
-      document,
-      element,
-      message,
-      scope: current.scope,
-      task: field.task,
-      leases,
-      contextMessageLimit: current.contextMessageLimit,
-      ...(selection && { selection }),
-      owned,
-      ready,
-      idle: () => readiness.idle,
-      verify: () => verify(current, field.path),
-      progress() {
-        if (!streaming && owned() && shown?.field === field) {
-          streaming = true;
-          show(field, { kind: 'working', streaming, cancel });
-        }
-      },
-      disconnected() {
-        if (owned() && !field.finishing) {
-          field.undo = false;
-          if (shown?.field === field) status(field, 'universalFailed');
-        }
-      },
-    });
-    render(current, field, run, result);
   }
+
+  const shownField = () => shown?.field;
+  const render = createResultRenderer<Visit>({ live, shownField, show, status, finish, choose });
+  const runner = createTaskRunner<Visit>({
+    document,
+    leases,
+    live,
+    shownField,
+    show,
+    status,
+    render,
+    verify,
+  });
 
   document.defaultView?.addEventListener('pagehide', reset);
   document.defaultView?.navigation?.addEventListener('currententrychange', reset);
@@ -271,7 +229,10 @@ export function installUniversalDocument(document: Document): void {
     if (!current || current.scope.leaseId !== message.leaseId || !live(current)) return;
     switch (message.kind) {
       case 'universal.translate':
-        void translate(current, message).catch(() => reset());
+        void runner.translate(current, message).catch(() => reset());
+        break;
+      case 'universal.suggest':
+        void runner.suggest(current, message).catch(() => reset());
         break;
       case 'universal.undo': {
         const element = document.activeElement;

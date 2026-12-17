@@ -1,10 +1,13 @@
 import { composeTranslationPrompt, PromptError } from './prompt-composer';
-import type { TranslationProvider } from './provider';
+import type { CompletedTranslation, ProviderMessage, TranslationProvider } from './provider';
 import { ProviderError } from './provider-errors';
+import { composeReplySuggestionPrompt } from './reply-suggestion-prompt';
+import { parseReplySuggestion, type SuggestionCandidates } from './reply-suggestion-parse';
 import type {
   CancelTranslationReason,
   ComposerScope,
   ObserveTaskProgress,
+  StartReplySuggestionTask,
   StartTranslationTask,
   TaskOutcome,
   TaskTerminalState,
@@ -19,6 +22,11 @@ interface InFlightTask {
   timer: ReturnType<typeof setTimeout> | undefined;
 }
 
+interface ProviderInput {
+  readonly provider: StartTranslationTask['provider'];
+  readonly timeoutMs: number;
+}
+
 const maxTaskTimeoutMs = 120_000;
 
 function scopeKey({ tabId, frameId, documentId, composerId }: ComposerScope): string {
@@ -31,6 +39,28 @@ export class TranslationTaskManager {
   constructor(private readonly provider: TranslationProvider) {}
 
   start(input: StartTranslationTask, observer?: ObserveTaskProgress): Promise<TaskOutcome> {
+    return this.launch(input, (key, task) => this.runTranslation(key, task, input, observer));
+  }
+
+  startReplySuggestion(
+    input: StartReplySuggestionTask,
+    observer?: ObserveTaskProgress,
+  ): Promise<TaskOutcome> {
+    return this.launch(input, (key, task) => this.runSuggestion(key, task, input, observer));
+  }
+
+  cancel(scope: ComposerScope, taskId: string, reason: CancelTranslationReason = 'user'): boolean {
+    const key = scopeKey(scope);
+    const task = this.active.get(key);
+    if (task?.identity.taskId !== taskId) return false;
+    this.settle(key, task, { kind: 'cancelled', reason }, true);
+    return true;
+  }
+
+  private launch(
+    input: TranslationTaskIdentity & { readonly timeoutMs: number },
+    run: (key: string, task: InFlightTask) => Promise<void>,
+  ): Promise<TaskOutcome> {
     const { tabId, frameId, documentId, composerId } = input.scope;
     const scope = Object.freeze({ tabId, frameId, documentId, composerId });
     const identity = Object.freeze({ scope, taskId: input.taskId });
@@ -56,46 +86,22 @@ export class TranslationTaskManager {
         return;
       }
       task.timer = setTimeout(() => this.expire(key, task), timeoutMs);
-      void this.run(key, task, input, observer);
+      void run(key, task);
     });
   }
 
-  cancel(scope: ComposerScope, taskId: string, reason: CancelTranslationReason = 'user'): boolean {
-    const key = scopeKey(scope);
-    const task = this.active.get(key);
-    if (task?.identity.taskId !== taskId) return false;
-    this.settle(key, task, { kind: 'cancelled', reason }, true);
-    return true;
-  }
-
-  private async run(
+  private async runTranslation(
     key: string,
     task: InFlightTask,
     input: StartTranslationTask,
     observer: ObserveTaskProgress | undefined,
   ): Promise<void> {
     try {
-      const { mode, timeoutMs } = input;
+      const { mode } = input;
       const { messages, context } = composeTranslationPrompt(input);
       if (!this.canContinue(key, task)) return;
-      const { configurationId, configurationRevision, baseUrl, apiKey, model } = input.provider;
-      const result = await this.provider.translate(
-        { configurationId, configurationRevision, baseUrl, apiKey, model, messages },
-        {
-          signal: task.controller.signal,
-          timeoutMs,
-          onProgress: ({ textDelta }) => {
-            if (!this.canContinue(key, task)) return;
-            try {
-              observer?.({ kind: 'progress', identity: task.identity, textDelta });
-            } catch {
-              // Presentation failure cannot settle the translation.
-            }
-          },
-        },
-      );
-      if (!this.canContinue(key, task)) return;
-
+      const result = await this.callProvider(key, task, input, messages, observer);
+      if (!result) return;
       const completion = { kind: 'complete' as const, text: result.text };
       this.settle(
         key,
@@ -105,13 +111,82 @@ export class TranslationTaskManager {
           : { ...completion, mode, contextCount: context.length },
       );
     } catch (error) {
-      if (!this.canContinue(key, task)) return;
-      const code =
-        error instanceof PromptError || error instanceof ProviderError
-          ? error.code
-          : 'PROVIDER_INVALID_RESPONSE';
-      this.settle(key, task, { kind: 'failed', code });
+      this.fail(key, task, error);
     }
+  }
+
+  private async runSuggestion(
+    key: string,
+    task: InFlightTask,
+    input: StartReplySuggestionTask,
+    observer: ObserveTaskProgress | undefined,
+  ): Promise<void> {
+    try {
+      const { mode } = input;
+      const { messages } = composeReplySuggestionPrompt({
+        mode,
+        request: input.request,
+        ...(input.previousSuggestion !== undefined && {
+          previousSuggestion: input.previousSuggestion,
+        }),
+        targetLanguage: input.targetLanguage,
+        ...(input.style !== undefined && { style: input.style }),
+        context: input.context,
+        ...(input.contextLimits !== undefined && { contextLimits: input.contextLimits }),
+        ...(input.trustedContextWindowTokens !== undefined && {
+          trustedContextWindowTokens: input.trustedContextWindowTokens,
+        }),
+      });
+      if (!this.canContinue(key, task)) return;
+      const result = await this.callProvider(key, task, input, messages, observer);
+      if (!result) return;
+      const parsed = parseReplySuggestion(result.text, mode);
+      if (!this.canContinue(key, task)) return;
+      this.settle(
+        key,
+        task,
+        mode === 'suggestion-direct'
+          ? { kind: 'complete', mode, text: parsed as string }
+          : { kind: 'complete', mode, suggestions: parsed as SuggestionCandidates },
+      );
+    } catch (error) {
+      this.fail(key, task, error);
+    }
+  }
+
+  private async callProvider(
+    key: string,
+    task: InFlightTask,
+    input: ProviderInput,
+    messages: readonly ProviderMessage[],
+    observer: ObserveTaskProgress | undefined,
+  ): Promise<CompletedTranslation | undefined> {
+    const { configurationId, configurationRevision, baseUrl, apiKey, model } = input.provider;
+    const result = await this.provider.translate(
+      { configurationId, configurationRevision, baseUrl, apiKey, model, messages },
+      {
+        signal: task.controller.signal,
+        timeoutMs: input.timeoutMs,
+        onProgress: ({ textDelta }) => {
+          if (!this.canContinue(key, task)) return;
+          try {
+            observer?.({ kind: 'progress', identity: task.identity, textDelta });
+          } catch {
+            // Presentation failure cannot settle the translation.
+          }
+        },
+      },
+    );
+    return this.canContinue(key, task) ? result : undefined;
+  }
+
+  private fail(key: string, task: InFlightTask, error: unknown): void {
+    if (!this.canContinue(key, task)) return;
+    const code =
+      error instanceof PromptError || error instanceof ProviderError
+        ? error.code
+        : 'PROVIDER_INVALID_RESPONSE';
+    this.settle(key, task, { kind: 'failed', code });
   }
 
   private canContinue(key: string, task: InFlightTask): boolean {

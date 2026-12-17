@@ -1,5 +1,4 @@
 import type { MessageKey } from './en';
-
 export const zhCN = {
   productName: 'ChatDraft Translator',
   settingsTitle: '设置',
@@ -28,6 +27,7 @@ export const zhCN = {
   setupGoToDestination: '前往接收地址',
   shortcutsHeading: '键盘快捷键',
   shortcutTranslate: '翻译草稿',
+  shortcutReplySuggestion: '生成回复建议',
   shortcutUnassigned: '未设置',
   shortcutUnavailable: '暂时无法读取快捷键，请检查浏览器设置。',
   shortcutLoading: '正在查看快捷键…',
@@ -50,7 +50,7 @@ export const zhCN = {
   shortcutTestSuccess: '已识别快捷键。浏览器已把该快捷键发送给本扩展。',
   shortcutTestTimeout: '未收到快捷键事件。该组合键可能已被系统、浏览器或其他扩展占用，或未生效。',
   shortcutTestNote:
-    '“测试”只确认浏览器能否把按键作为扩展命令发送给本扩展；实际翻译/撤销效果仍取决于当前页面与输入框。被系统、浏览器或其他扩展占用的组合键不会到达扩展。',
+    '“测试”只确认浏览器能否把按键作为扩展命令发送给本扩展；实际翻译、回复建议或撤销效果仍取决于当前页面与输入框。被系统、浏览器或其他扩展占用的组合键不会到达扩展。',
   translationHeading: '翻译',
   targetLanguage: '目标语言',
   chooseTargetLanguage: '选择语言',
@@ -269,4 +269,31 @@ export const zhCN = {
   providerAccessAllowedShort: '已授权',
   providerAccessNotAuthorized: '未授权',
   shortcutUndo: '撤销翻译',
+  replySuggestionsHeading: '回复建议',
+  replySuggestionsToggle: '启用回复建议',
+  replySuggestionsDescription:
+    '在 Discord 或 Instagram 聊天输入框中输入要求（例如“我该如何回复？”）后按快捷键生成回复建议，并使用当前目标语言。需要先开启对话上下文。',
+  replySuggestionsNeedsContext:
+    '请先在“对话上下文”中开启参考，并启用、授权 Discord 或 Instagram，且消息数和 Token 上限大于 0。',
+  replySuggestionMode: '呈现方式',
+  replySuggestionModeCandidates: '展示 3 条候选回复',
+  replySuggestionModeDirect: '直接替换输入框',
+  replySuggestionModeCandidatesNote:
+    '生成后列出 3 条建议，点击其中一条才会替换当前内容；再次按快捷键可重新生成一批。',
+  replySuggestionModeDirectNote: '生成后直接替换当前内容；未改动输入框时再次按快捷键可换种说法。',
+  replySuggestionsNote:
+    '仅适用于已启用并授权的 Discord 和 Instagram 页面，且对话上下文已开启。不会发送消息。',
+  universalSuggesting: '正在生成回复建议…',
+  universalSuggestionApplied: '已填入回复建议。',
+  universalSuggestionChooseTitle: '选择回复建议',
+  universalSuggestionCancelled: '已取消回复建议。',
+  universalSuggestionFailed: '无法生成回复建议，请重试。',
+  universalSuggestionTimedOut: '生成回复建议超时，请重试。',
+  universalSuggestionNoContext: '未读取到可参考的聊天记录，请确认当前聊天有消息后再试。',
+  universalSuggestionEmpty: '请先输入回复要求。',
+  universalSuggestionTooLong: '回复要求或其他输入过长，请缩短后重试。',
+  universalSuggestionOff: '请先在设置的实验性功能中开启回复建议。',
+  universalSuggestionNeedsContext:
+    '回复建议需要先开启“参考当前对话上下文”，并启用、授权一个支持站点。',
+  universalSuggestionStale: '输入框已变化或当前页面不可用，请重试。',
 } satisfies Record<MessageKey, string>;

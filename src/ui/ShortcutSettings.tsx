@@ -110,6 +110,13 @@ export function ShortcutSettings({ readAssignments, text }: ShortcutSettingsProp
               test={test}
             />
             <ShortcutRow
+              command="suggest-reply"
+              label={text('shortcutReplySuggestion')}
+              shortcut={ready.replySuggestion}
+              text={text}
+              test={test}
+            />
+            <ShortcutRow
               command="undo-translation"
               label={text('shortcutUndo')}
               shortcut={ready.undo}

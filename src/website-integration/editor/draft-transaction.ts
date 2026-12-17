@@ -3,7 +3,6 @@ import type { DraftSnapshot } from './editor-contract';
 import type { EditorSession } from './editor-session';
 import { editorHostTimeoutMs } from './host-edit';
 
-type CompletedTask = Extract<TaskOutcome, { kind: 'complete' }>;
 const usableText = /[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u;
 
 export interface DraftTask {
@@ -23,7 +22,10 @@ export type DraftWriteResult =
   | { readonly kind: 'refused' }
   | { readonly kind: 'unconfirmed' };
 
-function sameTask(task: DraftTask, outcome: CompletedTask): boolean {
+function sameTask(
+  task: DraftTask,
+  outcome: { readonly identity: TranslationTaskIdentity },
+): boolean {
   const { identity } = outcome;
   const scope = task.snapshot.scope;
   return (
@@ -48,6 +50,7 @@ export class DraftTransaction {
   ): Promise<DraftWriteResult> {
     if (
       outcome?.kind !== 'complete' ||
+      (outcome.mode !== 'instant-replace' && outcome.mode !== 'preview-before-replace') ||
       !sameTask(task, outcome) ||
       !usableText.test(task.snapshot.text) ||
       !usableText.test(outcome.text) ||
@@ -57,6 +60,21 @@ export class DraftTransaction {
     }
     const canWrite = () => task.canAccess() && task.isCurrent(outcome.identity);
     const result = await this.write(task.snapshot, outcome.text, canWrite);
+    if (result.kind === 'applied') this.verified.add(result.write);
+    return result;
+  }
+
+  /** Writes an already validated reply suggestion through the same verified path. */
+  async commitSuggestion(task: DraftTask, text: string): Promise<DraftWriteResult> {
+    if (!usableText.test(task.snapshot.text) || !usableText.test(text) || !task.canAccess()) {
+      return { kind: 'refused' };
+    }
+    const identity: TranslationTaskIdentity = {
+      scope: task.snapshot.scope,
+      taskId: task.taskId,
+    };
+    const canWrite = () => task.canAccess() && task.isCurrent(identity);
+    const result = await this.write(task.snapshot, text, canWrite);
     if (result.kind === 'applied') this.verified.add(result.write);
     return result;
   }

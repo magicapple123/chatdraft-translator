@@ -3,7 +3,11 @@ import { z } from 'zod';
 export const shortcutTestPortName = 'chatdraft.shortcut-test';
 export const shortcutTestProtocolVersion = 1;
 
-export const shortcutTestCommands = ['translate-draft', 'undo-translation'] as const;
+export const shortcutTestCommands = [
+  'translate-draft',
+  'suggest-reply',
+  'undo-translation',
+] as const;
 export type ShortcutTestCommand = (typeof shortcutTestCommands)[number];
 
 export const shortcutTestMessageSchema = z.discriminatedUnion('kind', [

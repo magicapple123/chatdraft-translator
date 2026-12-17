@@ -14,6 +14,8 @@ export function readUniversalConfiguration(record: SettingsRecord) {
     preferences.targetLanguage,
     preferences.selectionTranslation,
     preferences.experimentalContextEnabled,
+    preferences.replySuggestionsEnabled,
+    preferences.replySuggestionMode,
     provider?.id,
     provider?.revision,
     provider && record.providerDisclosures[provider.id],

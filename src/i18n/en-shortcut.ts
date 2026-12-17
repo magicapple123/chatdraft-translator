@@ -1,5 +1,6 @@
 export const shortcutMessages = {
   shortcutTranslate: 'Translate draft',
+  shortcutReplySuggestion: 'Suggest a reply',
   shortcutUnassigned: 'Unassigned',
   shortcutUnavailable: 'Browser shortcuts are unavailable. Check your browser settings.',
   shortcutLoading: 'Checking assigned shortcuts…',
@@ -28,5 +29,5 @@ export const shortcutMessages = {
   shortcutTestTimeout:
     'No shortcut event received. The combination may be used by the system, browser, or another extension, or may not take effect.',
   shortcutTestNote:
-    '“Test” only confirms that the browser sends the keys as an extension command to this extension. Actual translation or undo still depends on the current page and input field. Combinations used by the system, browser, or another extension never reach the extension.',
+    '“Test” only confirms that the browser sends the keys as an extension command to this extension. Actual translation, reply suggestions, or undo still depends on the current page and input field. Combinations used by the system, browser, or another extension never reach the extension.',
 } as const;

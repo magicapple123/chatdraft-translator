@@ -108,6 +108,28 @@ h2 {
 .blocks summary {
   cursor: pointer;
 }
+.blocks.suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-block-size: 0;
+}
+button.suggestion {
+  display: block;
+  inline-size: 100%;
+  box-sizing: border-box;
+  padding: 7px 9px;
+  border: 1px solid #c9d2de;
+  border-radius: 6px;
+  background: white;
+  text-align: start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+button.suggestion:hover {
+  border-color: #2158ba;
+  box-shadow: none;
+}
 .text {
   margin-block: 3px 8px;
   padding: 6px 8px;

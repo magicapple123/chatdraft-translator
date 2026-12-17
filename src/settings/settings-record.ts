@@ -11,6 +11,7 @@ import {
   versionSevenPreferencesSchema,
   versionSixPreferencesSchema,
   versionEightPreferencesSchema,
+  versionTenPreferencesSchema,
 } from './translation-preferences';
 import {
   maxProviders,
@@ -145,7 +146,16 @@ export const versionNineRecordSchema = z
   .refine(hasValidProviderIds)
   .refine(hasValidDisclosures);
 
-export const settingsSchemaVersion = 10;
+export const versionTenRecordSchema = z
+  .strictObject({
+    schemaVersion: z.literal(10),
+    ...disclosedFields,
+    preferences: versionTenPreferencesSchema,
+  })
+  .refine(hasValidProviderIds)
+  .refine(hasValidDisclosures);
+
+export const settingsSchemaVersion = 11;
 
 export const settingsRecordSchema = z
   .strictObject({

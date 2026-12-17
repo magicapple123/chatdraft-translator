@@ -55,6 +55,29 @@ export function isValidCustomGuidance(guidance: string): boolean {
   );
 }
 
+const replyInstructions = {
+  natural:
+    'Use clear, idiomatic wording that fits the conversation. Keep it natural and neutral: do not add extra warmth, humour, slang, emoji or formality.',
+  casual: instructions.casual,
+  friendly: instructions.friendly,
+  playful: instructions.playful,
+  professional: instructions.professional,
+  literal:
+    'Stay close to the request’s wording and level of formality. Keep the reply concise and do not embellish.',
+} satisfies Record<BuiltInStyleId, string>;
+
+/** Default-tone guidance for reply suggestions; the user request always overrides tone. */
+export function resolveReplySuggestionStyle(
+  style: TranslationStyle = { kind: 'built-in', id: defaultStyleId },
+): StylePrompt | null {
+  const resolved = resolveStyle(style);
+  if (resolved === null) return null;
+  if (style.kind === 'built-in') {
+    return { ...resolved, instruction: replyInstructions[style.id] };
+  }
+  return resolved;
+}
+
 export function resolveStyle(
   style: TranslationStyle = { kind: 'built-in', id: defaultStyleId },
 ): StylePrompt | null {

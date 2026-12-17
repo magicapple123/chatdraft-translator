@@ -6,7 +6,7 @@ import { bindDiscordDraft } from '../website-integration/discord/channel-draft';
 import { bindDiscordChannel } from '../website-integration/discord/channel-surface';
 import { bindInstagramDraft } from '../website-integration/instagram/dm-draft';
 import { bindInstagramDirect } from '../website-integration/instagram/dm-surface';
-import { EditorTask } from '../website-integration/editor/editor-task';
+import { EditorTask, type LastSuggestion } from '../website-integration/editor/editor-task';
 import type { HostEditLeases } from '../website-integration/editor/host-edit';
 import { plaintextEditableAccess } from '../website-integration/editor/plaintext-editable';
 import {
@@ -31,7 +31,10 @@ import {
   type UniversalScope,
 } from './translation-wire';
 
-type Translate = Extract<UniversalMessage, { kind: 'universal.translate' }>;
+type InvocationMessage = Extract<
+  UniversalMessage,
+  { kind: 'universal.translate' | 'universal.suggest' }
+>;
 export type UniversalResult = Awaited<ReturnType<EditorTask['start']>>;
 
 export type InvocationSelection =
@@ -124,6 +127,7 @@ export function createInvocationField(
     undo: false,
     finishing: false,
     selectionUsed: false,
+    lastSuggestion: undefined as LastSuggestion | undefined,
   };
 }
 
@@ -132,12 +136,13 @@ export type InvocationField = ReturnType<typeof createInvocationField>;
 interface UniversalAction {
   readonly document: Document;
   readonly scope: UniversalScope;
-  readonly message: Translate;
+  readonly message: InvocationMessage;
   readonly element: HTMLElement;
   readonly selection?: TextSelection | undefined;
   readonly task: EditorTask;
   readonly leases: HostEditLeases;
   readonly contextMessageLimit: number;
+  readonly lastSuggestion?: LastSuggestion | undefined;
   ready(): boolean;
   owned(): boolean;
   idle(): boolean;
@@ -208,6 +213,9 @@ export async function runUniversalTask(action: UniversalAction): Promise<Univers
       },
     },
     action.progress,
+    action.message.kind === 'universal.suggest'
+      ? { ...(action.lastSuggestion !== undefined && { last: action.lastSuggestion }) }
+      : undefined,
   );
 }
 

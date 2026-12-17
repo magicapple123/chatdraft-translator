@@ -63,6 +63,8 @@ export class SettingsStore {
         contextLimits,
         selectionTranslation,
         experimentalContextEnabled,
+        replySuggestionsEnabled,
+        replySuggestionMode,
       } = parsed.data;
       const preferences: SettingsRecord['preferences'] = {
         uiLocale: uiLocale ?? record.preferences.uiLocale,
@@ -87,6 +89,14 @@ export class SettingsStore {
           experimentalContextEnabled === undefined
             ? record.preferences.experimentalContextEnabled
             : experimentalContextEnabled,
+        replySuggestionsEnabled:
+          replySuggestionsEnabled === undefined
+            ? record.preferences.replySuggestionsEnabled
+            : replySuggestionsEnabled,
+        replySuggestionMode:
+          replySuggestionMode === undefined
+            ? record.preferences.replySuggestionMode
+            : replySuggestionMode,
       };
       return hasValidStyleSelection(preferences) ? { ...record, preferences } : undefined;
     });

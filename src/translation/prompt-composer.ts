@@ -15,7 +15,7 @@ export interface TranslationPromptInput {
 }
 
 export type PromptErrorCode =
-  'NO_DRAFT' | 'INVALID_TARGET_LANGUAGE' | 'INVALID_STYLE' | 'DRAFT_TOO_LONG';
+  'NO_DRAFT' | 'INVALID_TARGET_LANGUAGE' | 'INVALID_STYLE' | 'DRAFT_TOO_LONG' | 'NO_CONTEXT';
 
 export class PromptError extends Error {
   constructor(readonly code: PromptErrorCode) {
@@ -30,7 +30,11 @@ interface ComposedTranslationPrompt {
   readonly stylePromptVersion: typeof stylePromptVersion;
 }
 
-function resolveTarget(tag: string): string {
+export function hasUsableText(text: string): boolean {
+  return /[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u.test(text);
+}
+
+export function resolveTargetLanguage(tag: string): string {
   // Require a concrete BCP 47 tag, with no markup, spaces or line breaks.
   if (/^[A-Za-z0-9-]{2,64}$/u.test(tag)) {
     try {
@@ -44,11 +48,11 @@ function resolveTarget(tag: string): string {
 }
 
 export function composeTranslationPrompt(input: TranslationPromptInput): ComposedTranslationPrompt {
-  if (!/[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u.test(input.draft)) {
+  if (!hasUsableText(input.draft)) {
     throw new PromptError('NO_DRAFT');
   }
 
-  const target = resolveTarget(input.targetLanguage);
+  const target = resolveTargetLanguage(input.targetLanguage);
   const style = resolveStyle(input.style);
   if (style === null) throw new PromptError('INVALID_STYLE');
 

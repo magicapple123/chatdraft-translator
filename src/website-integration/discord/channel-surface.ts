@@ -24,6 +24,17 @@ export interface DiscordChannelSurface extends ChannelLayout, ChannelRoute {
   dispose(): void;
 }
 
+const visits = new WeakMap<Document, { readonly path: string; readonly visitId: string }>();
+
+/** One visit identity per document and channel route, stable across rebinding. */
+function channelVisitId(document: Document, path: string): string {
+  const known = visits.get(document);
+  if (known?.path === path) return known.visitId;
+  const visitId = document.defaultView?.crypto.randomUUID() ?? crypto.randomUUID();
+  visits.set(document, { path, visitId });
+  return visitId;
+}
+
 export function discordMessageIdentity(
   row: Element,
 ): { channelId: string; messageId: string } | undefined {
@@ -122,7 +133,7 @@ export function bindDiscordChannel(document: Document): DiscordChannelSurface | 
   return Object.freeze({
     ...layout,
     ...route,
-    visitId: view.crypto.randomUUID(),
+    visitId: channelVisitId(document, route.path),
     dispose,
     isCurrent() {
       if (signal.aborted || !isSamePath()) {

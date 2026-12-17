@@ -1,7 +1,11 @@
-import type { EffectiveContext } from './context-types';
+import type { ContextLimits } from './context-budget';
+import type { ContextCapture, EffectiveContext } from './context-types';
 import type { PromptErrorCode, TranslationPromptInput } from './prompt-composer';
 import type { TranslationRequest } from './provider';
 import type { ProviderErrorCode } from './provider-errors';
+import type { ReplySuggestionTaskMode } from './reply-suggestion-prompt';
+import type { SuggestionCandidates } from './reply-suggestion-parse';
+import type { TranslationStyle } from './styles';
 
 /** Route and document values are established by the trusted runtime. */
 export interface ComposerScope {
@@ -18,9 +22,24 @@ export interface TranslationTaskIdentity {
 }
 
 export type TranslationMode = 'instant-replace' | 'preview-before-replace';
+export type TaskAdmissionMode = TranslationMode | ReplySuggestionTaskMode;
 
 export interface StartTranslationTask extends TranslationTaskIdentity, TranslationPromptInput {
   readonly mode: TranslationMode;
+  readonly provider: Omit<TranslationRequest, 'messages'>;
+  readonly timeoutMs: number;
+}
+
+export interface StartReplySuggestionTask extends TranslationTaskIdentity {
+  readonly operation: 'suggest-reply';
+  readonly mode: ReplySuggestionTaskMode;
+  readonly request: string;
+  readonly previousSuggestion?: string;
+  readonly targetLanguage: string;
+  readonly style?: TranslationStyle;
+  readonly context: ContextCapture;
+  readonly contextLimits?: Partial<ContextLimits>;
+  readonly trustedContextWindowTokens?: number;
   readonly provider: Omit<TranslationRequest, 'messages'>;
   readonly timeoutMs: number;
 }
@@ -36,10 +55,17 @@ export interface TaskProgress {
 
 export type ObserveTaskProgress = (progress: TaskProgress) => void;
 
-type TaskCompletion = { readonly kind: 'complete'; readonly text: string } & (
-  | { readonly mode: 'instant-replace'; readonly contextCount: number }
-  | { readonly mode: 'preview-before-replace'; readonly context: EffectiveContext }
-);
+type TaskCompletion =
+  | ({ readonly kind: 'complete'; readonly text: string } & (
+      | { readonly mode: 'instant-replace'; readonly contextCount: number }
+      | { readonly mode: 'preview-before-replace'; readonly context: EffectiveContext }
+    ))
+  | { readonly kind: 'complete'; readonly mode: 'suggestion-direct'; readonly text: string }
+  | {
+      readonly kind: 'complete';
+      readonly mode: 'suggestion-candidates';
+      readonly suggestions: SuggestionCandidates;
+    };
 
 export type TaskTerminalState =
   | TaskCompletion
@@ -47,3 +73,4 @@ export type TaskTerminalState =
   | { readonly kind: 'cancelled'; readonly reason: CancellationReason };
 
 export type TaskOutcome = TaskTerminalState & { readonly identity: TranslationTaskIdentity };
+export type { TranslationStyle };

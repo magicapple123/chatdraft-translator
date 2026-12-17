@@ -18,7 +18,12 @@ export const universalSetupMessageKeys = {
   target: 'universalChooseTarget',
   provider: 'universalChooseProvider',
   permission: 'universalAllowProvider',
-} as const satisfies Record<'target' | 'provider' | 'permission', MessageKey>;
+  'reply-off': 'universalSuggestionOff',
+  'reply-context': 'universalSuggestionNeedsContext',
+} as const satisfies Record<
+  'target' | 'provider' | 'permission' | 'reply-off' | 'reply-context',
+  MessageKey
+>;
 
 export function renderMessage(locale: UiLocale, key: MessageKey, resources = catalogs): string {
   return lookup(resources[locale], key) ?? lookup(en, key) ?? en.settingsUnavailable;

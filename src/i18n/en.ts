@@ -263,6 +263,35 @@ export const en = {
   providerAccessAllowedShort: 'Allowed',
   providerAccessNotAuthorized: 'Not authorized',
   shortcutUndo: 'Undo translation',
+  replySuggestionsHeading: 'Reply suggestions',
+  replySuggestionsToggle: 'Enable reply suggestions',
+  replySuggestionsDescription:
+    'Type a request in a Discord or Instagram chat composer (for example, “How should I reply?”) and press the shortcut to generate a reply suggestion in your target language. Conversation context must be on.',
+  replySuggestionsNeedsContext:
+    'Turn on conversation context first, with an enabled, authorized Discord or Instagram site and non-zero message and token limits.',
+  replySuggestionMode: 'Presentation',
+  replySuggestionModeCandidates: 'Show 3 suggestions',
+  replySuggestionModeDirect: 'Replace the draft directly',
+  replySuggestionModeCandidatesNote:
+    'Lists three suggestions; click one to replace the request. Press the shortcut again for a fresh set.',
+  replySuggestionModeDirectNote:
+    'Replaces the request immediately; press the shortcut again without editing to rephrase it.',
+  replySuggestionsNote:
+    'Works only on enabled, authorized Discord and Instagram pages with conversation context on. Nothing is ever sent.',
+  universalSuggesting: 'Writing reply suggestions…',
+  universalSuggestionApplied: 'Reply suggestion inserted.',
+  universalSuggestionChooseTitle: 'Choose a reply suggestion',
+  universalSuggestionCancelled: 'Reply suggestion cancelled.',
+  universalSuggestionFailed: 'Could not generate a reply suggestion. Try again.',
+  universalSuggestionTimedOut: 'Reply suggestion timed out. Try again.',
+  universalSuggestionNoContext:
+    'No chat messages were available to reference. Try again in a conversation with messages.',
+  universalSuggestionEmpty: 'Enter a reply request first.',
+  universalSuggestionTooLong: 'The request or input is too long. Shorten it and try again.',
+  universalSuggestionOff: 'Turn on Reply suggestions in experimental settings first.',
+  universalSuggestionNeedsContext:
+    'Reply suggestions need conversation context on with an enabled, authorized supported site.',
+  universalSuggestionStale: 'The composer changed or is unavailable. Try again.',
 } as const;
 
 export type MessageKey = keyof typeof en;

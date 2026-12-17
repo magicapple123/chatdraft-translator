@@ -12,7 +12,9 @@ import {
 
 export const uiLocaleSchema = z.enum(uiLocales);
 export const translationModeSchema = z.enum(['instant-replace', 'preview-before-replace']);
+export const replySuggestionModeSchema = z.enum(['choose-candidates', 'direct-replace']);
 export const defaultTranslationMode: TranslationMode = 'instant-replace';
+export const defaultReplySuggestionMode = 'choose-candidates' as const;
 
 export function canonicalTargetLanguage(value: string): string | undefined {
   if (!/^[A-Za-z0-9-]{2,64}$/u.test(value)) return undefined;
@@ -111,6 +113,25 @@ export const versionNinePreferencesSchema = z
   .refine(hasValidLegacySelectedStyle)
   .refine(hasDistinctPageShortcuts);
 
+/** v10 records predate reply suggestions; v11 adds the two reply fields. */
+export const versionTenPreferencesSchema = z
+  .strictObject({
+    uiLocale: uiLocaleSchema,
+    universalMode: z.boolean(),
+    targetLanguage: targetLanguage
+      .refine((value) => canonicalTargetLanguage(value) === value)
+      .nullable(),
+    mode: translationModeSchema,
+    styleId: styleIdSchema,
+    customStyles: customStylesSchema,
+    contextLimits: contextLimitsSchema,
+    discordEnabled: z.boolean(),
+    instagramEnabled: z.boolean(),
+    selectionTranslation: z.boolean(),
+    experimentalContextEnabled: z.boolean(),
+  })
+  .refine(hasValidStyleSelection);
+
 const currentTranslationFields = {
   universalMode: z.boolean(),
   targetLanguage: targetLanguage
@@ -124,6 +145,8 @@ const currentTranslationFields = {
   instagramEnabled: z.boolean(),
   selectionTranslation: z.boolean(),
   experimentalContextEnabled: z.boolean(),
+  replySuggestionsEnabled: z.boolean(),
+  replySuggestionMode: replySuggestionModeSchema,
 };
 
 export const translationPreferencesSchema = z
@@ -161,6 +184,8 @@ export const defaultTranslationPreferences: TranslationPreferences = {
   instagramEnabled: false,
   selectionTranslation: false,
   experimentalContextEnabled: false,
+  replySuggestionsEnabled: false,
+  replySuggestionMode: defaultReplySuggestionMode,
 };
 
 export const preferencesPatchSchema = z
@@ -175,6 +200,8 @@ export const preferencesPatchSchema = z
     contextLimits: contextLimitsSchema.optional(),
     selectionTranslation: z.boolean().optional(),
     experimentalContextEnabled: z.boolean().optional(),
+    replySuggestionsEnabled: z.boolean().optional(),
+    replySuggestionMode: replySuggestionModeSchema.optional(),
   })
   .refine((patch) => Object.values(patch).some((value) => value !== undefined));
 

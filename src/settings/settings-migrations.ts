@@ -12,12 +12,16 @@ import {
   versionNineRecordSchema,
   versionSevenRecordSchema,
   versionSixRecordSchema,
+  versionTenRecordSchema,
   versionThree,
   versionTwo,
   type SettingsRecordResult,
 } from './settings-record';
 import { defaultTranslationCustomization } from './translation-customization';
-import { defaultTranslationPreferences } from './translation-preferences';
+import {
+  defaultReplySuggestionMode,
+  defaultTranslationPreferences,
+} from './translation-preferences';
 
 interface LegacyCustomization {
   readonly styleId: string;
@@ -51,7 +55,13 @@ function upgradePreferences(
   } = legacy;
   void _translate;
   void _undo;
-  return { ...rest, ...overrides, ...migrateCustomization({ styleId, customGuidance }) };
+  return {
+    ...rest,
+    replySuggestionsEnabled: false,
+    replySuggestionMode: defaultReplySuggestionMode,
+    ...overrides,
+    ...migrateCustomization({ styleId, customGuidance }),
+  };
 }
 
 export function readSettingsRecord(value: unknown): SettingsRecordResult {
@@ -68,6 +78,18 @@ export function readSettingsRecord(value: unknown): SettingsRecordResult {
       ...initialRecord(),
       revision: legacy.data.revision,
       preferences: { ...defaultTranslationPreferences, ...legacy.data.preferences },
+    });
+  }
+  const v10 = versionTenRecordSchema.safeParse(value);
+  if (v10.success) {
+    return validateSettingsRecord({
+      ...v10.data,
+      schemaVersion: settingsSchemaVersion,
+      preferences: {
+        ...v10.data.preferences,
+        replySuggestionsEnabled: false,
+        replySuggestionMode: defaultReplySuggestionMode,
+      },
     });
   }
   const v9 = versionNineRecordSchema.safeParse(value);
@@ -148,6 +170,8 @@ export function readSettingsRecord(value: unknown): SettingsRecordResult {
     preferences: {
       ...base,
       ...defaultTranslationCustomization,
+      replySuggestionsEnabled: false,
+      replySuggestionMode: defaultReplySuggestionMode,
       instagramEnabled: false,
       discordEnabled: false,
       selectionTranslation: false,

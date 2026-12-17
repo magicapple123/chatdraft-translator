@@ -70,6 +70,17 @@ function currentLayout(document: Document): DmLayout | undefined {
   return { editor, composer, messageList, conversation };
 }
 
+const visits = new WeakMap<Document, { readonly href: string; readonly visitId: string }>();
+
+/** One visit identity per document and thread route, stable across rebinding. */
+function threadVisitId(document: Document, href: string): string {
+  const known = visits.get(document);
+  if (known?.href === href) return known.visitId;
+  const visitId = document.defaultView?.crypto.randomUUID() ?? crypto.randomUUID();
+  visits.set(document, { href, visitId });
+  return visitId;
+}
+
 /** Bind one focused Lexical DM composer and its thread witness for this visit. */
 export function bindInstagramDirect(document: Document): InstagramDirectSurface | undefined {
   const view = document.defaultView;
@@ -94,7 +105,7 @@ export function bindInstagramDirect(document: Document): InstagramDirectSurface 
   return Object.freeze({
     ...layout,
     ...route,
-    visitId: view.crypto.randomUUID(),
+    visitId: threadVisitId(document, route.href),
     dispose,
     isCurrent() {
       if (signal.aborted || !isSameRoute()) {

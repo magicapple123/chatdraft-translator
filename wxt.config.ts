@@ -18,6 +18,10 @@ export default defineConfig({
         suggested_key: { default: 'Ctrl+Shift+9' },
         description: 'Translate focused draft',
       },
+      'suggest-reply': {
+        suggested_key: { default: 'Ctrl+Shift+7' },
+        description: 'Suggest a reply',
+      },
       'undo-translation': {
         suggested_key: { default: 'Ctrl+Shift+8' },
         description: 'Undo draft translation',

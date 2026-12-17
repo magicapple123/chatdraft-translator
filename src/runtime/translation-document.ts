@@ -4,9 +4,9 @@ import type {
 } from '../website-integration/editor/editor-task';
 import type {
   ComposerScope,
+  TaskAdmissionMode,
   TaskOutcome,
   TaskProgress,
-  TranslationMode,
 } from '../translation/task-contract';
 import {
   translationAdmissionTimeoutMs,
@@ -55,7 +55,7 @@ export function openTranslationDocument(
   return new Promise((admit) => {
     const lifetime = new AbortController();
     const { signal } = lifetime;
-    let mode: TranslationMode | undefined;
+    let mode: TaskAdmissionMode | undefined;
     let pending: PendingRequest | undefined;
     let used = false;
     const openTimer = setTimeout(dispose, translationAdmissionTimeoutMs);
@@ -98,6 +98,13 @@ export function openTranslationDocument(
           taskId: request.identity.taskId,
           draft: request.draft,
           context: request.context,
+          operation: request.operation,
+          ...(request.operation === 'suggest-reply' && {
+            request: request.request,
+            ...(request.previousSuggestion !== undefined && {
+              previousSuggestion: request.previousSuggestion,
+            }),
+          }),
         });
         if (!start.success) {
           dispose('TRANSLATION_INVALID_MESSAGE');

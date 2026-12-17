@@ -8,12 +8,13 @@ interface ResultRendererContext<Current> {
   show(field: Field | undefined, state: UniversalPanel): void;
   status(field: Field | undefined, message: MessageKey): void;
   finish(current: Current, field: Field, run: number, action: 'confirm' | 'undo'): Promise<void>;
+  choose(current: Current, field: Field, run: number, index: number): Promise<void>;
 }
 
 export function createResultRenderer<Current>(context: ResultRendererContext<Current>) {
   return (current: Current, field: Field, run: number, result: UniversalResult): void => {
     if (!context.live(current) || field.run !== run) return;
-    if (result.kind === 'applied') field.undo = true;
+    if (result.kind === 'applied' || result.kind === 'suggestion-applied') field.undo = true;
     if (context.shownField() !== field) return;
     const cancel = () => {
       field.run += 1;
@@ -33,6 +34,29 @@ export function createResultRenderer<Current>(context: ResultRendererContext<Cur
       context.show(field, {
         kind: 'applied',
         contextCount: result.contextCount,
+        undo: () => void context.finish(current, field, run, 'undo'),
+      });
+    } else if (result.kind === 'suggestion-choices') {
+      context.show(field, {
+        kind: 'suggestion-choices',
+        suggestions: result.suggestions,
+        choose: (index) => void context.choose(current, field, run, index),
+        cancel: () => {
+          field.run += 1;
+          field.task.cancel();
+          context.status(field, 'universalSuggestionCancelled');
+        },
+      });
+    } else if (result.kind === 'suggestion-applied') {
+      field.lastSuggestion = result.rephraseable
+        ? {
+            request: result.request,
+            previous: result.text,
+            conversationId: result.conversationId,
+          }
+        : undefined;
+      context.show(field, {
+        kind: 'suggestion-applied',
         undo: () => void context.finish(current, field, run, 'undo'),
       });
     } else {

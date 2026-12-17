@@ -7,51 +7,33 @@ import { OpenAICompatibleProvider } from '../translation/openai/openai-compatibl
 import { TranslationTaskManager } from '../translation/task-manager';
 import { allowedTranslationPaths } from './site-access';
 import type { ProviderAccess } from './provider-access';
-import { createTranslationWorker, type TranslationRoute } from './translation-worker';
+import { createTranslationWorker } from './translation-worker';
+import {
+  includesHost,
+  matchesDocument,
+  replySuggestionAvailable,
+  send,
+  universalAdmissionMode,
+  universalSetup,
+  type Lease,
+  type UniversalOperation,
+} from './universal-command';
 import { readUniversalConfiguration } from './universal-configuration';
 import {
   isInvocationSender,
   isInvocableTab,
   preparationLifetimeMs,
+  suggestReplyCommand,
   translateDraftCommand,
   undoTranslationCommand,
   universalReadySchema,
   universalScriptFile,
   universalVerifySchema,
   type TranslationPath,
-  type UniversalMessage,
-  type UniversalScope,
 } from './translation-wire';
 import { settingsKey } from './trusted-storage';
 
 type Tab = Browser.tabs.Tab;
-
-interface Lease {
-  readonly scope: UniversalScope;
-  readonly signature: string;
-  readonly destination: URL | undefined;
-  readonly paths: readonly TranslationPath[];
-  expiresAt: number;
-}
-
-function matchesDocument(lease: Lease, route: TranslationRoute): boolean {
-  return lease.scope.documentId === route.scope.documentId && lease.scope.url === route.url;
-}
-
-function send(scope: UniversalScope, message: UniversalMessage): Promise<unknown> {
-  return browser.tabs
-    .sendMessage(scope.tabId, message, { documentId: scope.documentId })
-    .catch(() => undefined);
-}
-
-function includesHost(pattern: string, url: URL): boolean {
-  const [protocol, host] = pattern.split('://');
-  return (
-    pattern === '<all_urls>' ||
-    ((protocol === '*' || protocol + ':' === url.protocol) &&
-      (host === '*/*' || host === url.hostname + '/*'))
-  );
-}
 
 export function installUniversalInvocation(store: SettingsStore, access: ProviderAccess) {
   const leases = new Map<number, Lease>();
@@ -64,11 +46,17 @@ export function installUniversalInvocation(store: SettingsStore, access: Provide
     async prepare(route) {
       if (route.scope.frameId !== 0) return undefined;
       const lease = leases.get(route.scope.tabId);
-      return lease && matchesDocument(lease, route) ? authorize(lease, route.path) : undefined;
+      return lease && matchesDocument(lease, route)
+        ? authorize(lease, route.path, route.operation)
+        : undefined;
     },
   });
 
-  async function authorize(lease: Lease, path: TranslationPath) {
+  async function authorize(
+    lease: Lease,
+    path: TranslationPath,
+    operation: UniversalOperation = 'translate',
+  ) {
     const { tabId, url } = lease.scope;
     if (!lease.paths.includes(path) || lease.expiresAt <= Date.now() || leases.get(tabId) !== lease)
       return undefined;
@@ -83,6 +71,9 @@ export function installUniversalInvocation(store: SettingsStore, access: Provide
     if (!provider || !endpoint || !preferences.targetLanguage || signature !== lease.signature) {
       return undefined;
     }
+    if (operation === 'suggest-reply') {
+      if (path !== 'dedicated' || !replySuggestionAvailable(preferences)) return undefined;
+    }
     if (!(await allowedTranslationPaths(preferences, url)).includes(path)) return undefined;
     const destination = {
       configurationId: provider.id,
@@ -92,7 +83,7 @@ export function installUniversalInvocation(store: SettingsStore, access: Provide
     if (!(await access.authorize(destination, AbortSignal.timeout(8_000)))) return undefined;
     if (leases.get(tabId) !== lease || lease.expiresAt <= Date.now()) return undefined;
     return {
-      mode: preferences.mode,
+      mode: universalAdmissionMode(preferences, operation),
       targetLanguage: preferences.targetLanguage,
       style: resolveSelectedStyle(preferences),
       contextLimits: preferences.contextLimits,
@@ -115,7 +106,7 @@ export function installUniversalInvocation(store: SettingsStore, access: Provide
     void send(lease.scope, { kind: 'universal.clear', leaseId: lease.scope.leaseId });
   }
 
-  async function translate(tab: Tab): Promise<void> {
+  async function invoke(tab: Tab, operation: UniversalOperation): Promise<void> {
     const { id: tabId, url } = tab;
     if (tabId === undefined || !url || !isInvocableTab(tab, url)) return;
     for (const [known, lease] of leases) {
@@ -130,17 +121,23 @@ export function installUniversalInvocation(store: SettingsStore, access: Provide
       const { signature, preferences, provider, endpoint } = readUniversalConfiguration(
         result.record,
       );
-      const paths = await allowedTranslationPaths(preferences, url);
-      if (!current() || paths.length === 0) return;
+      const allowed = await allowedTranslationPaths(preferences, url);
+      if (!current()) return;
+      const paths: TranslationPath[] =
+        operation === 'suggest-reply'
+          ? allowed.includes('dedicated')
+            ? ['dedicated']
+            : []
+          : allowed;
+      if (paths.length === 0) return;
       const hostGrant = provider && (await access.describe(result.record));
       if (!current()) return;
-      const setup = !preferences.targetLanguage
-        ? 'target'
-        : !provider
-          ? 'provider'
-          : hostGrant?.state === 'allowed'
-            ? 'ready'
-            : 'permission';
+      const setup = universalSetup(
+        preferences,
+        provider,
+        hostGrant?.state === 'allowed',
+        operation,
+      );
       const [injection] = await browser.scripting.executeScript({
         target: { tabId, frameIds: [0] },
         files: [universalScriptFile],
@@ -184,6 +181,8 @@ export function installUniversalInvocation(store: SettingsStore, access: Provide
           preferences.experimentalContextEnabled && preferences.contextLimits.estimatedTokens > 0
             ? preferences.contextLimits.messageCount
             : 0,
+        replySuggestionsEnabled: replySuggestionAvailable(preferences),
+        replySuggestionMode: preferences.replySuggestionMode,
       });
       const prepared = universalReadySchema.safeParse(response);
       if (!current() || setup !== 'ready' || !prepared.success) return;
@@ -193,10 +192,11 @@ export function installUniversalInvocation(store: SettingsStore, access: Provide
         scope: { tabId, documentId: scope.documentId, frameId: 0, composerId },
         url,
         path,
+        operation,
       });
       if (ticket) {
         await send(scope, {
-          kind: 'universal.translate',
+          kind: operation === 'suggest-reply' ? 'universal.suggest' : 'universal.translate',
           leaseId: scope.leaseId,
           ...ticket,
           composerId,
@@ -232,7 +232,8 @@ export function installUniversalInvocation(store: SettingsStore, access: Provide
 
   browser.commands.onCommand.addListener((name, tab) => {
     if (!tab) return;
-    if (name === translateDraftCommand) void translate(tab).catch(() => undefined);
+    if (name === translateDraftCommand) void invoke(tab, 'translate').catch(() => undefined);
+    if (name === suggestReplyCommand) void invoke(tab, 'suggest-reply').catch(() => undefined);
     if (name === undoTranslationCommand && tab.id !== undefined) {
       const lease = leases.get(tab.id);
       if (lease && isInvocableTab(tab, lease.scope.url)) {

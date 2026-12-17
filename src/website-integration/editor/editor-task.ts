@@ -1,51 +1,24 @@
-import type { ContextCapture, EffectiveContext } from '../../translation/context-types';
+import type { TaskProgress } from '../../translation/task-contract';
 import type {
-  TaskOutcome,
-  TaskProgress,
-  TranslationTaskIdentity,
-} from '../../translation/task-contract';
-import type { DraftSnapshot } from './editor-contract';
-import type { DraftTask, DraftTransaction, DraftWriteResult } from './draft-transaction';
-import type { DraftUndo } from './undo';
+  EditorTaskBinding,
+  EditorTaskChannel,
+  InstantResult,
+  PendingSuggestion,
+  PreviewResult,
+  SuggestionContext,
+  SuggestionOutcome,
+  TaskResult,
+} from './editor-task-contract';
+import type { DraftTask, DraftWriteResult } from './draft-transaction';
 
-export interface EditorTaskBinding {
-  readonly signal: AbortSignal;
-  readonly transaction: DraftTransaction;
-  readonly undo: DraftUndo;
-  canAccess(): boolean;
-  capture(): { readonly snapshot: DraftSnapshot; readonly context: ContextCapture } | undefined;
-  dispose(): void;
-}
-
-export interface EditorTaskRequest {
-  readonly identity: TranslationTaskIdentity;
-  readonly draft: string;
-  readonly context: ContextCapture;
-}
-
-export interface EditorTaskChannel {
-  readonly signal: AbortSignal;
-  readonly taskId: string;
-  request(
-    request: EditorTaskRequest,
-    cancel: AbortSignal,
-    progress: (update: TaskProgress) => void,
-  ): Promise<TaskOutcome | undefined>;
-  dispose(): void;
-}
-
-type PreviewResult = Extract<TaskOutcome, { kind: 'complete'; mode: 'preview-before-replace' }>;
-type InstantResult = Extract<TaskOutcome, { kind: 'complete'; mode: 'instant-replace' }>;
-type TaskResult =
-  | { readonly kind: 'applied'; readonly contextCount: number }
-  | { readonly kind: 'refused' | 'unconfirmed' | 'disconnected' }
-  | {
-      readonly kind: 'preview';
-      readonly original: string;
-      readonly translation: string;
-      readonly context: EffectiveContext;
-    }
-  | Extract<TaskOutcome, { kind: 'failed' | 'cancelled' }>;
+export type {
+  EditorTaskBinding,
+  EditorTaskChannel,
+  EditorTaskRequest,
+  LastSuggestion,
+  SuggestionContext,
+  TaskResult,
+} from './editor-task-contract';
 
 interface CurrentTask {
   readonly binding: EditorTaskBinding;
@@ -55,6 +28,7 @@ interface CurrentTask {
   cancelled?: true;
   hasUndo?: boolean;
   preview?: PreviewResult;
+  pending?: PendingSuggestion;
 }
 
 /** One instance owns the active transaction and the current Undo for one composer. */
@@ -65,6 +39,7 @@ export class EditorTask {
     binding: EditorTaskBinding,
     channel: EditorTaskChannel,
     onProgress: (update: TaskProgress) => void,
+    suggestion?: SuggestionContext,
   ): Promise<TaskResult> {
     this.clear();
     const captured = !channel.signal.aborted && binding.canAccess() ? binding.capture() : undefined;
@@ -79,6 +54,22 @@ export class EditorTask {
       channel.dispose();
       binding.dispose();
       return { kind: 'failed', identity, code: 'NO_DRAFT' };
+    }
+
+    let request: string | undefined;
+    let previousSuggestion: string | undefined;
+    if (suggestion !== undefined) {
+      const last = suggestion.last;
+      if (
+        last !== undefined &&
+        last.conversationId === snapshot.conversationId &&
+        last.previous === snapshot.text
+      ) {
+        request = last.request;
+        previousSuggestion = snapshot.text;
+      } else {
+        request = snapshot.text;
+      }
     }
 
     const lifetime = new AbortController();
@@ -100,7 +91,14 @@ export class EditorTask {
     channel.signal.addEventListener('abort', lost, { signal: lifetime.signal });
 
     const outcome = await channel.request(
-      { identity, draft: snapshot.text, context },
+      {
+        identity,
+        draft: snapshot.text,
+        context,
+        operation: suggestion === undefined ? 'translate' : 'suggest-reply',
+        ...(request !== undefined && { request }),
+        ...(previousSuggestion !== undefined && { previousSuggestion }),
+      },
       lifetime.signal,
       (update) => {
         if (task.isCurrent(update.identity) && task.canAccess()) onProgress(update);
@@ -119,6 +117,17 @@ export class EditorTask {
     if (outcome.kind !== 'complete') {
       lost();
       return outcome;
+    }
+    if (outcome.mode === 'suggestion-direct' || outcome.mode === 'suggestion-candidates') {
+      if (suggestion === undefined || request === undefined) {
+        lost();
+        return { kind: 'refused' };
+      }
+      return this.handleSuggestion(active, outcome, request);
+    }
+    if (suggestion !== undefined) {
+      lost();
+      return { kind: 'refused' };
     }
     if (outcome.mode === 'instant-replace') {
       return this.commit(active, outcome, 'instant', outcome.contextCount);
@@ -140,6 +149,27 @@ export class EditorTask {
     return this.commit(active, outcome, 'confirm', outcome.context.length);
   }
 
+  async chooseSuggestion(index: number): Promise<TaskResult> {
+    const active = this.current;
+    const pending = active?.pending;
+    if (active === undefined || pending === undefined) return { kind: 'refused' };
+    if (!Number.isInteger(index) || index < 0 || index > 2) return { kind: 'refused' };
+    const text = pending.suggestions[index];
+    if (text === undefined) return { kind: 'refused' };
+    delete active.pending;
+    const result = await active.binding.transaction.commitSuggestion(active.task, text);
+    if (!this.recordWrite(active, result)) {
+      return { kind: result.kind === 'applied' ? 'refused' : result.kind };
+    }
+    return {
+      kind: 'suggestion-applied',
+      request: pending.request,
+      text,
+      conversationId: pending.conversationId,
+      rephraseable: false,
+    };
+  }
+
   async undo(): Promise<DraftWriteResult['kind']> {
     const active = this.current;
     if (!active?.hasUndo) return 'refused';
@@ -152,6 +182,48 @@ export class EditorTask {
   cancel(): void {
     if (this.current) this.current.cancelled = true;
     this.clear();
+  }
+
+  private async handleSuggestion(
+    active: CurrentTask,
+    outcome: SuggestionOutcome,
+    request: string,
+  ): Promise<TaskResult> {
+    const { binding, task } = active;
+    const conversationId = task.snapshot.conversationId;
+    if (outcome.mode === 'suggestion-candidates') {
+      active.pending = { request, suggestions: outcome.suggestions, conversationId };
+      return {
+        kind: 'suggestion-choices',
+        original: task.snapshot.text,
+        request,
+        suggestions: outcome.suggestions,
+      };
+    }
+    const result = await binding.transaction.commitSuggestion(task, outcome.text);
+    if (!this.recordWrite(active, result)) {
+      return { kind: result.kind === 'applied' ? 'refused' : result.kind };
+    }
+    return {
+      kind: 'suggestion-applied',
+      request,
+      text: outcome.text,
+      conversationId,
+      rephraseable: true,
+    };
+  }
+
+  /** Records a verified suggestion write; clears the active task on refusal or uncertainty. */
+  private recordWrite(active: CurrentTask, result: DraftWriteResult): boolean {
+    if (this.current === active) {
+      if (result.kind === 'applied') {
+        active.hasUndo = true;
+        active.binding.undo.remember(result.write);
+      } else {
+        this.clear();
+      }
+    }
+    return result.kind === 'applied';
   }
 
   private clear(): void {

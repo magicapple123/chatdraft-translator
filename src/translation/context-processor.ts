@@ -7,7 +7,7 @@ import type {
 } from './context-types';
 
 const emptyContext: EffectiveContext = Object.freeze([]);
-const usableText = /[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u;
+export const usableContextText = /[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u;
 
 interface Candidate {
   readonly message: ContextMessage;
@@ -19,10 +19,16 @@ function byConversationOrder(left: Candidate, right: Candidate): number {
   return left.message.order - right.message.order || left.index - right.index;
 }
 
-function usableMessage(message: ContextMessage): boolean {
+export function isUsableContextMessage(message: ContextMessage): boolean {
   return (
-    message.id.length > 0 && Number.isSafeInteger(message.order) && usableText.test(message.text)
+    message.id.length > 0 &&
+    Number.isSafeInteger(message.order) &&
+    usableContextText.test(message.text)
   );
+}
+
+export function hasUsableContextMessage(capture: ContextCapture): boolean {
+  return capture.kind === 'available' && capture.messages.some(isUsableContextMessage);
 }
 
 export function selectContext(capture: ContextCapture, budget: ContextBudget): EffectiveContext {
@@ -32,11 +38,11 @@ export function selectContext(capture: ContextCapture, budget: ContextBudget): E
 
   const recent = capture.messages
     .map((message, index) => ({ message, index, quoted: false }))
-    .filter(({ message }) => usableMessage(message))
+    .filter(({ message }) => isUsableContextMessage(message))
     .sort((left, right) => byConversationOrder(right, left));
   const quote = capture.quoted;
   const candidates =
-    quote && usableMessage(quote)
+    quote && isUsableContextMessage(quote)
       ? [{ message: quote, index: -1, quoted: true }, ...recent]
       : recent;
 

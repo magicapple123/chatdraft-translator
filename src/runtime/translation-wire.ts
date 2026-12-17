@@ -4,16 +4,23 @@ import { uiLocaleSchema } from '../settings/translation-preferences';
 import type { TaskTerminalState } from '../translation/task-contract';
 
 export const translationPortName = 'chatdraft.translation';
-export const translationProtocolVersion = 2;
+export const translationProtocolVersion = 3;
 export const translationAdmissionTimeoutMs = 10_000;
 export const translateDraftCommand = 'translate-draft';
+export const suggestReplyCommand = 'suggest-reply';
 export const undoTranslationCommand = 'undo-translation';
 export const universalScriptFile = '/universal-content.js';
 export const preparationLifetimeMs = 120_000;
 
 const version = z.literal(translationProtocolVersion);
 const id = z.uuid();
-const mode = z.enum(['instant-replace', 'preview-before-replace']);
+const admissionMode = z.enum([
+  'instant-replace',
+  'preview-before-replace',
+  'suggestion-direct',
+  'suggestion-candidates',
+]);
+const suggestionMode = z.enum(['choose-candidates', 'direct-replace']);
 const role = z.enum(['self', 'other', 'unknown']);
 const path = z.enum(['dedicated', 'universal']);
 const contextText = z.string().min(1).max(2048);
@@ -60,8 +67,20 @@ const start = z
     path,
     draft: z.string().min(1).max(16_384),
     context,
+    operation: z.enum(['translate', 'suggest-reply']),
+    request: z.string().min(1).max(16_384).optional(),
+    previousSuggestion: z.string().min(1).max(16_384).optional(),
   })
-  .refine((message) => message.path === 'dedicated' || message.context.kind === 'omitted');
+  .refine((message) =>
+    message.operation === 'suggest-reply'
+      ? message.request !== undefined &&
+        message.path === 'dedicated' &&
+        message.context.kind === 'available' &&
+        (message.previousSuggestion === undefined || message.previousSuggestion === message.draft)
+      : message.request === undefined &&
+        message.previousSuggestion === undefined &&
+        (message.path === 'dedicated' || message.context.kind === 'omitted'),
+  );
 
 export const translationRequestSchema = z.union([
   z.strictObject({ version, kind: z.literal('translation.attach'), invocationId: id }),
@@ -75,6 +94,7 @@ const failureCodes = {
   INVALID_TARGET_LANGUAGE: true,
   INVALID_STYLE: true,
   DRAFT_TOO_LONG: true,
+  NO_CONTEXT: true,
   PROVIDER_INVALID_CONFIGURATION: true,
   PROVIDER_DESTINATION_NOT_AUTHORIZED: true,
   PROVIDER_CANCELLED: true,
@@ -107,6 +127,22 @@ const terminal = z.union([
       z.strictObject({ role, text: contextText, quoted: z.boolean() }).readonly(),
     ),
   }),
+  z.strictObject({
+    kind: z.literal('complete'),
+    mode: z.literal('suggestion-direct'),
+    text: z.string().min(1).max(1_048_576),
+  }),
+  z.strictObject({
+    kind: z.literal('complete'),
+    mode: z.literal('suggestion-candidates'),
+    suggestions: z
+      .tuple([
+        z.string().min(1).max(4096),
+        z.string().min(1).max(4096),
+        z.string().min(1).max(4096),
+      ])
+      .readonly(),
+  }),
   z.strictObject({ kind: z.literal('failed'), code: taskFailureCode }),
   z.strictObject({
     kind: z.literal('cancelled'),
@@ -121,7 +157,12 @@ const refusal = z.enum([
 ]);
 
 export const translationReplySchema = z.discriminatedUnion('kind', [
-  z.strictObject({ version, kind: z.literal('translation.ready'), invocationId: id, mode }),
+  z.strictObject({
+    version,
+    kind: z.literal('translation.ready'),
+    invocationId: id,
+    mode: admissionMode,
+  }),
   z.strictObject({ version, kind: z.literal('translation.refused'), code: refusal }),
   z.strictObject({
     version,
@@ -143,7 +184,7 @@ export const universalScopeSchema = z.strictObject({
   documentId: z.string().min(1).max(128),
   url: z.string().min(1).max(8192),
 });
-const setup = z.enum(['ready', 'target', 'provider', 'permission']);
+const setup = z.enum(['ready', 'target', 'provider', 'permission', 'reply-off', 'reply-context']);
 const candidate = {
   composerId: id,
   claimId: id,
@@ -158,9 +199,18 @@ export const universalMessageSchema = z.discriminatedUnion('kind', [
     paths: z.array(path).min(1).max(2),
     selectionTranslation: z.boolean().default(false),
     contextMessageLimit: z.number().int().min(0).max(maxContextMessages),
+    replySuggestionsEnabled: z.boolean().default(false),
+    replySuggestionMode: suggestionMode.default('choose-candidates'),
   }),
   z.strictObject({
     kind: z.literal('universal.translate'),
+    leaseId: id,
+    invocationId: id,
+    taskId: id,
+    ...candidate,
+  }),
+  z.strictObject({
+    kind: z.literal('universal.suggest'),
     leaseId: id,
     invocationId: id,
     taskId: id,

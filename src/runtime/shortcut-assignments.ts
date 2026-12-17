@@ -3,10 +3,13 @@ interface BrowserCommand {
   readonly shortcut?: string;
 }
 
+import { suggestReplyCommand } from './translation-wire';
+
 export type ShortcutAssignments =
   | {
       readonly state: 'ready';
       readonly translate: string | undefined;
+      readonly replySuggestion: string | undefined;
       readonly undo: string | undefined;
     }
   | { readonly state: 'unavailable' };
@@ -22,6 +25,8 @@ export async function readShortcutAssignments(
       state: 'ready',
       translate:
         commands.find(({ name }) => name === 'translate-draft')?.shortcut?.trim() || undefined,
+      replySuggestion:
+        commands.find(({ name }) => name === suggestReplyCommand)?.shortcut?.trim() || undefined,
       undo: commands.find(({ name }) => name === 'undo-translation')?.shortcut?.trim() || undefined,
     };
   } catch {
