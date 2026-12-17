@@ -66,7 +66,7 @@ test('matches the six prototype viewport sizes without overflow', async ({ exten
   }
 
   await options.setViewportSize({ width: 1024, height: 500 });
-  await options.evaluate(() => window.scrollTo(0, 400));
+  await options.evaluate(() => window.scrollTo(0, 120));
   const sticky = await options.evaluate(() => ({
     scrollY: window.scrollY,
     headerTop: document.querySelector('header')?.getBoundingClientRect().top,

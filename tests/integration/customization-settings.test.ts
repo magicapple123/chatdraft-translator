@@ -58,7 +58,7 @@ describe('revisioned translation customization', () => {
     const created = added.record.preferences.customStyles[0];
     if (!created) throw new Error('Expected a created custom style.');
     expect(added.record).toEqual({
-      schemaVersion: 10,
+      schemaVersion: 11,
       revision: 8,
       providers: [provider],
       defaultProviderId: provider.id,
@@ -75,6 +75,8 @@ describe('revisioned translation customization', () => {
         contextLimits: { messageCount: 10, estimatedTokens: 2_000 },
         selectionTranslation: false,
         experimentalContextEnabled: false,
+        replySuggestionsEnabled: false,
+        replySuggestionMode: 'choose-candidates',
       },
     });
 

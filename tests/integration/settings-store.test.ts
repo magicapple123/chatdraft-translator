@@ -23,7 +23,7 @@ describe('settings storage coordination', () => {
     expect(result).toEqual({
       state: 'ready',
       record: {
-        schemaVersion: 10,
+        schemaVersion: 11,
         revision: 1,
         preferences: {
           uiLocale: 'zh-CN',
@@ -37,6 +37,8 @@ describe('settings storage coordination', () => {
           contextLimits: { messageCount: 10, estimatedTokens: 2_000 },
           selectionTranslation: false,
           experimentalContextEnabled: false,
+          replySuggestionsEnabled: false,
+          replySuggestionMode: 'choose-candidates',
         },
         providers: [],
         defaultProviderId: null,

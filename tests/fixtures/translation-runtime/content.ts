@@ -16,6 +16,7 @@ import {
   EditorTask,
   type EditorTaskBinding,
   type EditorTaskChannel,
+  type SuggestionContext,
 } from '../../../src/website-integration/editor/editor-task';
 import { textareaAccess } from '../../../src/website-integration/editor/textarea';
 import { DraftUndo } from '../../../src/website-integration/editor/undo';
@@ -99,7 +100,10 @@ function createFixtureContent() {
     if (!(target instanceof HTMLTextAreaElement)) throw new Error('Editor fixture missing');
     return target;
   }
-  async function launch(invitation: DocumentInvitation): Promise<void> {
+  async function launch(
+    invitation: DocumentInvitation,
+    suggestion?: SuggestionContext,
+  ): Promise<void> {
     const id = invitation.scope.composerId;
     const target = editor(id);
     editors.get(id)?.task.cancel();
@@ -124,15 +128,46 @@ function createFixtureContent() {
       if (target.dataset.status === 'preview' || target.dataset.status === 'applied')
         status('disconnected');
     });
-    const result = await entry.task.start(binding, channel, () => {
-      if (editors.get(id) === entry) target.dataset.progress = 'received';
-    });
+    const result = await entry.task.start(
+      binding,
+      channel,
+      () => {
+        if (editors.get(id) === entry) target.dataset.progress = 'received';
+      },
+      suggestion,
+    );
+    if (editors.get(id) !== entry) return;
     status(result.kind === 'failed' ? result.code : result.kind);
     if (result.kind === 'preview') target.dataset.contextCount = String(result.context.length);
+    if (result.kind === 'suggestion-choices') {
+      target.dataset.request = result.request;
+      target.dataset.suggestions = JSON.stringify(result.suggestions);
+    }
+    if (result.kind === 'suggestion-applied') {
+      target.dataset.request = result.request;
+      target.dataset.appliedText = result.text;
+      target.dataset.conversationId = result.conversationId;
+      target.dataset.rephraseable = String(result.rephraseable);
+    }
   }
   return (action: FixtureAction): void => {
     if (action.kind === 'launch') {
-      void launch(action.invitation);
+      void launch(action.invitation, action.suggestion);
+      return;
+    }
+    if (action.kind === 'choose') {
+      const { task } = editors.get(action.editorId) ?? {};
+      if (!task) return;
+      void task.chooseSuggestion(action.index).then((result) => {
+        const target = editor(action.editorId);
+        target.dataset.status = result.kind;
+        if (result.kind === 'suggestion-applied') {
+          target.dataset.request = result.request;
+          target.dataset.appliedText = result.text;
+          target.dataset.conversationId = result.conversationId;
+          target.dataset.rephraseable = String(result.rephraseable);
+        }
+      });
       return;
     }
     if (action.kind === 'check-storage') {

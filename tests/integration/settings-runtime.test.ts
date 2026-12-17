@@ -95,6 +95,20 @@ describe('trusted worker settings route', () => {
       expectedRevision: 0,
       patch: { mode: 'preview-before-replace' },
     },
+    {
+      ...get,
+      kind: 'settings.update',
+      requestId: 'reply-enabled',
+      expectedRevision: 0,
+      patch: { replySuggestionsEnabled: true },
+    },
+    {
+      ...get,
+      kind: 'settings.update',
+      requestId: 'reply-mode',
+      expectedRevision: 0,
+      patch: { replySuggestionMode: 'direct-replace' },
+    },
   ])('disconnects out-of-scope popup traffic before touching settings', (request) => {
     const { area, connect } = setupWorker();
     const popup = fakePort({ id: pages.extensionId, url: pages.popupUrl });

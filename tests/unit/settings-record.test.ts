@@ -17,6 +17,8 @@ const freshPreferences = {
   contextLimits: { messageCount: 10, estimatedTokens: 2_000 },
   selectionTranslation: false,
   experimentalContextEnabled: false,
+  replySuggestionsEnabled: false,
+  replySuggestionMode: 'choose-candidates',
 };
 
 describe('settings records', () => {
@@ -24,7 +26,7 @@ describe('settings records', () => {
     expect(readSettingsRecord(undefined)).toEqual({
       state: 'ready',
       record: {
-        schemaVersion: 10,
+        schemaVersion: 11,
         revision: 0,
         preferences: freshPreferences,
         providers: [],
@@ -39,7 +41,7 @@ describe('settings records', () => {
     expect(readSettingsRecord(stored)).toEqual({
       state: 'ready',
       record: {
-        schemaVersion: 10,
+        schemaVersion: 11,
         revision: 2,
         preferences: { ...freshPreferences, uiLocale: 'zh-CN', universalMode: false },
         providers: [],
@@ -58,7 +60,7 @@ describe('settings records', () => {
     };
     expect(readSettingsRecord(enabled)).toMatchObject({
       state: 'ready',
-      record: { schemaVersion: 10, revision: 5, preferences: { universalMode: true } },
+      record: { schemaVersion: 11, revision: 5, preferences: { universalMode: true } },
     });
     for (const schemaVersion of [1, 2] as const) {
       const stored = {
@@ -120,7 +122,7 @@ it('migrates v2 credentials and preferences without assuming disclosure', () => 
     state: 'ready',
     record: {
       ...previous,
-      schemaVersion: 10,
+      schemaVersion: 11,
       preferences: {
         ...previous.preferences,
         discordEnabled: false,
@@ -130,6 +132,8 @@ it('migrates v2 credentials and preferences without assuming disclosure', () => 
         contextLimits: { messageCount: 10, estimatedTokens: 2_000 },
         selectionTranslation: false,
         experimentalContextEnabled: false,
+        replySuggestionsEnabled: false,
+        replySuggestionMode: 'choose-candidates',
       },
       providerDisclosures: {},
     },
@@ -182,7 +186,7 @@ it('migrates v4 custom guidance into an unnamed custom style without changing ot
   expect(styleId).toMatch(/^[0-9a-f-]{36}$/u);
   expect(migrated.record).toEqual({
     ...previous,
-    schemaVersion: 10,
+    schemaVersion: 11,
     preferences: {
       uiLocale: 'zh-CN',
       universalMode: true,
@@ -195,6 +199,8 @@ it('migrates v4 custom guidance into an unnamed custom style without changing ot
       contextLimits: { messageCount: 2, estimatedTokens: 500 },
       selectionTranslation: false,
       experimentalContextEnabled: false,
+      replySuggestionsEnabled: false,
+      replySuggestionMode: 'choose-candidates',
     },
   });
   expect(previous.preferences).not.toHaveProperty('discordEnabled');

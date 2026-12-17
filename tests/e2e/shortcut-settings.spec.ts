@@ -33,9 +33,21 @@ test('shows read-only browser shortcuts with inline testing in English and Simpl
   );
 
   const translate = options.getByRole('group', { name: 'Translate draft' });
+  const replySuggestion = options.getByRole('group', { name: 'Suggest a reply' });
   const undo = options.getByRole('group', { name: 'Undo translation' });
   await expect(translate.locator('.shortcut-chord')).toHaveAttribute('aria-label', 'Ctrl+Shift+9');
+  await expect(replySuggestion.locator('.shortcut-chord')).toHaveAttribute(
+    'aria-label',
+    'Ctrl+Shift+7',
+  );
   await expect(undo.locator('.shortcut-chord')).toHaveAttribute('aria-label', 'Ctrl+Shift+8');
+  const rows = options.locator('.shortcut-browser-list > *');
+  await expect(rows.nth(0)).toHaveAttribute('role', 'group');
+  await expect(rows.nth(1)).toContainText('Suggest a reply');
+  await expect(rows.nth(2)).toContainText('Undo translation');
+  await expect(options.locator('.shortcut-note').first()).toContainText(
+    'Actual translation, reply suggestions, or undo still depends on the current page and input field.',
+  );
 
   const testButton = translate.getByRole('button', { name: 'Test', exact: true });
   await testButton.click();
@@ -46,9 +58,11 @@ test('shows read-only browser shortcuts with inline testing in English and Simpl
   ).toBeVisible();
   await expect(translate.getByRole('button', { name: 'Cancel test' })).toBeVisible();
   await expect(undo.getByRole('button', { name: 'Test', exact: true })).toBeDisabled();
+  await expect(replySuggestion.getByRole('button', { name: 'Test', exact: true })).toBeDisabled();
   await translate.getByRole('button', { name: 'Cancel test' }).click();
   await expect(translate.getByRole('button', { name: 'Test', exact: true })).toBeEnabled();
   await expect(undo.getByRole('button', { name: 'Test', exact: true })).toBeEnabled();
+  await expect(replySuggestion.getByRole('button', { name: 'Test', exact: true })).toBeEnabled();
 
   await testButton.click();
   await expect(
@@ -78,6 +92,7 @@ test('shows read-only browser shortcuts with inline testing in English and Simpl
   await openSettingsCategory(options, 'shortcuts');
   await expect(options.getByRole('heading', { name: '浏览器快捷键' })).toBeVisible();
   const chineseTranslate = options.getByRole('group', { name: '翻译草稿' });
+  await expect(options.getByRole('group', { name: '生成回复建议' })).toBeVisible();
   await expect(chineseTranslate.getByRole('button', { name: '测试', exact: true })).toBeVisible();
   await chineseTranslate.getByRole('button', { name: '测试', exact: true }).click();
   await expect(

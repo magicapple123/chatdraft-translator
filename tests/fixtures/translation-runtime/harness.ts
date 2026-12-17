@@ -1,14 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdtemp, writeFile } from 'node:fs/promises';
-import { createServer, type RequestListener, type ServerResponse } from 'node:http';
+import { createServer, type RequestListener } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { chromium, expect, test as base, type Worker } from '@playwright/test';
 import { build } from 'vite';
-import { z } from 'zod';
+
+import { parseProviderRequest, type ProviderRequest } from './provider-request';
 
 const fixtureSource = new URL('./', import.meta.url);
 const page = [
@@ -63,49 +64,6 @@ async function serve(listener: RequestListener) {
   };
 }
 
-const requestShape = z.object({
-  model: z.literal('fixture'),
-  stream: z.literal(true),
-  messages: z.tuple([
-    z.object({ role: z.literal('system'), content: z.string() }),
-    z.object({ role: z.literal('user'), content: z.string() }),
-  ]),
-});
-const promptShape = z.object({
-  draft: z.string(),
-  context: z.array(z.unknown()),
-  customGuidance: z.string().nullable(),
-});
-
-class ProviderRequest {
-  aborted = false;
-
-  constructor(
-    private readonly response: ServerResponse,
-    readonly draft: string,
-    readonly context: readonly unknown[],
-    readonly authorized: boolean,
-    readonly system: string,
-    readonly customGuidance: string | null,
-  ) {
-    response.on('close', () => {
-      this.aborted = !response.writableEnded;
-    });
-  }
-
-  chunk(content: string, terminal = false): void {
-    const data = {
-      choices: [{ index: 0, delta: { content }, finish_reason: terminal ? 'stop' : null }],
-    };
-    this.response.write('data: ' + JSON.stringify(data) + '\n\n');
-  }
-
-  finish(text: string, truncated = false): void {
-    this.chunk(text, true);
-    this.response.end(truncated ? '' : 'data: [DONE]\n\n');
-  }
-}
-
 export async function openFixture() {
   const key = randomUUID();
   const requests: ProviderRequest[] = [];
@@ -128,18 +86,10 @@ export async function openFixture() {
       body += text;
     });
     request.on('end', () => {
-      try {
-        const parsed = requestShape.parse(JSON.parse(body));
-        const [system, user] = parsed.messages;
-        const { draft, context, customGuidance } = promptShape.parse(JSON.parse(user.content));
-        const authorized = request.headers.authorization === 'Bearer ' + key;
-        requests.push(
-          new ProviderRequest(response, draft, context, authorized, system.content, customGuidance),
-        );
-        response.writeHead(200, { 'Content-Type': 'text/event-stream' }).flushHeaders();
-      } catch {
-        response.writeHead(400).end();
-      }
+      const entry = parseProviderRequest(body, response, request.headers.authorization, key);
+      if (!entry) return;
+      requests.push(entry);
+      response.writeHead(200, { 'Content-Type': 'text/event-stream' }).flushHeaders();
     });
   });
   return { key, requests, pageServer, provider, requestCount: () => requestCount };

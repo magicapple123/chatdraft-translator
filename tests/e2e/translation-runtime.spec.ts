@@ -147,9 +147,10 @@ for (const malformed of ['generic-context', 'oversized-draft', 'wrong-task-id'] 
     const worker = await runtime.worker();
     const { target, invitation } = await issue(worker, page);
     const message = {
-      version: 2,
+      version: 3,
       kind: 'translation.start',
       path: 'universal',
+      operation: 'translate',
       taskId: malformed === 'wrong-task-id' ? invitation.invocationId : invitation.taskId,
       context: { kind: malformed === 'generic-context' ? 'available' : 'omitted' },
       draft: malformed === 'oversized-draft' ? 'a'.repeat(16_385) : 'Synthetic',

@@ -13,7 +13,7 @@ const styleId = '9f1d1a7c-9e55-4a63-9f1e-2f4b0b8f6a11';
 
 function recordWith(overrides: Record<string, unknown> = {}) {
   return {
-    schemaVersion: 10,
+    schemaVersion: 11,
     revision: 3,
     providers: [],
     defaultProviderId: null,
@@ -30,6 +30,8 @@ function recordWith(overrides: Record<string, unknown> = {}) {
       contextLimits: { messageCount: 10, estimatedTokens: 2_000 },
       selectionTranslation: false,
       experimentalContextEnabled: false,
+      replySuggestionsEnabled: false,
+      replySuggestionMode: 'choose-candidates',
       ...overrides,
     },
   };

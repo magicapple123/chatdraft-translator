@@ -86,6 +86,8 @@ interface SettingsFixture {
   selectionTranslation?: boolean;
   experimentalContextEnabled?: boolean;
   contextMessageCount?: number;
+  replySuggestionsEnabled?: boolean;
+  replySuggestionMode?: 'choose-candidates' | 'direct-replace';
   disclosed?: boolean;
   target?: string | null;
   mode?: 'instant-replace' | 'preview-before-replace';
@@ -159,6 +161,8 @@ export const test = base.extend<
           selectionTranslation = false,
           experimentalContextEnabled = false,
           contextMessageCount = 10,
+          replySuggestionsEnabled = false,
+          replySuggestionMode = 'choose-candidates',
           disclosed = true,
           target = 'ja',
           mode = 'instant-replace',
@@ -176,6 +180,8 @@ export const test = base.extend<
               selectionTranslation,
               experimentalContextEnabled,
               contextMessageCount,
+              replySuggestionsEnabled,
+              replySuggestionMode,
               disclosed,
               target,
               mode,
@@ -183,7 +189,7 @@ export const test = base.extend<
             }) =>
               chrome.storage.local.set({
                 'chatdraft.settings': {
-                  schemaVersion: 10,
+                  schemaVersion: 11,
                   revision,
                   preferences: {
                     uiLocale: locale,
@@ -197,6 +203,8 @@ export const test = base.extend<
                     styleId: 'natural',
                     customStyles: [],
                     contextLimits: { messageCount: contextMessageCount, estimatedTokens: 2_000 },
+                    replySuggestionsEnabled,
+                    replySuggestionMode,
                   },
                   providers: [
                     {
@@ -225,6 +233,8 @@ export const test = base.extend<
               selectionTranslation,
               experimentalContextEnabled,
               contextMessageCount,
+              replySuggestionsEnabled,
+              replySuggestionMode,
               disclosed,
               target,
               mode,

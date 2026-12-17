@@ -954,6 +954,88 @@
           "title": "uses the device language for the popup preview and same-language note"
         }
       ]
+    },
+    {
+      "id": "reply-suggestion-settings",
+      "title": "Reply suggestion settings in Experiments",
+      "requirements": [
+        "FR-021",
+        "FR-006",
+        "FR-013",
+        "FR-014"
+      ],
+      "tests": [
+        {
+          "file": "tests/e2e/reply-suggestion-settings.spec.ts",
+          "title": "keeps reply suggestions off and disabled until conversation context is available"
+        },
+        {
+          "file": "tests/e2e/reply-suggestion-settings.spec.ts",
+          "title": "enables, switches presentation, persists and localizes reply suggestions once context is active"
+        }
+      ]
+    },
+    {
+      "id": "reply-suggestions",
+      "title": "Reply suggestions for Discord and Instagram composers",
+      "requirements": [
+        "FR-021",
+        "FR-006",
+        "FR-009",
+        "FR-010",
+        "FR-012",
+        "FR-018"
+      ],
+      "tests": [
+        {
+          "file": "tests/e2e/reply-suggestions.spec.ts",
+          "title": "shows three Discord reply suggestions and replaces the request only after a pick"
+        },
+        {
+          "file": "tests/e2e/reply-suggestions.spec.ts",
+          "title": "keeps the request when a candidate panel is dismissed with Cancel"
+        },
+        {
+          "file": "tests/e2e/reply-suggestions.spec.ts",
+          "title": "replaces directly, rephrases with previousSuggestion, invalidates on edit and undoes"
+        },
+        {
+          "file": "tests/e2e/reply-suggestions.spec.ts",
+          "title": "suggests from Instagram DM context and never sends the message"
+        }
+      ]
+    },
+    {
+      "id": "reply-suggestion-guardrails",
+      "title": "Reply suggestion refusals, malformed replies and cancellation",
+      "requirements": [
+        "FR-021",
+        "FR-008",
+        "FR-012",
+        "NFR-001"
+      ],
+      "tests": [
+        {
+          "file": "tests/e2e/reply-suggestion-failures.spec.ts",
+          "title": "refuses without provider egress when reply suggestions or conversation context are off"
+        },
+        {
+          "file": "tests/e2e/reply-suggestion-failures.spec.ts",
+          "title": "fails with NO_CONTEXT before provider egress when the conversation has no messages"
+        },
+        {
+          "file": "tests/e2e/reply-suggestion-failures.spec.ts",
+          "title": "rejects malformed candidate replies, preserves the request and allows a retry"
+        },
+        {
+          "file": "tests/e2e/reply-suggestion-failures.spec.ts",
+          "title": "aborts an in-flight reply suggestion when cancelled and leaves the request intact"
+        },
+        {
+          "file": "tests/e2e/reply-suggestion-failures.spec.ts",
+          "title": "does not trigger reply suggestions in Universal Mode or on ordinary pages"
+        }
+      ]
     }
   ]
 }

@@ -89,7 +89,7 @@ describe('user-visible scenario manifest', () => {
     const requirementIds = [
       ...new Set([...prd.matchAll(/^\| ((?:FR|NFR)-\d{3}) \|/gmu)].map((match) => match[1])),
     ].filter((value): value is string => value !== undefined);
-    expect(requirementIds.length).toBe(24);
+    expect(requirementIds.length).toBe(25);
     const mapped = new Set(manifest.scenarios.flatMap((scenario) => scenario.requirements));
     const exempt = new Set(manifest.nonScenarioRequirements);
     expect([...mapped].filter((id) => !requirementIds.includes(id))).toEqual([]);

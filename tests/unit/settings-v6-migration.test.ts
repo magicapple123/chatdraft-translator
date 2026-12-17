@@ -40,13 +40,13 @@ function expectMigratedCustom(record: Awaited<ReturnType<typeof readSettingsReco
 }
 
 describe('settings schema migrations after version 5', () => {
-  it('migrates v5 to v10 without page shortcuts while preserving configuration and credentials', () => {
+  it('migrates v5 to v11 without page shortcuts while preserving configuration and credentials', () => {
     const original = structuredClone(versionFiveRecord);
     const migrated = readSettingsRecord(original);
     const { record, styleId, customStyles } = expectMigratedCustom(migrated);
     expect(record).toEqual({
       ...versionFiveRecord,
-      schemaVersion: 10,
+      schemaVersion: 11,
       preferences: {
         uiLocale: 'zh-CN',
         universalMode: true,
@@ -59,6 +59,8 @@ describe('settings schema migrations after version 5', () => {
         contextLimits: { messageCount: 4, estimatedTokens: 700 },
         selectionTranslation: false,
         experimentalContextEnabled: false,
+        replySuggestionsEnabled: false,
+        replySuggestionMode: 'choose-candidates',
       },
     });
     expect(original).toEqual(versionFiveRecord);
@@ -115,7 +117,7 @@ describe('settings schema migrations after version 5', () => {
     });
   });
 
-  it('migrates v9 records and rejects residual v9 fields in v10', () => {
+  it('migrates v9 records and rejects residual legacy fields in v11', () => {
     const versionNineRecord = {
       ...versionFiveRecord,
       schemaVersion: 9,
@@ -138,10 +140,38 @@ describe('settings schema migrations after version 5', () => {
     expect(validateSettingsRecord(nine.record).state).toBe('ready');
   });
 
-  it('keeps malformed future or residual v10 fields closed', () => {
-    const migrated = readSettingsRecord(versionFiveRecord);
+  it('migrates v10 records without reply fields and closes malformed future fields', () => {
+    const migrated = readSettingsRecord({
+      schemaVersion: 10,
+      revision: 29,
+      preferences: {
+        uiLocale: 'zh-CN',
+        universalMode: true,
+        discordEnabled: true,
+        instagramEnabled: true,
+        targetLanguage: 'ja',
+        mode: 'preview-before-replace',
+        styleId: 'natural',
+        customStyles: [],
+        contextLimits: { messageCount: 4, estimatedTokens: 700 },
+        selectionTranslation: false,
+        experimentalContextEnabled: true,
+      },
+      providers: [provider],
+      defaultProviderId: providerId,
+      providerDisclosures: { [providerId]: 'http://127.0.0.1:12345/v1/chat/completions' },
+    });
     if (migrated.state !== 'ready') throw new Error('Expected a migrated configuration.');
-    expect(readSettingsRecord({ ...migrated.record, schemaVersion: 11 }).state).toBe('error');
+    expect(migrated.record).toMatchObject({
+      schemaVersion: 11,
+      preferences: {
+        experimentalContextEnabled: true,
+        instagramEnabled: true,
+        replySuggestionsEnabled: false,
+        replySuggestionMode: 'choose-candidates',
+      },
+    });
+    expect(readSettingsRecord({ ...migrated.record, schemaVersion: 12 }).state).toBe('error');
     expect(readSettingsRecord({ ...migrated.record, schemaVersion: 9 }).state).toBe('error');
     for (const [key, value] of [
       ['experimentalContextEnabled', 'yes'],
@@ -166,6 +196,27 @@ describe('settings schema migrations after version 5', () => {
         ),
       }).state,
     ).toBe('error');
+    for (const [key, value] of [
+      ['replySuggestionsEnabled', 'yes'],
+      ['replySuggestionMode', 'always'],
+    ] as const) {
+      expect(
+        validateSettingsRecord({
+          ...migrated.record,
+          preferences: { ...migrated.record.preferences, [key]: value },
+        }).state,
+      ).toBe('error');
+    }
+    for (const key of ['replySuggestionsEnabled', 'replySuggestionMode']) {
+      expect(
+        validateSettingsRecord({
+          ...migrated.record,
+          preferences: Object.fromEntries(
+            Object.entries(migrated.record.preferences).filter(([name]) => name !== key),
+          ),
+        }).state,
+      ).toBe('error');
+    }
     expect(preferencesPatchSchema.safeParse({ customGuidance: 'x' }).success).toBe(false);
     for (const patch of [
       { translatePageShortcut: null },

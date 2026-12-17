@@ -76,6 +76,7 @@ test('refreshes localized shortcut assignments when the page regains focus', asy
           case 'changed':
             return [
               { name: 'translate-draft', shortcut: 'Alt+Shift+7' },
+              { name: 'suggest-reply', shortcut: 'Alt+Shift+8' },
               { name: 'undo-translation', shortcut: '' },
             ];
           case 'unavailable':
@@ -103,6 +104,7 @@ test('refreshes localized shortcut assignments when the page regains focus', asy
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await expect(shortcuts.getByText('Alt+Shift+7')).toBeVisible();
+  await expect(shortcuts.getByText('Alt+Shift+8')).toBeVisible();
   await expect(
     shortcuts.locator('.shortcut-browser-list').getByText('Unassigned', { exact: true }),
   ).toBeVisible();

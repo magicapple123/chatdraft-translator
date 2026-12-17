@@ -73,6 +73,8 @@ export const freshPreferences: NonNullable<OptionsReadyView['translation']>['pre
   contextLimits: { messageCount: 10, estimatedTokens: 2_000 },
   selectionTranslation: false,
   experimentalContextEnabled: false,
+  replySuggestionsEnabled: false,
+  replySuggestionMode: 'choose-candidates',
 };
 
 export const optionsTranslation: NonNullable<OptionsReadyView['translation']> = {
