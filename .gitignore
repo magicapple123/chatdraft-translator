@@ -27,3 +27,7 @@ SETUP.EX_
 # Local design prototypes and other working references
 local-reference/
 /settings-*.html
+
+# Local-only notes and working evidence (kept outside the repository)
+*.miora
+.workbuddy/
