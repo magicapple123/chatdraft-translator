@@ -34,6 +34,12 @@ function route(document: Document): TelegramRoute | undefined {
   return { href: document.URL, peerId: classified.peerId, kind: classified.kind };
 }
 
+function sharedConversation(editor: HTMLElement, transcript: HTMLElement): HTMLElement | undefined {
+  let candidate: HTMLElement | null = transcript.parentElement;
+  while (candidate && !candidate.contains(editor)) candidate = candidate.parentElement;
+  return candidate ?? undefined;
+}
+
 function currentLayout(document: Document): TelegramLayout | undefined {
   const editors = composerCandidates(document);
   const transcripts = transcriptContainers(document);
@@ -50,7 +56,8 @@ function currentLayout(document: Document): TelegramLayout | undefined {
   ) {
     return undefined;
   }
-  const conversation = (transcript.closest('main') ?? transcript.parentElement) as HTMLElement;
+  // Telegram Web A mounts the transcript and composer as siblings without a <main> landmark.
+  const conversation = transcript.closest('main') ?? sharedConversation(editor, transcript);
   if (
     !conversation ||
     conversation === document.documentElement ||

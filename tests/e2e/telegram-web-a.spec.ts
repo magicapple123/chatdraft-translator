@@ -105,6 +105,34 @@ test('translates and undoes a Telegram Web A group draft without sending', async
     });
 });
 
+test('binds a Telegram Web A chat layout without a main landmark', async ({ packaged }) => {
+  await packaged.configure({ enabled: false, telegramEnabled: true });
+  await packaged.setSiteGrant('telegram', true);
+  const page = await openChat(packaged.context);
+  await page.evaluate(() => {
+    const main = document.querySelector('main');
+    if (!main) throw new Error('Missing fixture main.');
+    const wrapper = document.createElement('div');
+    wrapper.className = 'Transition_slide Transition_slide-active';
+    main.replaceWith(wrapper);
+    while (main.firstChild) wrapper.appendChild(main.firstChild);
+    document.querySelector('aside')?.remove();
+  });
+  await page.locator('#composer').focus();
+  await page.evaluate((text) => window.telegramWebAFixture.seed(text), draft);
+  await packaged.grant(page);
+
+  await packaged.command();
+  await expect.poll(() => packaged.requests.length).toBe(1);
+  const request = packaged.requests[0];
+  if (!request) throw new Error('Missing Telegram layout translation request.');
+  expect(request.draft).toBe(draft);
+  expect(request.context).toEqual([]);
+
+  request.finish(translated);
+  await expect.poll(() => chatState(page)).toMatchObject({ host: translated, submit: 0 });
+});
+
 test('sends only recent visible Telegram Web A messages after context opt-in', async ({
   packaged,
 }) => {

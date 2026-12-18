@@ -988,6 +988,10 @@
         },
         {
           "file": "tests/e2e/telegram-web-a.spec.ts",
+          "title": "binds a Telegram Web A chat layout without a main landmark"
+        },
+        {
+          "file": "tests/e2e/telegram-web-a.spec.ts",
           "title": "sends only recent visible Telegram Web A messages after context opt-in"
         },
         {
