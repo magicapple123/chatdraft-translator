@@ -1,16 +1,7 @@
 {
   "version": 1,
   "projects": ["chrome-mv3", "edge-mv3"],
-  "nonScenarioRequirements": [
-    "NFR-004",
-    "FR-025",
-    "FR-026",
-    "FR-027",
-    "FR-028",
-    "FR-029",
-    "FR-030",
-    "FR-031"
-  ],
+  "nonScenarioRequirements": ["NFR-004", "FR-028", "FR-029"],
   "scenarios": [
     {
       "id": "sites-and-context-settings",
@@ -983,6 +974,109 @@
         {
           "file": "tests/e2e/instagram-comments.spec.ts",
           "title": "fails closed when two comment composers are visible at once"
+        }
+      ]
+    },
+    {
+      "id": "telegram-web",
+      "title": "Telegram Web A and Web K draft translation and scoped context",
+      "requirements": ["FR-025", "FR-006", "NFR-001"],
+      "tests": [
+        {
+          "file": "tests/e2e/telegram-web-a.spec.ts",
+          "title": "translates and undoes a Telegram Web A group draft without sending"
+        },
+        {
+          "file": "tests/e2e/telegram-web-a.spec.ts",
+          "title": "sends only recent visible Telegram Web A messages after context opt-in"
+        },
+        {
+          "file": "tests/e2e/telegram-web-k.spec.ts",
+          "title": "translates and undoes a Telegram Web K direct message draft without sending"
+        }
+      ]
+    },
+    {
+      "id": "x-messages-and-replies",
+      "title": "X direct messages and reply dialogs with standalone composer refusal",
+      "requirements": ["FR-026", "FR-006", "NFR-001"],
+      "tests": [
+        {
+          "file": "tests/e2e/x-chat.spec.ts",
+          "title": "translates and undoes an X direct message draft without sending"
+        },
+        {
+          "file": "tests/e2e/x-reply.spec.ts",
+          "title": "translates and undoes an X reply dialog draft without sending"
+        },
+        {
+          "file": "tests/e2e/x-reply.spec.ts",
+          "title": "fails closed on the standalone X new-post composer"
+        }
+      ]
+    },
+    {
+      "id": "reddit-composers",
+      "title": "Reddit comment, reply, new-post and Chat DM composers",
+      "requirements": ["FR-027", "FR-006", "NFR-001"],
+      "tests": [
+        {
+          "file": "tests/e2e/reddit-comments.spec.ts",
+          "title": "translates the Reddit comment draft with instant-replace, scoped context and Undo"
+        },
+        {
+          "file": "tests/e2e/reddit-comments.spec.ts",
+          "title": "binds only the focused Reddit composer when two are visible at once"
+        },
+        {
+          "file": "tests/e2e/reddit-comments.spec.ts",
+          "title": "refuses a partial selection in the rich Reddit comment editor without replacing the draft"
+        },
+        {
+          "file": "tests/e2e/reddit-comments.spec.ts",
+          "title": "treats the new-post title and body as separate focus-bound fields"
+        },
+        {
+          "file": "tests/e2e/reddit-comments.spec.ts",
+          "title": "translates and undoes a Reddit Chat DM draft on chat.reddit.com"
+        }
+      ]
+    },
+    {
+      "id": "youtube-composers",
+      "title": "YouTube comment, Shorts, live chat drafts and draft-only fallback",
+      "requirements": ["FR-030", "FR-006", "NFR-001"],
+      "tests": [
+        {
+          "file": "tests/e2e/youtube-comments.spec.ts",
+          "title": "translates the YouTube comment draft with instant-replace, scoped context and Undo"
+        },
+        {
+          "file": "tests/e2e/youtube-comments.spec.ts",
+          "title": "translates a YouTube Shorts reply draft"
+        },
+        {
+          "file": "tests/e2e/youtube-comments.spec.ts",
+          "title": "translates and undoes the YouTube live chat draft"
+        },
+        {
+          "file": "tests/e2e/youtube-comments.spec.ts",
+          "title": "omits context when no reliable YouTube comment container exists"
+        }
+      ]
+    },
+    {
+      "id": "threads-composers",
+      "title": "Threads reply and direct-message draft translation",
+      "requirements": ["FR-031", "FR-006", "NFR-001"],
+      "tests": [
+        {
+          "file": "tests/e2e/threads-replies.spec.ts",
+          "title": "translates the Threads reply draft with instant-replace, scoped context and Undo"
+        },
+        {
+          "file": "tests/e2e/threads-replies.spec.ts",
+          "title": "translates and undoes a Threads DM draft on www.threads.com"
         }
       ]
     }

@@ -13,42 +13,16 @@ import {
 import type { Browser } from 'wxt/browser';
 import { z } from 'zod';
 
+import type { DedicatedSiteId } from '../../../src/dedicated-sites';
 import { extensionSourceRoot } from '../extension-source';
 import { openFixture } from './harness';
+import { buildCaptureCommand } from './packaged-command';
 
 declare const chrome: Pick<typeof Browser, 'storage' | 'tabs'>;
 declare const fixtureCommand: (name: string, tab: Browser.tabs.Tab) => void;
-declare const setFixtureSiteGrant: (site: 'discord' | 'instagram', granted: boolean) => void;
+declare const setFixtureSiteGrant: (site: DedicatedSiteId, granted: boolean) => void;
 
-const captureCommand = [
-  '(() => {',
-  '  const event = chrome.commands.onCommand;',
-  '  const original = event.addListener.bind(event);',
-  '  Object.defineProperty(event, "addListener", { value(listener) {',
-  '    globalThis.fixtureCommand = listener;',
-  '    original(listener);',
-  '  }});',
-  '  const grants = new Map([["https://discord.com/*", false], ["https://www.instagram.com/*", false]]);',
-  '  const contains = chrome.permissions.contains.bind(chrome.permissions);',
-  '  Object.defineProperty(chrome.permissions, "contains", { value(request) {',
-  '    const origin = request.origins?.length === 1 ? request.origins[0] : undefined;',
-  '    return origin && grants.has(origin) ? Promise.resolve(grants.get(origin)) : contains(request);',
-  '  }});',
-  '  const removal = chrome.permissions.onRemoved;',
-  '  const listen = removal.addListener.bind(removal);',
-  '  const listeners = new Set();',
-  '  Object.defineProperty(removal, "addListener", { value(listener) {',
-  '    listeners.add(listener);',
-  '    listen(listener);',
-  '  }});',
-  '  globalThis.setFixtureSiteGrant = (site, granted) => {',
-  '    const origin = site === "instagram" ? "https://www.instagram.com/*" : "https://discord.com/*";',
-  '    const revoked = grants.get(origin) && !granted;',
-  '    grants.set(origin, granted);',
-  '    if (revoked) for (const listener of listeners) listener({ origins: [origin] });',
-  '  };',
-  '})();',
-].join('\n');
+const captureCommand = buildCaptureCommand();
 
 async function makePackage(target: string): Promise<string> {
   const source = resolve(extensionSourceRoot(), target);
@@ -83,6 +57,14 @@ interface SettingsFixture {
   enabled?: boolean;
   discordEnabled?: boolean;
   instagramEnabled?: boolean;
+  telegramEnabled?: boolean;
+  xEnabled?: boolean;
+  redditEnabled?: boolean;
+  tiktokEnabled?: boolean;
+  facebookEnabled?: boolean;
+  whatsappEnabled?: boolean;
+  youtubeEnabled?: boolean;
+  threadsEnabled?: boolean;
   selectionTranslation?: boolean;
   experimentalContextEnabled?: boolean;
   contextMessageCount?: number;
@@ -115,6 +97,7 @@ export const test = base.extend<
       readonly requests: Awaited<ReturnType<typeof openFixture>>['requests'];
       requestCount(): number;
       configure(settings?: SettingsFixture): Promise<void>;
+      setSiteGrant(site: DedicatedSiteId, granted: boolean): Promise<void>;
       setDiscordGrant(granted: boolean): Promise<void>;
       setInstagramGrant(granted: boolean): Promise<void>;
       grant(page: Page): Promise<void>;
@@ -159,6 +142,14 @@ export const test = base.extend<
           enabled = true,
           discordEnabled = false,
           instagramEnabled = false,
+          telegramEnabled = false,
+          xEnabled = false,
+          redditEnabled = false,
+          tiktokEnabled = false,
+          facebookEnabled = false,
+          whatsappEnabled = false,
+          youtubeEnabled = false,
+          threadsEnabled = false,
           selectionTranslation = false,
           experimentalContextEnabled = false,
           contextMessageCount = 10,
@@ -179,6 +170,14 @@ export const test = base.extend<
               enabled,
               discordEnabled,
               instagramEnabled,
+              telegramEnabled,
+              xEnabled,
+              redditEnabled,
+              tiktokEnabled,
+              facebookEnabled,
+              whatsappEnabled,
+              youtubeEnabled,
+              threadsEnabled,
               selectionTranslation,
               experimentalContextEnabled,
               contextMessageCount,
@@ -199,14 +198,14 @@ export const test = base.extend<
                     universalMode: enabled,
                     discordEnabled,
                     instagramEnabled,
-                    telegramEnabled: false,
-                    xEnabled: false,
-                    redditEnabled: false,
-                    tiktokEnabled: false,
-                    facebookEnabled: false,
-                    whatsappEnabled: false,
-                    youtubeEnabled: false,
-                    threadsEnabled: false,
+                    telegramEnabled,
+                    xEnabled,
+                    redditEnabled,
+                    tiktokEnabled,
+                    facebookEnabled,
+                    whatsappEnabled,
+                    youtubeEnabled,
+                    threadsEnabled,
                     selectionTranslation,
                     experimentalContextEnabled,
                     targetLanguage: target,
@@ -242,6 +241,14 @@ export const test = base.extend<
               enabled,
               discordEnabled,
               instagramEnabled,
+              telegramEnabled,
+              xEnabled,
+              redditEnabled,
+              tiktokEnabled,
+              facebookEnabled,
+              whatsappEnabled,
+              youtubeEnabled,
+              threadsEnabled,
               selectionTranslation,
               experimentalContextEnabled,
               contextMessageCount,
@@ -254,6 +261,12 @@ export const test = base.extend<
               locale,
             },
           );
+        },
+        async setSiteGrant(site, granted) {
+          await worker.evaluate(({ name, value }) => setFixtureSiteGrant(name, value), {
+            name: site,
+            value: granted,
+          });
         },
         async setDiscordGrant(granted) {
           await worker.evaluate((value) => setFixtureSiteGrant('discord', value), granted);

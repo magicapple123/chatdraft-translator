@@ -96,15 +96,6 @@ describe('user-visible scenario manifest', () => {
     expect([...exempt].filter((id) => !requirementIds.includes(id))).toEqual([]);
     expect(mapped.size + exempt.size).toBe(requirementIds.length);
     expect([...requirementIds].filter((id) => !mapped.has(id) && !exempt.has(id))).toEqual([]);
-    expect(manifest.nonScenarioRequirements).toEqual([
-      'NFR-004',
-      'FR-025',
-      'FR-026',
-      'FR-027',
-      'FR-028',
-      'FR-029',
-      'FR-030',
-      'FR-031',
-    ]);
+    expect(manifest.nonScenarioRequirements).toEqual(['NFR-004', 'FR-028', 'FR-029']);
   });
 });
