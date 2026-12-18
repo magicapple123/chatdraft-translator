@@ -526,3 +526,11 @@ Final gate: `pnpm verify:agent` exit 0 with 294 unit / 81 integration / 320 E2E.
 | TikTok + Facebook (FR-028), WhatsApp Web (FR-029) | FIXTURE-ONLY | No owner account; fixture DOM only, unverified on real pages. Re-verify after accounts exist. |
 | Scenario requirement mapping | OPEN | Reconcile `tests/scenario-manifest.json` and the hardcoded `requirementIds.length === 25` gate after FR-022…FR-031 are mapped; proposed mapping in the docs-sync report. |
 | Next-version release handling | WAITING | Refresh the online privacy policy and store listing with the expanded hosts, companion origins, emoji finder boundary and fixture-only status before any next submission. |
+
+
+## Q-03-LIVE-FIELD · 2026-12-19
+
+| Task | Status | Evidence and next gate |
+| --- | --- | --- |
+| Q-03-LIVE-FIELD | REVIEW | Instagram live comment field (post textarea / Reels input) discovery + native access binding; 2 new packaged E2E cases; live Edge validation in .workbuddy handoff. Plan: INSTAGRAM_COMMENT_LIVE_FIELD_PLAN.md. |
+

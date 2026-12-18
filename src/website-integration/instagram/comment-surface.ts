@@ -4,6 +4,9 @@ import { visibleInstagramElement } from './dm-surface';
 
 const composerSelector = '[contenteditable="true"][role="textbox"][data-lexical-editor="true"]';
 const directComposerPagelet = '[data-pagelet="IGDComposerForCannes"]';
+// The live post/reel comment composer is a plain textarea labelled in the UI locale.
+const commentTextareaPattern =
+  /添加评论|add a comment|コメント|댓글|comentar|commentaire|kommentar/iu;
 
 /**
  * Feature flags carried by a comment composer surface. The trusted runtime
@@ -41,10 +44,27 @@ function commentVisitId(document: Document, url: string): string {
   return visitId;
 }
 
+function isCommentField(editor: HTMLElement): boolean {
+  if (!(editor instanceof HTMLTextAreaElement) && !(editor instanceof HTMLInputElement))
+    return false;
+  if (editor instanceof HTMLInputElement) {
+    const type = (editor.getAttribute('type') ?? '').toLowerCase();
+    if (type !== '' && type !== 'text' && type !== 'search') return false;
+  }
+  const label =
+    (editor.getAttribute('aria-label') ?? '') + ' ' + (editor.getAttribute('placeholder') ?? '');
+  return commentTextareaPattern.test(label);
+}
+
 function commentComposers(document: Document): HTMLElement[] {
-  return Array.from(document.querySelectorAll<HTMLElement>(composerSelector)).filter(
+  const lexical = Array.from(document.querySelectorAll<HTMLElement>(composerSelector)).filter(
     (editor) => visibleInstagramElement(editor) && !editor.closest(directComposerPagelet),
   );
+  // Post pages render a textarea; Reels dialogs render a plain text input.
+  const fields = Array.from(document.querySelectorAll<HTMLElement>('textarea, input')).filter(
+    (editor) => visibleInstagramElement(editor) && isCommentField(editor),
+  );
+  return [...lexical, ...fields];
 }
 
 function currentLayout(
@@ -52,12 +72,13 @@ function currentLayout(
 ): { editor: HTMLElement; conversation: HTMLElement } | undefined {
   const [editor, otherEditor] = commentComposers(document);
   if (!editor || otherEditor) return undefined;
-  if (
+  if (editor.getRootNode() !== document || !editorAllowsEditing(editor)) return undefined;
+  if (editor instanceof HTMLTextAreaElement || editor instanceof HTMLInputElement) {
+    if (editor.disabled || editor.readOnly) return undefined;
+  } else if (
     !editor.isContentEditable ||
     editor.contentEditable !== 'true' ||
-    editor.parentElement?.isContentEditable ||
-    editor.getRootNode() !== document ||
-    !editorAllowsEditing(editor)
+    editor.parentElement?.isContentEditable
   ) {
     return undefined;
   }

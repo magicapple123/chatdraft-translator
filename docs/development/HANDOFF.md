@@ -451,3 +451,9 @@ Branch `feature/cloud-acceptance-agent-audit`, HEAD `ccdd1ee`. The docs-sync pas
   2. Continue per-site adapter implementation, fixtures and E2E registration; collect live Edge + real-Provider acceptance for the expanded Discord/Instagram surfaces and each new site after the owner has the required accounts.
   3. Before any next-version submission, refresh the online privacy policy and store listing with the expanded host list, companion origins, emoji finder boundary and fixture-only status.
 - **Out of scope / no-go retained:** Discord voice-channel text chat, editing already-sent messages, search/quick-switch/settings/profile forms; Instagram Story replies, Live comments, post/Reels caption composers, profile editing, search/login forms; LinkedIn, Slack, Teams, Bluesky, Twitch, Snapchat and Google Chat remain recorded candidates only.
+
+
+## Instagram comment live-DOM adaptation · 2026-12-19
+
+Owner-directed Instagram-only follow-up. The live post comment composer (textarea, 添加评论...) and Reels comment dialog input are now discovered and bound through native text-control access; see [INSTAGRAM_COMMENT_LIVE_FIELD_PLAN.md](INSTAGRAM_COMMENT_LIVE_FIELD_PLAN.md). New packaged E2E spec covers both live field shapes; scenario manifest updated.
+

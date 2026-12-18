@@ -4,6 +4,7 @@ import { EditorSession } from '../editor/editor-session';
 import type { EditorTaskBinding } from '../editor/editor-task';
 import { DraftUndo } from '../editor/undo';
 import { instagramCommentDraft, instagramCommentSelectionDraft } from './comment-access';
+import { instagramNativeCommentDraft } from './comment-textarea-access';
 import { bindInstagramComment } from './comment-surface';
 
 /**
@@ -34,9 +35,12 @@ export function bindInstagramCommentDraft(
   const url = document.URL;
   const lifetime = new AbortController();
   const { signal } = lifetime;
-  const binding = selection
-    ? instagramCommentSelectionDraft(surface, scope, leases, selection)
-    : instagramCommentDraft(surface, scope, leases);
+  const nativeField = editor instanceof HTMLTextAreaElement || editor instanceof HTMLInputElement;
+  const binding = nativeField
+    ? instagramNativeCommentDraft(surface, scope, selection)
+    : selection
+      ? instagramCommentSelectionDraft(surface, scope, leases, selection)
+      : instagramCommentDraft(surface, scope, leases);
   if (!binding) {
     surface.dispose();
     return undefined;
@@ -50,12 +54,13 @@ export function bindInstagramCommentDraft(
     surface.isCurrent();
   const session = new EditorSession({
     ...binding,
-    access: selection
-      ? access
-      : {
-          ...access,
-          canReplace: (text) => !text.includes('\n') && access.canReplace(text),
-        },
+    access:
+      selection || nativeField
+        ? access
+        : {
+            ...access,
+            canReplace: (text) => !text.includes('\n') && access.canReplace(text),
+          },
     currentConversation: () => (canAccess() ? binding.conversationId : undefined),
     isEligible: () => canAccess() && invocation.idle() && binding.isEligible(),
   });
@@ -87,7 +92,8 @@ export function bindInstagramCommentDraft(
       if (captured || !canAccess()) return undefined;
       captured = true;
       const snapshot = session.capture();
-      if (!snapshot || (!selection && snapshot.text.includes('\n'))) return undefined;
+      if (!snapshot || (!selection && !nativeField && snapshot.text.includes('\n')))
+        return undefined;
       return { snapshot, context: { kind: 'omitted' } };
     },
     dispose,

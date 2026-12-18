@@ -482,3 +482,11 @@ The batch handoff records the following suite results; the docs-sync pass did no
 - The eight new dedicated adapters are in progress. Real Edge and real-Provider live acceptance for Telegram, X, Reddit, YouTube, Threads, and the expanded Discord DM/thread and Instagram comment surfaces has not been completed; fixture pages and the loopback Provider are the current evidence and must not be cited as live verification.
 - **Fixture-only:** WhatsApp Web, TikTok and Facebook have no owner account in this batch; their adapters are covered by self-built fixture DOM only, with no real-page or account evidence. They are re-verified after the owner has accounts.
 - Live evidence, when collected, uses synthetic descriptions and drafts and sends no message, comment, post or chat. New site adapters and their E2E fixtures must be registered in the scenario ledger before the corresponding requirement is marked covered.
+
+
+### Live field-shape adaptation — 2026-12-19 (Owner-directed, Instagram only)
+
+- Live Edge + real Instagram: the post comment composer is a plain `textarea` labelled 添加评论... and the Reels comment dialog opens an `input` with the same placeholder before Lexical takes over on focus. Comment discovery now accepts both labelled native fields (see `INSTAGRAM_COMMENT_LIVE_FIELD_PLAN.md`).
+- Added `tests/e2e/instagram-comments-field.spec.ts` (2 packaged E2E cases: textarea post comment translate + omitted context + Undo; Reels input comment translate + never submitted). Scenario `instagram-comments` in `tests/scenario-manifest.json` lists both titles; the six pre-existing fixture cases are unchanged and pass.
+- Live round (installed Edge, signed-in Instagram, real DeepSeek) covered post textarea translate → Undo, context omitted, selection translation → Undo, Emoji finder insert → Undo, reply suggestion refusal, and Reels comment translate → Undo. Undo works on both field shapes. This note does not replace the scenario report or branded run.
+

@@ -537,3 +537,9 @@ Branch `feature/cloud-acceptance-agent-audit`, HEAD `ccdd1ee`. This checkpoint r
 | Contracts and ADRs | Protocol v4 admits `find-emoji`. New ADR-013 (adapter registry), ADR-014 (emoji finder protocol/data boundary). PRD adds FR-022 through FR-031. |
 | Verification boundary | New-site real-site live verification pending. WhatsApp Web, TikTok and Facebook are fixture-only until accounts exist; fixture evidence must not be cited as live verification. |
 | Open work | Per-site adapters, their fixture/E2E and live acceptance, scenario-manifest requirement mapping for FR-022…FR-031, and the next-version privacy/listing refresh. |
+
+
+## Instagram comment live-DOM adaptation · 2026-12-19
+
+Instagram comment discovery now also accepts the live post textarea (添加评论...) and the Reels dialog input; native fields use textareaAccess/textInputAccess with selectedTextAccess for selection. New E2E spec `tests/e2e/instagram-comments-field.spec.ts`. Detail: [INSTAGRAM_COMMENT_LIVE_FIELD_PLAN.md](INSTAGRAM_COMMENT_LIVE_FIELD_PLAN.md).
+

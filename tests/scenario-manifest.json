@@ -974,6 +974,14 @@
         {
           "file": "tests/e2e/instagram-comments.spec.ts",
           "title": "fails closed when two comment composers are visible at once"
+        },
+        {
+          "file": "tests/e2e/instagram-comments-field.spec.ts",
+          "title": "translates a live-shaped textarea comment field with omitted context and Undo"
+        },
+        {
+          "file": "tests/e2e/instagram-comments-field.spec.ts",
+          "title": "translates a live-shaped Reels comment input and keeps it unsent"
         }
       ]
     },
