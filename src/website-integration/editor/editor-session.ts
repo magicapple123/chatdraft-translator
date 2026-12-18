@@ -6,15 +6,9 @@ import {
   editorHasFocus,
 } from './editor-contract';
 import { PendingHostEdit } from './host-edit';
+import { startNativeEdit, type NativeEditSource } from './native-edit';
 
-const availabilityAttributes = [
-  'disabled',
-  'readonly',
-  'hidden',
-  'inert',
-  'aria-disabled',
-  'aria-readonly',
-];
+const availabilityAttrs = 'disabled readonly hidden inert aria-disabled aria-readonly'.split(' ');
 
 interface PendingEditorInput {
   observed: boolean;
@@ -30,6 +24,7 @@ export class EditorSession {
   private readonly route = new Map<Node, Node>();
   private readonly onInvalidation = new Set<() => void>();
   private revision = 0;
+  private lastText: string | undefined;
   private composing = false;
   private pendingInput: PendingEditorInput | undefined;
   private pendingHost: PendingHostEdit | undefined;
@@ -51,13 +46,8 @@ export class EditorSession {
       characterData: draftLivesInChildNodes,
       subtree: draftLivesInChildNodes,
       attributes: true,
-      attributeFilter: [
-        ...availabilityAttributes,
-        'contenteditable',
-        'maxlength',
-        'class',
-        'style',
-      ],
+      // class/style are cosmetic (auto-grow); availability attributes still invalidate.
+      attributeFilter: [...availabilityAttrs, 'contenteditable', 'maxlength'],
     });
     for (let child: Node = element; child.parentNode; child = child.parentNode) {
       const parent = child.parentNode;
@@ -65,9 +55,7 @@ export class EditorSession {
       this.observer.observe(parent, {
         childList: true,
         attributes: parent.nodeType === Node.ELEMENT_NODE,
-        ...(parent.nodeType === Node.ELEMENT_NODE
-          ? { attributeFilter: availabilityAttributes }
-          : {}),
+        ...(parent.nodeType === Node.ELEMENT_NODE ? { attributeFilter: availabilityAttrs } : {}),
       });
     }
 
@@ -91,6 +79,7 @@ export class EditorSession {
   /** The adapter can mark a host-side edit that has no corresponding DOM event. */
   invalidateDraft(): void {
     this.revision += 1;
+    this.lastText = this.binding.access.read();
     this.pendingHost?.invalidate();
     for (const listener of this.onInvalidation) listener();
   }
@@ -113,6 +102,7 @@ export class EditorSession {
     }
     const text = access.read();
     if (text === undefined) return undefined;
+    this.lastText = text;
     return Object.freeze({
       bindingId: this.id,
       scope: this.scope,
@@ -162,6 +152,10 @@ export class EditorSession {
     } finally {
       this.pendingInput = undefined;
     }
+  }
+
+  nativeReplace(expectedText: string, text: string, canWrite: () => boolean): EditorReplaceStart {
+    return startNativeEdit(this as unknown as NativeEditSource, expectedText, text, canWrite);
   }
 
   private startHostEdit(
@@ -228,6 +222,8 @@ export class EditorSession {
         return undefined;
       } finally {
         this.pendingHost = undefined;
+        // Ignored beforeinput frees the lease for native fallback; accepted = quarantine.
+        if (!pending.hostAccepted) edit.releaseLease();
       }
     });
     pending.start();
@@ -292,7 +288,8 @@ export class EditorSession {
         this.invalidateDraft();
       } else if (!ownEdit && (record.target === element || element.contains(record.target))) {
         if (this.pendingHost) hostDraftChanged = true;
-        else this.invalidateDraft();
+        // Text-identical host re-renders (e.g. ProseMirror) are not draft revisions.
+        else if (this.binding.access.read() !== this.lastText) this.invalidateDraft();
       }
     }
     if (hostDraftChanged) this.pendingHost?.observeDraftMutation();

@@ -41,6 +41,9 @@ async function openSource(
 ) {
   const page = await packaged.context.newPage();
   await page.goto(packaged.source);
+  await page.evaluate(() => {
+    document.body.dataset.hostileEnter = '1';
+  });
   const field = page.locator('#first');
   await field.fill(value);
   await field.focus();
@@ -64,6 +67,8 @@ test('finds emoji from the description only, inserts at the caret and undoes onc
 
   await page.keyboard.type('warm smile');
   await page.keyboard.press('Enter');
+  // The fixture page mirrors a chat site's document-capture Enter-to-send handler.
+  await expect(page.locator('body')).toHaveAttribute('data-submissions', '0');
   await expect.poll(() => packaged.requests.length).toBe(1);
   const request = packaged.requests[0];
   if (!request) throw new Error('Missing provider request');

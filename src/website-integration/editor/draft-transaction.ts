@@ -111,10 +111,28 @@ export class DraftTransaction {
       if (edit.kind === 'refused') return edit;
       if (edit.kind === 'host-pending') {
         const written = await edit.settled;
-        return written && canWrite() && this.session.matches(written)
-          ? { kind: 'applied', write: Object.freeze({ original: expected, applied: written }) }
-          : { kind: 'unconfirmed' };
+        if (written && canWrite() && this.session.matches(written)) {
+          return {
+            kind: 'applied',
+            write: Object.freeze({ original: expected, applied: written }),
+          };
+        }
+        if (!canWrite()) return { kind: 'unconfirmed' };
+        // A real rich editor (Telegram Web A's ProseMirror) can ignore the synthetic
+        // beforeinput. Try the host's native command path once, then verify again.
+        const nativeEdit = this.session.nativeReplace(expected.text, text, canWrite);
+        if (nativeEdit.kind !== 'native-pending') return { kind: 'unconfirmed' };
+        const adopted = await nativeEdit.settled;
+        if (!adopted || !canWrite() || !this.session.matches(adopted)) {
+          return { kind: 'unconfirmed' };
+        }
+        const accepted = await this.verifyHostText(text);
+        if (!canWrite() || !this.session.matches(adopted) || accepted !== true) {
+          return { kind: 'unconfirmed' };
+        }
+        return { kind: 'applied', write: Object.freeze({ original: expected, applied: adopted }) };
       }
+      if (edit.kind !== 'immediate') return { kind: 'unconfirmed' };
       const written = edit.snapshot;
       if (!this.session.matches(written)) return { kind: 'unconfirmed' };
 

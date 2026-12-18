@@ -10,6 +10,7 @@ import type { MessageKey } from '../i18n/en';
 import { renderMessage } from '../i18n/messages';
 import type { UiLocale } from '../settings/preferences';
 import type { EmojiCandidate } from '../translation/task-contract';
+import { installEmojiPanelKeyGuard } from './emoji-panel-key-guard';
 import type { EmojiFinderPanelProps } from './emoji-finder-panel-types';
 import { usePreviewPlacement } from './universal-panel-view';
 
@@ -90,16 +91,17 @@ export function EmojiFinderPanel({
     focusInput(input);
   }, [sessionKey, focusSignal]);
 
+  const ready = placement !== undefined;
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || !event.isTrusted) return;
-      event.preventDefault();
-      event.stopPropagation();
-      actions.close();
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [actions]);
+    const input = inputRef.current;
+    if (!input || !ready) return;
+    return installEmojiPanelKeyGuard({
+      input,
+      composing: () => composingRef.current,
+      submit: (description) => actions.submit(description),
+      close: () => actions.close(),
+    });
+  }, [actions, ready]);
 
   const submit = (description: string) => {
     actions.submit(description.trim());

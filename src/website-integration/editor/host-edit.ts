@@ -33,6 +33,8 @@ interface HostEditChecks {
 /** Observe one scoped notification and its subsequent host render. */
 export class PendingHostEdit {
   private state: 'ready' | 'dispatching' | 'settling' | 'finished' = 'ready';
+  /** True when the host canceled the dispatched beforeinput (it owns the edit). */
+  hostAccepted = false;
   private received = false;
   private sawRender = false;
   private stableFrames = 0;
@@ -53,6 +55,7 @@ export class PendingHostEdit {
     this.state = 'dispatching';
     try {
       const accepted = !element.dispatchEvent(edit.event);
+      this.hostAccepted = accepted && this.received && edit.event.defaultPrevented;
       if (this.state !== 'dispatching') return;
       if (!accepted || !this.received || !edit.event.defaultPrevented) {
         this.invalidate();

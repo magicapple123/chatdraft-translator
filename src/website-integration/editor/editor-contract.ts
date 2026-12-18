@@ -11,6 +11,11 @@ export interface PreparedHostEdit {
   releaseLease(): void;
 }
 
+export interface NativeEditorCommand {
+  /** Release the claim and restore an untouched selection after settlement. */
+  done(accepted: boolean): void;
+}
+
 export interface EditorAccess {
   readonly element: HTMLElement;
   readonly draftLivesInChildNodes: boolean;
@@ -18,6 +23,12 @@ export interface EditorAccess {
   canReplace(text: string): boolean;
   /** Apply a local edit or prepare a host-owned edit after checking the expected text. */
   replace(text: string, expectedText: string): InputEvent | PreparedHostEdit | undefined;
+  /**
+   * Host-observable native command (for example document.execCommand) for editors
+   * that ignore a synthetic beforeinput. Only tried after such an edit was not
+   * accepted; the session verifies the rendered text before accepting it.
+   */
+  replaceNative?(text: string, expectedText: string): NativeEditorCommand | undefined;
 }
 
 export interface EditorBinding {
@@ -43,7 +54,8 @@ export interface DraftSnapshot {
 export type EditorReplaceStart =
   | { readonly kind: 'refused' }
   | { readonly kind: 'immediate'; readonly snapshot: DraftSnapshot }
-  | { readonly kind: 'host-pending'; readonly settled: Promise<DraftSnapshot | undefined> };
+  | { readonly kind: 'host-pending'; readonly settled: Promise<DraftSnapshot | undefined> }
+  | { readonly kind: 'native-pending'; readonly settled: Promise<DraftSnapshot | undefined> };
 
 export function editorHasFocus(element: HTMLElement): boolean {
   const document = element.ownerDocument;

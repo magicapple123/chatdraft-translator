@@ -164,3 +164,32 @@ test('sends only recent visible Telegram Web A messages after context opt-in', a
   request.finish(translated);
   await expect.poll(() => chatState(page)).toMatchObject({ host: translated, submit: 0 });
 });
+
+test('falls back to a native insert command when Telegram ignores synthetic beforeinput', async ({
+  packaged,
+}) => {
+  await packaged.configure({ enabled: false, telegramEnabled: true });
+  await packaged.setSiteGrant('telegram', true);
+  const page = await openChat(packaged.context);
+  await page.evaluate((text) => window.telegramWebAFixture.seed(text), draft);
+  await page.evaluate(() => window.telegramWebAFixture.setInput('ignore'));
+  const session = await packaged.context.newCDPSession(page);
+  await packaged.grant(page);
+
+  await packaged.command();
+  await expect.poll(() => packaged.requests.length).toBe(1);
+  const request = packaged.requests[0];
+  if (!request) throw new Error('Missing Telegram fallback translation request.');
+  expect(request.draft).toBe(draft);
+  request.finish(translated);
+  await status(session, 'Draft translated.');
+  await expect
+    .poll(() => chatState(page))
+    .toMatchObject({ host: translated, submit: 0, sendClicks: 0, enter: 0 });
+
+  await packaged.command('undo-translation');
+  await status(session, 'Original draft restored.');
+  await expect
+    .poll(() => chatState(page))
+    .toMatchObject({ host: draft, submit: 0, sendClicks: 0, enter: 0 });
+});

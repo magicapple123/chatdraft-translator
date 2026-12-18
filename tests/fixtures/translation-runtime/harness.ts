@@ -21,6 +21,14 @@ const page = [
   'document.addEventListener("submit", (event) => {',
   'event.preventDefault(); document.body.dataset.submissions = String(Number(document.body.dataset.submissions) + 1);',
   '}); HTMLFormElement.prototype.submit = () => { document.body.dataset.submissions = "called"; };',
+  // Mirrors Chat sites such as Telegram Web A: a document capture listener treats Enter
+  // whose retargeted target is a plain element (for example a closed shadow host) as send.
+  'document.addEventListener("keydown", (event) => {',
+  'if (document.body.dataset.hostileEnter !== "1" || event.key !== "Enter" || event.shiftKey) return;',
+  'const target = event.target;',
+  'if (target instanceof HTMLElement && target.tagName !== "INPUT" && target.tagName !== "TEXTAREA" && !target.isContentEditable) {',
+  'event.preventDefault(); event.stopPropagation(); document.body.dataset.submissions = "keyboard-enter"; }',
+  '}, true);',
   '</script>',
 ].join('');
 

@@ -997,6 +997,10 @@
         {
           "file": "tests/e2e/telegram-web-k.spec.ts",
           "title": "translates and undoes a Telegram Web K direct message draft without sending"
+        },
+        {
+          "file": "tests/e2e/telegram-web-a.spec.ts",
+          "title": "falls back to a native insert command when Telegram ignores synthetic beforeinput"
         }
       ]
     },

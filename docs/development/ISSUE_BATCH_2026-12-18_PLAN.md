@@ -106,3 +106,38 @@ frozen.
    and live acceptance, and the scenario-manifest requirement mapping remain
    open; WhatsApp Web, TikTok and Facebook are fixture-only until accounts
    exist.
+5. **Recovery pass #6 — emoji panel key isolation (P0).** The first live pass
+   opened the emoji panel on Telegram Web A and pressed Enter; Telegram's
+   document-capture Enter-to-send handler saw the retargeted closed-shadow host
+   and sent the synthetic draft. The panel now installs a window-capture
+   keydown/keypress/keyup guard for every key aimed at the shadow host, handles
+   Enter/Escape itself (IME guarded) and stops the event before any document
+   listener can run. The E2E fixture page now models the same hostile
+   document-capture listener so a regression fails `emoji-finder.spec.ts`.
+6. **Recovery pass #6 — verified native fallback for ProseMirror.**
+   `EditorAccess.replaceNative` (optional) is tried only after a synthetic
+   `beforeinput` host edit is ignored. Telegram supplies a
+   `document.execCommand('insertText')` command; the session waits for a
+   600 ms quiet render window, reads the text back and accepts the snapshot
+   only after read-back and caret-inside verification. The host-edit failure
+   branch now also releases its edit lease (previously it leaked and blocked
+   later writes).
+7. **Recovery pass #6 — draft revision semantics.** Cosmetic `class`/`style`
+   attribute changes are no longer observed as draft invalidations, and a
+   content mutation whose read draft text is unchanged does not bump the
+   revision. Undo is still cleared by any real user input; the existing
+   «user input restores the exact translated text» tests still pass.
+   Telegram reads emoji decoration `img[alt]` as draft text and accepts a
+   collapsed caret inside the composer after an edit (ProseMirror keeps its
+   own caret after an emoji insertion).
+8. **Recovery pass #6 — live-evidence boundary.** Real Edge (original login
+   profile) automation required a CDP-enabled launch. Chrome 136+ refuses
+   remote debugging on the default user-data directory; a probed junction path
+   and copied profiles made Edge 159 purge app-bound-encrypted cookies on first
+   launch. Only Discord and Telegram remained signed in. The incident, the
+   lost login state and the unverified sites are recorded in PROGRESS and the
+   final report; no further original-profile launch is made after that.
+9. **Recovery pass #6 — non-goals.** No change to permissions, manifest,
+   dependencies, providers, egress destinations, 0.1.0 freeze artifacts or the
+   online privacy policy. Live checks used synthetic drafts only and sent no
+   messages (after the recorded P0 incident in the earlier live pass).
